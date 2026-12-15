@@ -32,11 +32,24 @@
 #define FELUCCA_ADPCM 0          /* the ADPCM engine (eng_adpcm.c), engine 14: not built by default (FELUCCA_ADPCM=1 builds
                                   * it): on the FM-1 it costs about three ANALOG voices a voice (eng_adpcm.c, the figures) */
 #endif
+/* giunta giacomella*/
+#ifndef FELUCCA_BIAS
+#define FELUCCA_BIAS 1
+#endif
+#if FELUCCA_BIAS && !FELUCCA_SLICE
+#error "FELUCCA_BIAS needs FELUCCA_SLICE"
+#endif
+#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS)
+#define ENGI_BIAS (13u + FELUCCA_SLICE + FELUCCA_ADPCM)
+/* fine giunta giacomella*/
+
+
 #if FELUCCA_ADPCM && !FELUCCA_SLICE
 #error "FELUCCA_ADPCM needs FELUCCA_SLICE (ADPCM is engine 14, after SLICE)"
 #endif
-#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM)   /* SLICE (13), then ADPCM (14): the other engines keep their
-                                                         * numbers */
+
+ /* #define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM) */  /* SLICE (13), then ADPCM (14): the other engines keep their  numbers */
+                                                        
 #define ENGI_ADPCM 14u
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
 #define NENG_SHOWN (NENGINES - !FELUCCA_FM4)   /* the engines one can pick: PRESETS, the EDIT layer, the editor,

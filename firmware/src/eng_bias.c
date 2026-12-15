@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: MIT */
+/* BIAS: six-oscillator percussion voice (100demons/bias) wrapped for Felucca. */
+
+#define BIAS_HOST
+static char *bias_voice0;
+#define knob bias_knob
+#include "bias/bias.c"
+#undef knob
+
+static uint8_t bias_voices_buf[NPART * CYC_VSTRIDE] __attribute__((aligned(4)));
+
+typedef struct {
+    uint8_t pbuf[0x44] __attribute__((aligned(4)));
+    uint8_t trig_pending;
+    uint8_t prev_gate;
+} bias_part_t;
+
+ENG_MEM_FITS("BIAS", sizeof(bias_part_t));
+
+static inline bias_part_t *bias_part(const track_t *t)
+{
+    uint32_t p = (uint32_t)(t - trk);
+    return (bias_part_t *)ENG_MEM(p < NPART ? p : 0u);
+}
+
+static void bias_eng_note_on(track_t *t, voice_t *v)
+{
+    bias_part_t *bp = bias_part(t);
+    (void)v;
+    bp->trig_pending = 1;
+}
+
+static void bias_eng_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
+{
+    uint32_t p = (uint32_t)(t - trk);
+    bias_part_t *bp = bias_part(t);
+    char *vb;
+    uint8_t *pb = bp->pbuf;
+    s32 tmp[32];
+    uint32_t i, frames = n < 32u ? n : 32u;
+    int32_t pitch_q16, fine_val, harm, morph, spread, fold, decay, punch, gate_on;
+    int32_t a, da;
+
+    if (p >= NPART)
+        return;
+
+    bias_voice0 = (char *)bias_voices_buf;
+    vb = bias_voice0 + p * CYC_VSTRIDE;
+
+    harm    = clamp(t->p[P_E0], 0, 127);
+    morph   = clamp((t->p[P_E1] << 8) + m->shape - (64 << 8), 0, 127 << 8) >> 8;
+    spread  = clamp(t->p[P_E2], 0, 127);
+    fold    = clamp((t->p[P_E3] << 8) + m->cutoff - (64 << 8), 0, 127 << 8) >> 8;
+    decay   = clamp(t->p[P_E4], 0, 127);
+    punch   = t->p[P_E5] ? 1 : 0;
+    gate_on = (t->p[P_E6] && v->gate) ? 1 : 0;
+
+    pitch_q16 = m->pitch16 << 12;
+    fine_val  = clamp(64 + t->p[P_E7], 0, 127);
+
+    *(s32 *)(vb + 0x34) = 0;
+    *(s32 *)(vb + 0x38) = bp->trig_pending ? 1 : 0;
+    *(s32 *)(vb + 0x3c) = (!v->gate && bp->prev_gate) ? 1 : 0;
+    bp->trig_pending = 0;
+    bp->prev_gate = v->gate;
+
+    *(s16 *)(pb + 0x14) = (s16)(64 << 8);
+    *(s16 *)(pb + 0x16) = (s16)(harm << 8);
+    *(s16 *)(pb + 0x18) = (s16)(morph << 8);
+    *(s16 *)(pb + 0x1a) = (s16)(spread << 8);
+    *(s16 *)(pb + 0x1c) = (s16)(fold << 8);
+    *(s16 *)(pb + 0x1e) = (s16)(punch ? (1 << 8) : 0);
+    *(s16 *)(pb + 0x20) = (s16)(gate_on ? (1 << 8) : 0);
+    *(s16 *)(pb + 0x22) = (s16)(fine_val << 8);
+    pb[0x24] = (uint8_t)decay;
+
+    bias_update((s32)pitch_q16, vb, (const char *)pb);
+
+    bias_trk[p].harm   = bias_knob(harm << 8);
+    bias_trk[p].morph  = bias_knob(morph << 8);
+    bias_trk[p].spread = bias_knob(spread << 8);
+    bias_trk[p].fold   = bias_knob(fold << 8);
+
+    bias_render(tmp, vb);
+
+    a = mulq15(m->amp0, VOICE_FS);
+    da = (mulq15(m->amp1, VOICE_FS) - a) >> 5;
+    for (i = 0; i < frames; i++) {
+        int32_t s = soft_knee(tmp[i] >> 12, 30000);
+        a += da;
+        out[i] += (s * a) >> 15;
+    }
+}
+
+/* {HARM, MRPH, SPRD, FOLD, DECY, LIQD, GATE, TUNE} */
+static const preset_t BIAS_PRESETS[] = {
+    {"BIA KICK",  { 20,   0,   0,  38,  40, 1, 0,   0}, {0, 90, 127, 45}, 0, 1, FX(15, 0, 0, 10), PAT(12)},
+    {"BIA SNARE", { 88,  45,  78,  62,  44, 1, 0,  12}, {0, 90, 127, 45}, 0, 1, FX(10, 0, 15, 25), PAT(12)},
+    {"BIA HAT",   {127, 110, 127, 108,  18, 0, 0,  36}, {0, 40,   0, 25}, 0, 1, FX(0, 0, 10, 20), PAT(12)},
+    {"BIA METAL", {115,  95, 110,  88,  55, 0, 0,  24}, {0, 95, 127, 55}, 0, 1, FX(0, 20, 30, 40), PAT(7)},
+    {"BIA TOM",   { 45,  25,  30,  48,  50, 1, 0,   5}, {0, 90, 127, 45}, 0, 1, FX(10, 0, 15, 20), PAT(12)},
+    {"BIA ACID",  { 70,  85,  12,  95,  52, 1, 1,   0}, {0, 80,  90, 35}, 0, 1, FX(25, 15, 30, 25), PAT(1)},
+    {"BIA BASS",  { 50,  64,  15,  65,  68, 1, 1, -12}, {0, 95, 127, 45}, 0, 1, FX(20, 0, 0, 10), PAT(2)},
+    {"BIA DRONE", {105,  72,  65, 102, 127, 0, 1, -12}, {35, 110, 127, 85}, 0, 1, FX(15, 45, 40, 65), PAT(5)},
+};
+
+static const engine_t ENG_BIAS = {
+    .name = "BIAS",
+    .page_title = {"TONE", "ENV"},
+    .edit = {
+        {"HARM", F_PCT,    0, 127, 40, 0, 0},
+        {"MRPH", F_PCT,    0, 127,  0, 0, 0},
+        {"SPRD", F_PCT,    0, 127,  0, 0, 0},
+        {"FOLD", F_PCT,    0, 127, 30, 0, 0},
+        {"DECY", F_PCT,    0, 127, 45, 0, 0},
+        {"LIQD", F_ONOFF,  0,   1,  1, 0, 0},
+        {"GATE", F_ONOFF,  0,   1,  0, 0, 0},
+        {"TUNE", F_BIPCT, -64, 63,  0, 0, 0},
+    },
+    .presets = BIAS_PRESETS,
+    .npresets = NELEM(BIAS_PRESETS),
+    .note_on = bias_eng_note_on,
+    .render = bias_eng_render,
+    .knob = {P_E0, P_E1, P_E2, P_E3},
+    .poly = 1,
+    .mem = sizeof(bias_part_t),
+};

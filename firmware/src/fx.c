@@ -636,7 +636,7 @@ static __attribute__((noinline)) void rev_side_mix(int32_t *l, int32_t *r, uint3
  * recordings) comes after, so its edges stay sharp (no flanger feedback or phaser ringing smears them) and a STUT
  * repeats the processed sound. State in the pool, per track (ins[], 580 B each); noinline, its own loops: the audio
  * ISR's inlined path gains one test per part (track_t ins_run) */
-enum { IT_OFF, IT_SOFT, IT_HARD, IT_FOLD, IT_FUZZ, IT_CRUSH, IT_PHASER, IT_FLANGER, IT_CHORUS, IT_N };
+enum { IT_OFF, IT_SOFT, IT_HARD, IT_FOLD, IT_FUZZ, IT_CRUSH, IT_PHASER, IT_FLANGER, IT_CHORUS, IT_COMB, IT_N };
 #define IL_LEN 256u                     /* FLANG / CHOR: the line, samples (a power of 2: masked) */
 static const uint8_t INS_HOLD[16] = {64, 48, 40, 32, 24, 20, 16, 12, 10, 8, 6, 5, 4, 3, 2, 1};   /* CRUSH RATE */
 typedef struct {
@@ -725,6 +725,7 @@ static __attribute__((noinline)) void ins_drive(ins_t *s, const track_t *t, int3
 static __attribute__((noinline)) void ins_swept(ins_t *s, const track_t *t, int32_t *b, uint32_t n, int32_t tw)
 {
     uint32_t i, inc = LFO_INC[clamp(t->p[P_IA], 0, 127)] / CTL, dep = (uint32_t)clamp(t->p[P_IB], 0, 127);
+    int32_t comb_dk = s->type == IT_COMB ? ins_lpk(t->p[P_IC]) : 0;
     int32_t c = clamp(t->p[P_IC], 0, 127);
     if (s->type == IT_PHASER) {                         /* the coefficients a block at a time (at its middle) */
         uint32_t tr = pf_tri(s->ph + (n >> 1) * inc), q = 32768u + (uint32_t)(((int32_t)tr - 32768) * (int32_t)dep / 127);
@@ -757,6 +758,10 @@ static __attribute__((noinline)) void ins_swept(ins_t *s, const track_t *t, int3
             s->w += clamp(tw - s->w, -SL_SLOPE, SL_SLOPE);
             if (chorus) {
                 d = (uint32_t)((140 << 16) + ((osc_sine(s->ph) * (int32_t)dep * 50) >> 5));   /* 3.2 +- 2.3 ms */
+            } else if (s->type == IT_COMB) {
+                uint32_t tune = (uint32_t)clamp(t->p[P_IA], 0, 127);
+                d = ((250u - ((tune * 246u) >> 7)) << 16);
+                fbk = (clamp(t->p[P_IB], 0, 127) * 31200) >> 7;
             } else {
                 uint32_t tr = pf_tri(s->ph), sw = (tr * tr) >> 16;   /* longer near the short end (perform.c) */
                 d = (11u << 16) + 209u * (((sw >> 1) * dq) >> 15);  /* 0.25 .. 5 ms */
@@ -765,6 +770,10 @@ static __attribute__((noinline)) void ins_swept(ins_t *s, const track_t *t, int3
             r1 = (r0 - 1) & (int32_t)(IL_LEN - 1u);
             fr = (int32_t)((d >> 1) & 0x7FFFu);
             v = s->line[r0] + (((s->line[r1] - s->line[r0]) * fr) >> 15);
+            if (s->type == IT_COMB) {
+                s->lp1 += ((v - s->lp1) * comb_dk) >> 16;
+                v = s->lp1;
+            }
             s->line[s->wp] = (int16_t)clamp((x >> 2) + softclip(mulq15(v, fbk)), -32767, 32767);
             s->wp = (uint16_t)((s->wp + 1u) & (IL_LEN - 1u));
             v <<= 1;                                    /* (v: at a quarter) */
