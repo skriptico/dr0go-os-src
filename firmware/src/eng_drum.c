@@ -70,7 +70,7 @@ ENG_MEM_FITS("DRUM", sizeof(drum_lane_t) * DV_NLANE);
 static uint8_t drum_mute[NPART];
 
 /* 1..3 named as the kit they play: aliases, never shown or offered (EDITOR_PROTOCOL.md: retired values) */
-static const char *const N_DRUM_KIT[] = {"STD", "66", "10", "77", "80", "10", "66", "55", "77", "DEEP", "TIGHT", "PERC"};
+static const char *const N_DRUM_KIT[] = {"DR0GO", "CRUSH", "ZAP10", "IND77", "SUB80", "ZAP10", "CRUSH", "RAW55", "IND77", "DOOM", "PUNK", "METAL"};
 static const char *const N_DRUM_KICK[] = {"PUNCH", "ROUND"};
 
 /* General MIDI notes 35..81 -> the drum (DVT_*; DVT_PUNCH: the kick KICK picks) and semitones from its
@@ -296,14 +296,21 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     dv_run(&L->c, &L->v, mb, y, n);
     if ((drum_mute[(uint32_t)(t - trk) % NPART] >> ((uint32_t)v->s[0] & (DV_NLANE - 1u))) & 1u)
         return;                                          /* (a muted lane rings on unheard) */
-    if (drv > 0) {                                       /* DRV: x1..x4 into the soft clip, the level kept (Q12) */
-        g = 4096 + drv * 3 * 4096 / 127;
+    if (drv > 0) {                                       /* DRV: x1..x8 + wavefolder industriale su drv > 64 */
+        g = 4096 + drv * 7 * 4096 / 127;
         mk = (int32_t)((19661u << 15) / (uint32_t)softclip((19661 * g) >> 12));
     }
-    for (i = 0; i < n; i++) {                            /* x1.25 and the knee below, in 32 bits */
+    for (i = 0; i < n; i++) {
         int32_t s = y[i];
-        if (g)
-            s = (softclip((s * g) >> 12) * mk) >> 15;
+        if (g) {
+            int32_t d = (s * g) >> 12;
+            if (drv > 64) {
+                int32_t fold_amt = (drv - 64) << 8;
+                int32_t w = d > 22000 ? 44000 - d : (d < -22000 ? -44000 - d : d);
+                d = d + (((w - d) * fold_amt) >> 14);
+            }
+            s = (softclip(d) * mk) >> 15;
+        }
         out[i] += voice_amp(soft_knee(s + (s >> 2), 24000), m, i) << 1;
     }
 }
@@ -317,11 +324,16 @@ static int32_t drum_keys(const track_t *t, uint32_t k)
 
 /* {KIT, TUNE, TONE, DECY, SNAP, ACC, KICK, DRV}; every kit suggests the BEAT pattern (GM notes) */
 static const preset_t DRUM_PRESETS[] = {
-    {"DRUM KIT", DRUM_KIT_E, {0, 100, 127, 100}, 0, 0, FX(0, 0, 0, 20), PAT(12)},   /* (core.h: SAMPLE PERC's too) */
-    /* 1.5.6 (Discussion #216): the new kits, appended */
-    {"DEEP KIT", {DK_DEEP, 64, 64, 64, 64, 100, 0, 0}, {0, 100, 127, 100}, 0, 0, FX(0, 0, 0, 28), PAT(12)},
-    {"TIGHT KIT", {DK_TIGHT, 64, 64, 56, 64, 100, 0, 16}, {0, 100, 127, 100}, 0, 0, FX(0, 0, 0, 8), PAT(12)},
-    {"PERC KIT", {DK_PERC, 64, 64, 64, 64, 100, 0, 0}, {0, 100, 127, 100}, 0, 0, FX(0, 0, 0, 24), PAT(12)},
+    {"DR0GO KIT",  {DK_STD,   64, 72, 64, 76, 110, 0,  36}, {0, 100, 127, 100}, 0, 0, FX(15, 0, 0, 20), PAT(12)},
+    {"GABBER 909", {DK_STD,   58, 86, 78, 92, 120, 0, 112}, {0, 100, 127, 100}, 0, 0, FX(35, 0, 10, 25), PAT(12)},
+    {"ELECTRO 10", {DK_10,    68, 78, 58, 84, 105, 0,  48}, {0, 100, 127, 100}, 0, 0, FX(10, 15, 20, 25), PAT(12)},
+    {"IND METAL",  {DK_77,    62, 84, 72, 88, 115, 0,  84}, {0, 100, 127, 100}, 0, 0, FX(25, 20, 30, 35), PAT(12)},
+    {"DOOM SUB",   {DK_DEEP,  48, 56, 86, 68, 115, 0,  64}, {0, 100, 127, 100}, 0, 0, FX(20, 0, 15, 35), PAT(12)},
+    {"PUNK FAST",  {DK_TIGHT, 66, 76, 42, 88, 110, 0,  52}, {0, 100, 127, 100}, 0, 0, FX(18, 0, 0, 15), PAT(12)},
+    {"ACID PERC",  {DK_PERC,  64, 74, 62, 80, 108, 0,  58}, {0, 100, 127, 100}, 0, 0, FX(15, 20, 25, 30), PAT(12)},
+    {"CRUSH BOX",  {DK_66,    60, 82, 54, 90, 115, 0,  96}, {0, 100, 127, 100}, 0, 0, FX(30, 10, 20, 25), PAT(12)},
+    {"SUB 808",    {DK_80,    56, 62, 88, 70, 110, 0,  40}, {0, 100, 127, 100}, 0, 0, FX(15, 0, 10, 25), PAT(12)},
+    {"NOISE HIT",  {DK_55,    70, 96, 66, 98, 125, 0, 124}, {0, 100, 127, 100}, 0, 0, FX(40, 25, 35, 40), PAT(12)},
 };
 
 static const engine_t ENG_DRUM = {

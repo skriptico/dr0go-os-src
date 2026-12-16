@@ -39,8 +39,9 @@
 #if FELUCCA_BIAS && !FELUCCA_SLICE
 #error "FELUCCA_BIAS needs FELUCCA_SLICE"
 #endif
-#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS)
+#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS + 1)
 #define ENGI_BIAS (13u + FELUCCA_SLICE + FELUCCA_ADPCM)
+#define ENGI_RUNGLER (ENGI_BIAS + 1u)
 /* fine giunta giacomella*/
 
 
@@ -52,7 +53,7 @@
                                                         
 #define ENGI_ADPCM 14u
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN (NENGINES - !FELUCCA_FM4)   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+#define NENG_SHOWN 3u   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER */
 #define UP_SLOTS 32u             /* user presets (upreset.c) */
 

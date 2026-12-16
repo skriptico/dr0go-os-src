@@ -1787,10 +1787,46 @@ static void ui_input(void)
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
             if (act_cols() || layer_set_open() || ui.ml.on)   /* action pages: enter / back (below); SET layers: OCT-; */
                 break;                                  /* MIDI LEARN: clear / done (below) */
-            if ((fm1_in.buttons & both) == both)
+            if (glo) {                                  /* GLO + OCT+: DRUM SCRAMBLE (stile Supermodel), else ottava */
+                if (b == B_OCTUP && (TSEL->eng_req % NENGINES) == ENGI_DRUM) {
+                    static const uint8_t valid_kits[9] = {DK_STD, DK_80, DK_10, DK_66, DK_55, DK_77, DK_DEEP, DK_TIGHT, DK_PERC};
+                    static uint32_t scr_seed = 0x1337BEEFu;
+                    scr_seed ^= fm1_ms * 2654435761u;
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    uint8_t kit = valid_kits[(scr_seed >> 24) % 9u];
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    TSEL->p[P_E0] = kit;
+                    TSEL->p[P_E1] = (int16_t)(48 + ((scr_seed >> 24) & 31));          /* TUNE 48..79 */
+                    TSEL->p[P_E2] = (int16_t)(40 + ((scr_seed >> 16) & 63));          /* TONE 40..103 */
+                    TSEL->p[P_E3] = (int16_t)(32 + ((scr_seed >> 8) & 63));           /* DECY 32..95 */
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    TSEL->p[P_E4] = (int16_t)(50 + ((scr_seed >> 24) & 63));          /* SNAP 50..113 */
+                    TSEL->p[P_E7] = (int16_t)(20 + (((scr_seed >> 16) * 105u) >> 8)); /* DRV 20..124 */
+                    char msg[24];
+                    const char *kn = N_DRUM_KIT[kit];
+                    uint32_t j = 0, k = 0, dv = (uint32_t)TSEL->p[P_E7];
+                    const char *pre = "SCRAMBLE ";
+                    while (pre[k] && j < 22) msg[j++] = pre[k++];
+                    k = 0;
+                    while (kn[k] && j < 18) msg[j++] = kn[k++];
+                    msg[j++] = ' ';
+                    msg[j++] = 'D';
+                    if (dv >= 100) msg[j++] = (char)('0' + (dv / 100) % 10);
+                    if (dv >= 10)  msg[j++] = (char)('0' + (dv / 10) % 10);
+                    msg[j++] = (char)('0' + dv % 10);
+                    msg[j] = 0;
+                    ui_message(msg);
+                } else {
+                    song.octave += b == B_OCTDN ? (song.octave > -3 ? -1 : 0) : (song.octave < 3 ? 1 : 0);
+                }
+            } else if ((fm1_in.buttons & both) == both) {
                 song.octave = 0;
-            else
-                song.octave += b == B_OCTDN ? (song.octave > -3 ? -1 : 0) : (song.octave < 3 ? 1 : 0);
+                ui_message("OCTAVE 0");
+            } else {                                    /* Vinyl Pitch: tap +-1 BPM, hold nudge +-4 BPM */
+                int16_t step = (b == B_OCTDN) ? -1 : 1;
+                song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + step, GP[G_BPM].min, GP[G_BPM].max);
+                ui.bpm_t = 40;
+            }
             break;
         }
         default:                                        /* page buttons (GLO SCL ENV LFO EDIT ARP): when let go */
@@ -1803,7 +1839,44 @@ static void ui_input(void)
     ui.pg_down &= (uint16_t)~b;
     for (id = 0; b; id++, b >>= 1)
         if (b & 1u)
-            page_tap(panel_btn_of(id));
+            {
+                uint32_t pb = panel_btn_of(id);
+                if (pb == B_ARP && (TSEL->eng_req % NENGINES) == ENGI_DRUM) {
+                    static const uint8_t valid_kits[9] = {DK_STD, DK_80, DK_10, DK_66, DK_55, DK_77, DK_DEEP, DK_TIGHT, DK_PERC};
+                    static uint32_t scr_seed = 0x1337BEEFu;
+                    track_t *dt = TSEL;
+                    scr_seed ^= fm1_ms * 2654435761u + 0x9E3779B9u;
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    uint8_t kit = valid_kits[(scr_seed >> 24) % 9u];
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    dt->p[P_E0] = kit;
+                    dt->p[P_E1] = (int16_t)(28 + ((scr_seed >> 24) % 72));          /* TUNE 28..99 (ampio!) */
+                    dt->p[P_E2] = (int16_t)(10 + ((scr_seed >> 16) % 115));         /* TONE 10..124 */
+                    dt->p[P_E3] = (int16_t)(18 + ((scr_seed >> 8) % 96));           /* DECY 18..113 */
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    dt->p[P_E4] = (int16_t)(15 + ((scr_seed >> 24) % 112));         /* SNAP 15..126 */
+                    dt->p[P_E6] = (int16_t)(scr_seed & 1);                          /* KICK PUNCH/ROUND */
+                    dt->p[P_E7] = (int16_t)(25 + ((scr_seed >> 16) % 103));         /* DRV 25..127 */
+                    scr_seed = scr_seed * 1664525u + 1013904223u;
+                    dt->p[P_DIST] = (int16_t)((scr_seed >> 8) % 75);                /* Track Distortion */
+                    char msg[24];
+                    const char *kn = N_DRUM_KIT[kit];
+                    uint32_t j = 0, k = 0, dv = (uint32_t)dt->p[P_E7];
+                    const char *pre = "SCRAMBLE ";
+                    while (pre[k] && j < 22) msg[j++] = pre[k++];
+                    k = 0;
+                    while (kn[k] && j < 18) msg[j++] = kn[k++];
+                    msg[j++] = ' ';
+                    msg[j++] = 'D';
+                    if (dv >= 100) msg[j++] = (char)('0' + (dv / 100) % 10);
+                    if (dv >= 10)  msg[j++] = (char)('0' + (dv / 10) % 10);
+                    msg[j++] = (char)('0' + dv % 10);
+                    msg[j] = 0;
+                    ui_message(msg);
+                } else {
+                    page_tap(pb);
+                }
+            }
     if (act_cols() && (oct & 2u)) {                     /* action pages: OCT+ does the picked action, */
         act_do();
     } else if (act_cols() && (oct & 1u)) {              /* OCT- drops it, or (none picked) goes HOME */
@@ -1842,6 +1915,33 @@ static void ui_input(void)
         presets_turn(s);
     if (!lay && (s = panel_enc(EN_ALGO)) != 0)     /* ALGORITHM: the selected track, on every page */
         track_select((uint32_t)clamp((int32_t)song.sel + (s > 0 ? 1 : -1), 0, NTRK - 1));
+    /* Vinyl Nudge (hold OCT- / OCT+ > 180ms: +-4 BPM temporaneo, rilascio ripristina) */
+    {
+        static uint8_t nudge_dir = 0;
+        static uint32_t nudge_t0 = 0;
+        static int16_t nudge_base = 0;
+        uint32_t m_dn = 1u << panel.btn[B_OCTDN];
+        uint32_t m_up = 1u << panel.btn[B_OCTUP];
+        uint32_t cur_oct = fm1_in.buttons & (m_dn | m_up);
+        if (!act_cols() && !layer_set_open() && !ui.ml.on && !glo && (cur_oct == m_dn || cur_oct == m_up)) {
+            uint8_t dir = (cur_oct == m_dn) ? 1u : 2u;
+            if (nudge_dir != dir) {
+                nudge_dir = dir;
+                nudge_t0 = fm1_ms;
+                nudge_base = song.g[G_BPM];
+            } else if (fm1_ms - nudge_t0 > 180u) {
+                int16_t delta = (dir == 1u) ? -4 : 4;
+                song.g[G_BPM] = (int16_t)clamp(nudge_base + delta, GP[G_BPM].min, GP[G_BPM].max);
+                ui.bpm_t = 40;
+            }
+        } else if (nudge_dir) {
+            if (fm1_ms - nudge_t0 > 180u) {
+                song.g[G_BPM] = nudge_base;
+                ui.bpm_t = 40;
+            }
+            nudge_dir = 0;
+        }
+    }
     if ((s = glo ? sel : panel_enc(EN_SELECT)) != 0) {   /* SELECT knob = global tempo; */
         if (!glo && sel_mode() >= SEL_MODW) {         /* MENU > SELECT MODW / VEL (1.5.6, #84): it plays */
             sel_play(sel_mode(), s);
