@@ -2248,76 +2248,12 @@ static void draw_graph(void)
     }
     if (!ui.home && pg->scope == SC_ENGINE && ENGINES[t->eng_req % NENGINES] == &ENG_SAMPLE) sample_wave_tick(t);
     sig = graph_signature();
-    int dr0go_gl = (fm1_ms < dr0go_glitch_until) || (song.playing && ((fm1_ms >> 7) % 97u == 0u));
-    if (dr0go_gl)
-        sig ^= (fm1_ms >> 4) * 0x85EBCA6Bu;
-    if (song.playing)
-        sig ^= (uint32_t)(TSEL->seq_idx & 3u) * 0x27D4EB2Fu;
+
     if (!ui.force && sig == ui.graph_sig)
         return;
     ui.graph_sig = sig;
     cv_begin(240, graph_h(), T_BG);
     cv_rrect(3, 0, 234, graph_h(), 5, T_SURF, T_BG);   /* the panel (MENU > LARGE: the strip) */
-    {
-        uint32_t gh = graph_h();
-        int beat_hit = song.playing && ((TSEL->seq_idx & 3u) == 0u);
-        static const uint32_t CB[15] = {
-            0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
-            0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
-            0x07F83F80u, 0x03C00F00u, 0x03800E00u, 0x03000C00u, 0x07001C00u
-        };
-        static const uint32_t CT[15] = {
-            0, 0, 0, 0x10u, 0x08u, 0x03u, 0x06u, 0x0Cu, 0, 0, 0, 0, 0, 0, 0
-        };
-        uint32_t cr, cc;
-        uint16_t body_col = 0x38C0u;
-        uint16_t tusk_col = beat_hit ? 0xFFE0u : 0x8B20u;
-        if (gh >= 66u) {
-            int32_t cx0 = 72, cy0 = (int32_t)((gh - 60u) / 2u);
-            for (cr = 0; cr < 15u; cr++) {
-                uint32_t bm = CB[cr], tm = CT[cr];
-                for (cc = 0; cc < 24u; cc++) {
-                    uint32_t b = 1u << (23u - cc);
-                    if (bm & b) cv_rect(cx0 + (int32_t)(cc * 4u), cy0 + (int32_t)(cr * 4u), 4, 4, body_col);
-                    if (tm & b) cv_rect(cx0 + (int32_t)(cc * 4u), cy0 + (int32_t)(cr * 4u), 4, 4, tusk_col);
-                }
-            }
-        } else if (gh >= 48u) {
-            int32_t cx0 = 84, cy0 = (int32_t)((gh - 45u) / 2u);
-            for (cr = 0; cr < 15u; cr++) {
-                uint32_t bm = CB[cr], tm = CT[cr];
-                for (cc = 0; cc < 24u; cc++) {
-                    uint32_t b = 1u << (23u - cc);
-                    if (bm & b) cv_rect(cx0 + (int32_t)(cc * 3u), cy0 + (int32_t)(cr * 3u), 3, 3, body_col);
-                    if (tm & b) cv_rect(cx0 + (int32_t)(cc * 3u), cy0 + (int32_t)(cr * 3u), 3, 3, tusk_col);
-                }
-            }
-        } else if (gh >= 22u) {
-            int32_t cx0 = 108, cy0 = (int32_t)((gh - 15u) / 2u);
-            for (cr = 0; cr < 15u; cr++) {
-                uint32_t bm = CB[cr], tm = CT[cr];
-                for (cc = 0; cc < 24u; cc++) {
-                    uint32_t b = 1u << (23u - cc);
-                    if (bm & b) cv_rect(cx0 + (int32_t)cc, cy0 + (int32_t)cr, 1, 1, body_col);
-                    if (tm & b) cv_rect(cx0 + (int32_t)cc, cy0 + (int32_t)cr, 1, 1, tusk_col);
-                }
-            }
-        }
-        /* Disturbo visivo VHS / Cyberpunk scanlines su Scramble/Evolve e periodicamente */
-        if (dr0go_gl && gh > 14u) {
-            uint32_t gs = fm1_ms * 2654435761u + 0x9E3779B9u;
-            uint32_t k;
-            for (k = 0; k < 4u; k++) {
-                gs = gs * 1664525u + 1013904223u;
-                int32_t gy = 4 + (int32_t)((gs >> 20) % (gh - 8u));
-                int32_t gx = 6 + (int32_t)((gs >> 12) % 90u);
-                int32_t gw = 35 + (int32_t)((gs >> 4) % 130u);
-                if (gx + gw > 234) gw = 234 - gx;
-                uint16_t gc = (k == 0u) ? 0x07FFu : (k == 1u) ? 0xF81Fu : (k == 2u) ? 0xFFE0u : T_TEXT;
-                cv_rect(gx, gy, gw, (k & 1u) ? 1 : 2, gc);
-            }
-        }
-    }
     cv_bg = T_SURF;                                  /* (text drawn with cv_text lands on it) */
     cv_oy = GOY;                                     /* graphs on a 100 px scale */
     if (strip_kind() != SK_NONE) {                   /* MENU > LARGE: the strip */

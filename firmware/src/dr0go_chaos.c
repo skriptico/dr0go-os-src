@@ -66,6 +66,18 @@ static void dr0go_scramble(void) {
         dt->p[P_E6] = (int16_t)((r >> 24) & 127);
         dt->p[P_DIST] = (int16_t)(15 + ((r >> 16) % 65));
         ui_message("SCRAMBLE KICK");
+    } else if (eng == ENGI_SNARE) {
+        dt->p[P_E0] = (int16_t)(30 + ((r >> 24) % 98));
+        dt->p[P_E1] = (int16_t)(35 + ((r >> 16) % 93));
+        dt->p[P_E2] = (int16_t)(65 + ((r >> 8) % 63));
+        r = dr0go_rng(&seed);
+        dt->p[P_E3] = (int16_t)((r >> 24) & 127);
+        dt->p[P_E4] = (int16_t)(36 + ((r >> 16) % 52));
+        dt->p[P_E5] = (int16_t)(55 + ((r >> 8) % 73));
+        r = dr0go_rng(&seed);
+        dt->p[P_E6] = (int16_t)(40 + ((r >> 24) % 88));
+        dt->p[P_DIST] = (int16_t)(20 + ((r >> 16) % 65));
+        ui_message("SCRAMBLE SNARE");
     } else if (eng == ENGI_FERAL) {
         dt->p[P_E0] = (int16_t)(12 + ((r >> 24) % 68));   /* WILD controllato */
         dt->p[P_E1] = (int16_t)(10 + ((r >> 16) % 72));   /* FOLD musicale */

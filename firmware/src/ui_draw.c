@@ -38,7 +38,7 @@ static int32_t batt_shown(void)
 static void draw_rec_mark(int32_t x, uint16_t bg)
 {
     if (song.rec)
-        cv_icon_mid(x, H_HEAD / 2, 16, (song.rec >> song.sel) & 1u ? ICON_X_REC : ICON_X_REC_O, T_REC, bg);
+        cv_icon_mid(x, H_HEAD / 2, 16, (song.rec >> song.sel) & 1u ? ICON_X_REC : ICON_X_REC_O, 0xF800u, bg);
 }
 
 /* the battery: a 16 px Fukiai icon. The stock thresholds give 0..3 bars of 3; the font has 0..4 bars of 4:
@@ -1370,7 +1370,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.0", "CIGNALE EDITION", "8 ENG + 234 PRST", "64-SEQ + EQ3 + GEQ"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.1", "CIGNALE EDITION", "9 ENG + 266 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1640,6 +1640,116 @@ static void style_apply(void)
 }
 
 static void ui_draw_page(uint32_t counting);
+
+/* DR0GO-OS v2.1: 4 Subliminal Full-Screen B&W Glitches (Looney Tunes Boar, Circled N Squat, VHS Tear, Static Snow) */
+static uint32_t dr0go_gl_was;
+static void dr0go_draw_bw_glitch(void) {
+    static uint32_t gl_last_auto = 0;
+    static uint8_t gl_kind = 0;
+    uint32_t trig = (fm1_ms < dr0go_glitch_until) ? 1u : 0u;
+    if (!trig && song.playing && (fm1_ms - gl_last_auto) > 19500u) {
+        gl_last_auto = fm1_ms;
+        dr0go_glitch_until = fm1_ms + 135u;
+        trig = 1u;
+    }
+    if (!trig) {
+        if (dr0go_gl_was) {
+            dr0go_gl_was = 0;
+            ui.force = 1;
+        }
+        return;
+    }
+    if (!dr0go_gl_was) {
+        gl_kind = (uint8_t)((gl_kind + 1u) & 3u);
+        dr0go_gl_was = 1;
+    }
+    uint32_t s = fm1_ms * 2654435761u + 0x9E3779B9u;
+    int32_t jit_x = (int32_t)((s >> 29) & 7u) - 4;
+    int32_t jit_y = (int32_t)((s >> 26) & 7u) - 4;
+    uint32_t r, c;
+
+    if (gl_kind == 0u) {
+        /* GLITCH 0: Cignale Primo Piano "Looney Tunes" (32x24 scalato 6x = 192x144 B&W) */
+        static const uint32_t LT_FACE[24] = {
+            0x00124800u, 0x003BD800u, 0x00FFFF00u, 0x03FFFFC0u, /* setole punk sulla testa */
+            0x07FFFFE0u, 0x0FFFFFF0u, 0x3FFFFFFCu, 0x7FFFFFFEu, /* orecchie larghe + fronte */
+            0x7FFFFFFEu, 0x3FFFFFFCu, 0x1FFFFFF8u, 0x1FFFFFF8u, /* guance pelose */
+            0x1FFFFFF8u, 0x3FFFFFFCu, 0x3FFFFFFCu, 0x1FFFFFF8u, /* muso largo */
+            0x0FFFFFF0u, 0x07FFFFE0u, 0x03FFFFC0u, 0x01FFFF80u, /* mascella */
+            0x00FFFF00u, 0x003FFC00u, 0x000FF000u, 0x0003C000u  /* mento */
+        };
+        static const uint32_t LT_DARK[24] = {
+            0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u,
+            0x00000000u, 0x00000000u, 0x00C3C300u, 0x00818100u, /* sopracciglia aggrottate */
+            0x00999900u, 0x00818100u, 0x00000000u, 0x003FFC00u, /* occhi + contorno grugno */
+            0x00400200u, 0x00466200u, 0x00466200u, 0x003FFC00u, /* narici del grugno */
+            0x00000000u, 0x007FFE00u, 0x003FFC00u, 0x000FF000u, /* bocca aperta */
+            0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u
+        };
+        static const uint32_t LT_TUSK[24] = {
+            0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u,
+            0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u,
+            0x00000000u, 0x00000000u, 0x00000000u, 0x80000001u, /* punte zanne esterne */
+            0xC0000003u, 0xE0000007u, 0x7000000Eu, 0x3C00003Cu, /* zannone bianche ricurve */
+            0x1F8001F8u, 0x07E007E0u, 0x00000000u, 0x00000000u,
+            0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u
+        };
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        int32_t x0 = 24 + jit_x, y0 = 48 + jit_y;
+        for (r = 0; r < 24u; r++) {
+            uint32_t fm = LT_FACE[r], dm = LT_DARK[r], tm = LT_TUSK[r];
+            for (c = 0; c < 32u; c++) {
+                uint32_t bit = 1u << (31u - c);
+                int32_t px = x0 + (int32_t)(c * 6u), py = y0 + (int32_t)(r * 6u);
+                if (fm & bit) lcd_fill(px, py, 6, 6, 0xAD55u);
+                if (dm & bit) lcd_fill(px, py, 6, 6, 0x0000u);
+                if (tm & bit) lcd_fill(px, py, 6, 6, 0xFFFFu);
+            }
+        }
+        /* Scanline B&W sottili */
+        for (r = 0; r < 240u; r += 8u)
+            lcd_fill(0, (int32_t)r, 240, 1, 0x39E7u);
+    } else if (gl_kind == 1u) {
+        /* GLITCH 1: N Cerchiata Squat / Anarcho-Punk gigante a tutto schermo (B&W) */
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        int32_t cx = 120 + jit_x, cy = 120 + jit_y;
+        int32_t y, x;
+        for (y = -92; y <= 92; y += 2) {
+            for (x = -92; x <= 92; x += 2) {
+                int32_t d2 = x * x + y * y;
+                int in_ring = (d2 <= 90 * 90 && d2 >= 76 * 76);
+                int in_n = (x >= -46 && x <= 46 && y >= -54 && y <= 54) &&
+                           ((x <= -30) || (x >= 30) || ((x - y * 36 / 54) >= -10 && (x - y * 36 / 54) <= 10));
+                if (in_ring || in_n)
+                    lcd_fill(cx + x, cy + y, 2, 2, 0xFFFFu);
+            }
+        }
+        for (r = 0; r < 240u; r += 6u)
+            lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
+    } else if (gl_kind == 2u) {
+        /* GLITCH 2: VHS Analog Tracking Tear B&W */
+        for (r = 0; r < 22u; r++) {
+            s = s * 1664525u + 1013904223u;
+            int32_t gy = (int32_t)((s >> 20) % 236u);
+            int32_t gx = (int32_t)((s >> 12) % 60u);
+            int32_t gw = 80 + (int32_t)((s >> 4) % 160u);
+            if (gx + gw > 240) gw = 240 - gx;
+            uint16_t gc = (r % 3u == 0u) ? 0xFFFFu : (r % 3u == 1u) ? 0x8410u : 0x0000u;
+            lcd_fill(gx, gy, gw, 2 + (int32_t)(r & 3u), gc);
+        }
+    } else {
+        /* GLITCH 3: Pirate Signal Static Snow B&W */
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        for (r = 0; r < 140u; r++) {
+            s = s * 1664525u + 1013904223u;
+            int32_t gx = (int32_t)((s >> 24) % 232u);
+            int32_t gy = (int32_t)((s >> 16) % 236u);
+            int32_t gw = 4 + (int32_t)((s >> 8) % 28u);
+            lcd_fill(gx, gy, gw, 2, (r & 1u) ? 0xFFFFu : 0x7BEFu);
+        }
+    }
+}
+
 static void ui_draw(void)
 {
     static uint8_t counting;
@@ -1734,4 +1844,5 @@ static void ui_draw_page(uint32_t counting)
     felucca_dbg.stage = 6;
     draw_foot();
     ui.force = 0;
+    dr0go_draw_bw_glitch();
 }
