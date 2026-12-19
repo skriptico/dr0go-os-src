@@ -1641,7 +1641,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v2.1: 8 Subliminal Full-Screen B&W Glitches (Boar LT, Circled N, DISOBEY, Circled A, Sabo-Tabby Cat, OBEY Carpenter, VHS, Snow) */
+/* DR0GO-OS v2.1.3: 8 Subliminal Full-Screen B&W Glitches (Boar LT, Circled N, DISOBEY, Circled A, Biohazard, Dark OBEY, Lightning Bolt, VHS+Snow) */
 static uint32_t dr0go_gl_was;
 static void dr0go_draw_bw_glitch(void) {
     static uint32_t gl_last_auto = 0;
@@ -1669,7 +1669,6 @@ static void dr0go_draw_bw_glitch(void) {
     uint32_t r, c;
 
     if (gl_kind == 0u) {
-        /* GLITCH 0: Cignale Primo Piano "Looney Tunes" */
         static const uint32_t LT_FACE[24] = {
             0x00124800u, 0x003BD800u, 0x00FFFF00u, 0x03FFFFC0u,
             0x07FFFFE0u, 0x0FFFFFF0u, 0x3FFFFFFCu, 0x7FFFFFFEu,
@@ -1704,7 +1703,6 @@ static void dr0go_draw_bw_glitch(void) {
         for (r = 0; r < 240u; r += 8u)
             lcd_fill(0, (int32_t)r, 240, 1, 0x39E7u);
     } else if (gl_kind == 1u) {
-        /* GLITCH 1: N Cerchiata Squat / NOT gigante B&W */
         lcd_fill(0, 0, 240, 240, 0x0000u);
         int32_t cx = 120 + jit_x, cy = 120 + jit_y, y, x;
         for (y = -92; y <= 92; y += 2) {
@@ -1720,15 +1718,14 @@ static void dr0go_draw_bw_glitch(void) {
         for (r = 0; r < 240u; r += 6u)
             lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
     } else if (gl_kind == 2u) {
-        /* GLITCH 2: DISOBEY ultra-nitido (7 lettere 4x7 separate da spazio largo) */
         static const uint8_t GLY[7][7] = {
-            {0xE, 0x9, 0x9, 0x9, 0x9, 0x9, 0xE}, /* D */
-            {0xE, 0x4, 0x4, 0x4, 0x4, 0x4, 0xE}, /* I */
-            {0x7, 0x8, 0x8, 0x6, 0x1, 0x1, 0xE}, /* S */
-            {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6}, /* O */
-            {0xE, 0x9, 0x9, 0xE, 0x9, 0x9, 0xE}, /* B */
-            {0xF, 0x8, 0x8, 0xE, 0x8, 0x8, 0xF}, /* E */
-            {0x9, 0x9, 0x9, 0x6, 0x4, 0x4, 0x4}, /* Y */
+            {0xE, 0x9, 0x9, 0x9, 0x9, 0x9, 0xE},
+            {0xE, 0x4, 0x4, 0x4, 0x4, 0x4, 0xE},
+            {0x7, 0x8, 0x8, 0x6, 0x1, 0x1, 0xE},
+            {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6},
+            {0xE, 0x9, 0x9, 0xE, 0x9, 0x9, 0xE},
+            {0xF, 0x8, 0x8, 0xE, 0x8, 0x8, 0xF},
+            {0x9, 0x9, 0x9, 0x6, 0x4, 0x4, 0x4},
         };
         lcd_fill(0, 0, 240, 240, 0x0000u);
         lcd_fill(0, 66 + jit_y, 240, 108, 0xFFFFu);
@@ -1745,7 +1742,6 @@ static void dr0go_draw_bw_glitch(void) {
             }
         }
     } else if (gl_kind == 3u) {
-        /* GLITCH 3: A Cerchiata Anarcho-Punk gigante B&W */
         lcd_fill(0, 0, 240, 240, 0x0000u);
         int32_t cx = 120 + jit_x, cy = 120 + jit_y, y, x;
         for (y = -98; y <= 98; y += 2) {
@@ -1764,42 +1760,32 @@ static void dr0go_draw_bw_glitch(void) {
         for (r = 0; r < 240u; r += 6u)
             lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
     } else if (gl_kind == 4u) {
-        /* GLITCH 4: Gatto Nero Anarchico "Sabo-Tabby" con schiena inarcata e coda arruffata */
-        static const uint32_t CAT_BMP[24] = {
-            0x00000018u, 0x0000003Cu, 0x0000007Eu, 0x0480003Cu,
-            0x0FC0007Eu, 0x1FE0003Cu, 0x3FF0007Eu, 0x3FF0003Cu,
-            0x1FE07E3Cu, 0x0FC3FFBCu, 0x07C7FFFCu, 0x07EFFFFCu,
-            0x07FFFFF8u, 0x07FFFFF0u, 0x07F83FE0u, 0x07E00FE0u,
-            0x07C007E0u, 0x078003E0u, 0x078003E0u, 0x078003E0u,
-            0x078003E0u, 0x0F8007E0u, 0x0F8007E0u, 0x00000000u
-        };
-        static const uint32_t CAT_EYE[24] = {
-            0,0,0,0,0, 0x09000000u, 0x09000000u, 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        };
         lcd_fill(0, 0, 240, 240, 0x0000u);
-        int32_t x0 = 24 + jit_x, y0 = 48 + jit_y;
-        for (r = 0; r < 24u; r++) {
-            uint32_t bm = CAT_BMP[r], em = CAT_EYE[r];
-            for (c = 0; c < 32u; c++) {
-                uint32_t bit = 1u << (31u - c);
-                int32_t px = x0 + (int32_t)(c * 6u), py = y0 + (int32_t)(r * 6u);
-                if (bm & bit) lcd_fill(px, py, 6, 6, 0xFFFFu);
-                if (em & bit) lcd_fill(px, py, 6, 6, 0x0000u);
+        int32_t cx = 120 + jit_x, cy = 120 + jit_y, y, x;
+        for (y = -96; y <= 96; y += 2) {
+            for (x = -96; x <= 96; x += 2) {
+                int32_t d2 = x * x + y * y;
+                int core = (d2 <= 18 * 18 && d2 >= 9 * 9);
+                int blade_top = (y <= -16 && d2 <= 92 * 92 && d2 >= 24 * 24 && (x < 0 ? -x : x) <= (-y * 62 / 100));
+                int blade_bl  = (y >= 10 && x <= -12 && d2 <= 92 * 92 && d2 >= 24 * 24 && (y * 85 / 100) <= (-x * 115 / 100) && (y * 125 / 100) >= (-x * 35 / 100));
+                int blade_br  = (y >= 10 && x >= 12  && d2 <= 92 * 92 && d2 >= 24 * 24 && (y * 85 / 100) <= (x * 115 / 100)  && (y * 125 / 100) >= (x * 35 / 100));
+                int outer_arc = (d2 <= 68 * 68 && d2 >= 58 * 58 && !(y < -28 && (x < 0 ? -x : x) < 18) && !(y > 18 && (x < 0 ? -x : x) > 28));
+                if (core || blade_top || blade_bl || blade_br || outer_arc)
+                    lcd_fill(cx + x, cy + y, 2, 2, 0xFFFFu);
             }
         }
-        for (r = 0; r < 240u; r += 8u)
-            lcd_fill(0, (int32_t)r, 240, 1, 0x39E7u);
+        for (r = 0; r < 240u; r += 6u)
+            lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
     } else if (gl_kind == 5u) {
-        /* GLITCH 5: OBEY - John Carpenter "They Live" (sfondo bianco accecante + OBEY nero gigante!) */
         static const uint8_t OBEY_GLY[4][7] = {
-            {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6}, /* O */
-            {0xE, 0x9, 0x9, 0xE, 0x9, 0x9, 0xE}, /* B */
-            {0xF, 0x8, 0x8, 0xE, 0x8, 0x8, 0xF}, /* E */
-            {0x9, 0x9, 0x9, 0x6, 0x4, 0x4, 0x4}, /* Y */
+            {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6},
+            {0xE, 0x9, 0x9, 0xE, 0x9, 0x9, 0xE},
+            {0xF, 0x8, 0x8, 0xE, 0x8, 0x8, 0xF},
+            {0x9, 0x9, 0x9, 0x6, 0x4, 0x4, 0x4},
         };
-        lcd_fill(0, 0, 240, 240, 0xFFFFu);
-        lcd_fill(8, 8, 224, 224, 0x0000u);
-        lcd_fill(16, 16, 208, 208, 0xFFFFu);
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        lcd_fill(8, 56 + jit_y, 224, 128, 0xFFFFu);
+        lcd_fill(14, 62 + jit_y, 212, 116, 0x0000u);
         int32_t x0 = 26 + jit_x, y0 = 78 + jit_y;
         uint32_t ch;
         for (ch = 0; ch < 4u; ch++) {
@@ -1807,30 +1793,40 @@ static void dr0go_draw_bw_glitch(void) {
                 uint8_t row = OBEY_GLY[ch][r];
                 for (c = 0; c < 4u; c++) {
                     if (row & (1u << (3u - c)))
-                        lcd_fill(x0 + (int32_t)(ch * 50u + c * 10u), y0 + (int32_t)(r * 12u), 9, 11, 0x0000u);
+                        lcd_fill(x0 + (int32_t)(ch * 50u + c * 10u), y0 + (int32_t)(r * 12u), 9, 11, 0xFFFFu);
                 }
             }
         }
     } else if (gl_kind == 6u) {
-        /* GLITCH 6: VHS Analog Tracking Tear B&W */
-        for (r = 0; r < 22u; r++) {
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        int32_t y;
+        for (y = 12; y <= 118; y += 2) {
+            int32_t lx = 148 - (y - 12) * 78 / 106 + jit_x;
+            int32_t w  = 54 - (y - 12) * 14 / 106;
+            lcd_fill(lx, y + jit_y, w, 2, 0xFFFFu);
+        }
+        lcd_fill(68 + jit_x, 108 + jit_y, 112, 22, 0xFFFFu);
+        for (y = 126; y <= 228; y += 2) {
+            int32_t lx = 114 - (y - 126) * 56 / 102 + jit_x;
+            int32_t w  = 64 - (y - 126) * 58 / 102;
+            if (w < 4) w = 4;
+            lcd_fill(lx, y + jit_y, w, 2, 0xFFFFu);
+        }
+        for (r = 0; r < 240u; r += 8u)
+            lcd_fill(0, (int32_t)r, 240, 1, 0x5AEBu);
+    } else {
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        for (r = 0; r < 24u; r++) {
             s = s * 1664525u + 1013904223u;
             int32_t gy = (int32_t)((s >> 20) % 236u);
             int32_t gx = (int32_t)((s >> 12) % 60u);
             int32_t gw = 80 + (int32_t)((s >> 4) % 160u);
             if (gx + gw > 240) gw = 240 - gx;
-            uint16_t gc = (r % 3u == 0u) ? 0xFFFFu : (r % 3u == 1u) ? 0x8410u : 0x0000u;
-            lcd_fill(gx, gy, gw, 2 + (int32_t)(r & 3u), gc);
+            lcd_fill(gx, gy, gw, 2 + (int32_t)(r & 3u), (r & 1u) ? 0xFFFFu : 0x8410u);
         }
-    } else {
-        /* GLITCH 7: Pirate Signal Static Snow B&W */
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        for (r = 0; r < 140u; r++) {
+        for (r = 0; r < 80u; r++) {
             s = s * 1664525u + 1013904223u;
-            int32_t gx = (int32_t)((s >> 24) % 232u);
-            int32_t gy = (int32_t)((s >> 16) % 236u);
-            int32_t gw = 4 + (int32_t)((s >> 8) % 28u);
-            lcd_fill(gx, gy, gw, 2, (r & 1u) ? 0xFFFFu : 0x7BEFu);
+            lcd_fill((int32_t)((s >> 24) % 232u), (int32_t)((s >> 16) % 236u), 10, 2, 0xFFFFu);
         }
     }
 }
