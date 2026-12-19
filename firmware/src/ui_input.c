@@ -1790,7 +1790,7 @@ static void ui_input(void)
             int edit_held = (fm1_in.buttons & (1u << panel.btn[B_EDIT])) != 0;
             if (act_cols() || layer_set_open() || ui.ml.on)   /* action pages: enter / back (below); SET layers: OCT-; */
                 break;                                  /* MIDI LEARN: clear / done (below) */
-            if (cur_page()->graph == GR_PATS || edit_held) {
+            if (cur_page()->graph == GR_PATS || cur_page()->graph == GR_ROLL || edit_held) {
                 int32_t step_semi = glo ? 12 : 1;
                 dr0go_transpose(b == B_OCTUP ? step_semi : -step_semi);
                 break;
