@@ -35,3 +35,13 @@ thanks the work below; each keeps its own licence (see [LICENSE](LICENSE), [LICE
   [bonszaimusic](https://www.youtube.com/@bonszaimusic) / [fgunited](https://github.com/fgunited)
   (external MIDI-clock sequencer and ARP phase drift fix, #269; TRS MIDI clock timestamping under CC load, #258;
   STEP REC during playback, #256)
+
+## Dr0go-OS v2.0 CIGNALE EDITION — Credits & Inspirations
+- **Core Team:** Fatto da **Gemini** nella parte del *Genio*, e da **Giacomo** (`scriptico@gmail.com` / `@skriptico`) nella parte del *maggiordomo (butler)*.
+- **Upstream Firmware & Base Engines (`BIAS`, `DRUM`):** [Leo Kuroshita / Hügelton Instruments](https://github.com) (`Felucca`, `GPL-3.0-only`).
+- **Custom Engines Inspirations ("I pischelli della sintesi"):**
+  - **`RUNGLER`:** ispirato al *Benjolin* e al circuito Rungler di **Rob Hordijk**.
+  - **`PUNCH` & `KICK`:** ispirati alle macchine percussive analogiche **Roland TR-808 / TR-909** e alle drum-synth open-source di **Émilie Gillet (Mutable Instruments)**.
+  - **`FERAL`:** ispirato al wavefolding West Coast e al cross-feedback stile **Buchla / Make Noise (Tony Rolando & Alessandro Cortini)**.
+  - **`ELDER`:** ispirato alla sintesi additiva spettrale e ai risonatori stile **Émilie Gillet (Mutable Instruments)**.
+  - **`TINY`:** ispirato ai chip sonori 8-bit (**SID**, **Game Boy DMG**) e ai micro-generatore stile **Hügelton Pocket Eight / P.O.S.G.**

@@ -238,10 +238,10 @@ static void perf_buf_start(uint32_t e)
     pf.odd = 0;
     pf.xn = 0;
     if (e == PF_TAPE) {
-        uint32_t t = beat_samples();
+        uint32_t t = beat_samples() * 4u;
         pf.mode = BM_TAPE;
-        if (t > PB_TAPE)
-            t = PB_TAPE;
+        if (t > 131072u)
+            t = 131072u;
         pf.tv = 65536;
         pf.dv = 65536u / t + 1u;
         pf.tpos = 0;
@@ -346,8 +346,8 @@ static __attribute__((noinline)) int perf_begin(uint32_t n)
         }
         if (m > 0 && m * (PF_TOP - PF_LOW) / 100 > ht)
             ht = m * (PF_TOP - PF_LOW) / 100;
-        pf.lc += clamp(lt - pf.lc, -192, 192);      /* ~45 ms over the range */
-        pf.hc += clamp(ht - pf.hc, -192, 192);
+        pf.lc += clamp(lt - pf.lc, -192, 10);       /* chiusura rapida, apertura ultra-fluida (~900 ms) al rilascio */
+        pf.hc += clamp(ht - pf.hc, -10, 192);       /* salita rapida, discesa ultra-fluida (~900 ms) al rilascio */
         for (k = 0; k < 3u; k++) {                  /* the coefficients, between two table rows */
             int32_t i = pf.lc >> 8, f = pf.lc & 255, j = pf.hc >> 8, g = pf.hc & 255;
             pf.lk[k] = (int16_t)(PF_SVF[i][k] + (((PF_SVF[i < 63 ? i + 1 : 63][k] - PF_SVF[i][k]) * f) >> 8));

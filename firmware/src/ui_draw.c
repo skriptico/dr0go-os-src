@@ -1,3 +1,5 @@
+
+static uint16_t dr0go_splash_frames = 150u;
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca UI drawing: the header, the four knob cards, the footer (steps + engine / preset / page)
@@ -653,7 +655,7 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
     int hot = c == ui.hot_col && ui.hot_t, named = fmt_named, mot = card_mot_next && label[0], strip, snap;
     uint32_t kind = large_kind();                       /* MENU > LARGE: tall (draw_column_tall), or the label in M */
     uint8_t sig;
-    uint16_t lc = hot ? T_ACCENT : T_MID;
+    uint16_t lc = hot ? T_TEXT : T_MID;
     int32_t x, lx = 5, uw, room = COL_W - 8;
     const aafont_t *vf = &AF_M;
     uint32_t n, kn;
@@ -877,6 +879,8 @@ static void draw_foot(void)
         ml_line(ln);
         sig += str_hash(0x1EA2u, ln);
     }
+    if (song.playing)
+        sig ^= (uint32_t)t->seq_idx * 0x9E3779B9u;
     if (!ui.force && sig == ui.foot_sig)
         return;
     ui.foot_sig = sig;
@@ -916,10 +920,11 @@ static void draw_foot(void)
             cv_key_hint(232 - kh_w(KC_KEYS, "STEPS"), 2, KC_KEYS, "STEPS", 1, T_BG);   /* the keys are the steps */
     } else {
         uint32_t i;
-        if ((ui.bank + 1u) * 16u <= (uint32_t)t->p[P_SLEN])
+        uint32_t dr0go_bank = (song.playing && !song.seq_mode) ? ((uint32_t)t->seq_idx / 16u) : ui.bank;
+        if ((dr0go_bank + 1u) * 16u <= (uint32_t)t->p[P_SLEN])
             GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H | AL_CELLS | AL_N(16), "footer step bars centred");
-        for (i = 0; i < 16u; i++) {                   /* row 1: the cursor's bank, 16 bars in 4 groups */
-            uint32_t si = ui.bank * 16u + i;
+        for (i = 0; i < 16u; i++) {                   /* row 1: active bank across all 64 steps */
+            uint32_t si = dr0go_bank * 16u + i;
             int32_t sx = bar_x(i);                    /* (centred: x 12 .. 228) */
             const step_t *st = &seq_steps(t)[si];
             if (si >= (uint32_t)t->p[P_SLEN])
@@ -1365,7 +1370,27 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"ROCCO-OS", FELUCCA_VERSION, "Custom Firmware", "with BIAS & COMB"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.0", "CIGNALE EDITION", "8 ENG + 234 PRST", "64-SEQ + EQ3 + GEQ"};
+static const uint32_t CIGNALE_BODY[15] = {
+    0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
+    0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
+    0x07F83F80u, 0x03C00F00u, 0x03800E00u, 0x03000C00u, 0x07001C00u
+};
+static const uint32_t CIGNALE_TUSK[15] = {
+    0, 0, 0, 0x10u, 0x08u, 0x03u, 0x06u, 0x0Cu, 0, 0, 0, 0, 0, 0, 0
+};
+static void draw_cignale_splash(void) {
+    uint32_t r, c;
+    int32_t x0 = 96, y0 = 105;
+    for (r = 0; r < 15u; r++) {
+        uint32_t bm = CIGNALE_BODY[r], tm = CIGNALE_TUSK[r];
+        for (c = 0; c < 24u; c++) {
+            uint32_t bit = 1u << (23u - c);
+            if (bm & bit) lcd_fill(x0 + (int32_t)(c * 2u), y0 + (int32_t)(r * 2u), 2, 2, 0xCA20u);
+            if (tm & bit) lcd_fill(x0 + (int32_t)(c * 2u), y0 + (int32_t)(r * 2u), 2, 2, 0xFFFFu);
+        }
+    }
+}
 /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
  * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
 static void splash_band(uint32_t y, uint32_t h, int32_t ly, const char *const *l, uint32_t mode, int32_t al0,
@@ -1382,11 +1407,16 @@ static void draw_splash(void)
     int32_t h = SPL_PAD - AF_M_CAP_Y + SPL_PITCH + AF_M.h;     /* a band: its two lines, the descenders in */
     int32_t lb = h - SPL_PAD - AF_M_CAP_H - AF_M_CAP_Y;         /* the bottom band's last line: its top */
     lcd_fill(0, 0, 240, 240, T_BG);
+    lcd_fill(SPL_X0 - 4, SPL_X0 - 4, SPL_SQ + 8, SPL_SQ + 8, T_THEME);
+    lcd_fill(SPL_X0 - 2, SPL_X0 - 2, SPL_SQ + 4, SPL_SQ + 4, T_BG);
     lcd_fill(SPL_X0, SPL_X0, SPL_SQ, SPL_SQ, T_RAISE);
+    lcd_fill(SPL_X0 + 8, SPL_X0 + (SPL_SQ / 2) - 2, SPL_SQ - 16, 2, T_THEME);
+    lcd_fill(SPL_X0 + 8, SPL_X0 + (SPL_SQ / 2) + 2, SPL_SQ - 16, 1, T_DIM);
     splash_band(SPL_X0, (uint32_t)h, SPL_PAD - AF_M_CAP_Y, SPLASH_LINES, AL_V, SPL_PAD,
                 SPL_PAD + SPL_PITCH + AF_M_CAP_H, "splash name + version SPL_PAD from the top");
     splash_band(SPL_X0 + SPL_SQ - (uint32_t)h, (uint32_t)h, lb - SPL_PITCH, SPLASH_LINES + 2, AL_B, 0, h - SPL_PAD,
                 "splash maker's baseline SPL_PAD from the bottom");
+    draw_cignale_splash();
     lcd_sync();
 }
 
@@ -1678,6 +1708,12 @@ static void ui_draw_page(uint32_t counting)
     cursor_fix();
     if (ui.force)
         draw_frame();
+    if (dr0go_splash_frames && !fm1_in.buttons) {
+        dr0go_splash_frames--;
+        draw_splash();
+        return;
+    }
+    dr0go_splash_frames = 0;
     felucca_dbg.stage = 3;
     draw_head();
     felucca_dbg.stage = 4;

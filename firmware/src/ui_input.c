@@ -1,3 +1,5 @@
+static uint32_t dr0go_pg_t0[16];
+#include "dr0go_chaos.c"
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca UI input: LEDs, knobs and buttons, SEQ step entry, panel setup. */
@@ -1785,8 +1787,14 @@ static void ui_input(void)
         case B_OCTDN:
         case B_OCTUP: {
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
+            int edit_held = (fm1_in.buttons & (1u << panel.btn[B_EDIT])) != 0;
             if (act_cols() || layer_set_open() || ui.ml.on)   /* action pages: enter / back (below); SET layers: OCT-; */
                 break;                                  /* MIDI LEARN: clear / done (below) */
+            if (cur_page()->graph == GR_PATS || edit_held) {
+                int32_t step_semi = glo ? 12 : 1;
+                dr0go_transpose(b == B_OCTUP ? step_semi : -step_semi);
+                break;
+            }
             if (glo) {                                  /* GLO + OCT+: DRUM SCRAMBLE (stile Supermodel), else ottava */
                 if (b == B_OCTUP && (TSEL->eng_req % NENGINES) == ENGI_DRUM) {
                     static const uint8_t valid_kits[9] = {DK_STD, DK_80, DK_10, DK_66, DK_55, DK_77, DK_DEEP, DK_TIGHT, DK_PERC};
@@ -1822,16 +1830,17 @@ static void ui_input(void)
             } else if ((fm1_in.buttons & both) == both) {
                 song.octave = 0;
                 ui_message("OCTAVE 0");
-            } else {                                    /* Vinyl Pitch: tap +-1 BPM, hold nudge +-4 BPM */
-                int16_t step = (b == B_OCTDN) ? -1 : 1;
-                song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + step, GP[G_BPM].min, GP[G_BPM].max);
+            } else {                                    /* Vinyl Pitch & Nudge gestiti al rilascio/hold sotto */
                 ui.bpm_t = 40;
             }
             break;
         }
         default:                                        /* page buttons (GLO SCL ENV LFO EDIT ARP): when let go */
-            if (!lay)                                   /* (with FX held: swallowed) */
+            if (!lay) {                                 /* (with FX held: swallowed) */
+                if (!(ui.pg_down & (uint16_t)(1u << id)))
+                    dr0go_pg_t0[id] = fm1_ms;
                 ui.pg_down |= (uint16_t)(1u << id);
+            }
             break;
         }
     }
@@ -1841,38 +1850,11 @@ static void ui_input(void)
         if (b & 1u)
             {
                 uint32_t pb = panel_btn_of(id);
-                if (pb == B_ARP && (TSEL->eng_req % NENGINES) == ENGI_DRUM) {
-                    static const uint8_t valid_kits[9] = {DK_STD, DK_80, DK_10, DK_66, DK_55, DK_77, DK_DEEP, DK_TIGHT, DK_PERC};
-                    static uint32_t scr_seed = 0x1337BEEFu;
-                    track_t *dt = TSEL;
-                    scr_seed ^= fm1_ms * 2654435761u + 0x9E3779B9u;
-                    scr_seed = scr_seed * 1664525u + 1013904223u;
-                    uint8_t kit = valid_kits[(scr_seed >> 24) % 9u];
-                    scr_seed = scr_seed * 1664525u + 1013904223u;
-                    dt->p[P_E0] = kit;
-                    dt->p[P_E1] = (int16_t)(28 + ((scr_seed >> 24) % 72));          /* TUNE 28..99 (ampio!) */
-                    dt->p[P_E2] = (int16_t)(10 + ((scr_seed >> 16) % 115));         /* TONE 10..124 */
-                    dt->p[P_E3] = (int16_t)(18 + ((scr_seed >> 8) % 96));           /* DECY 18..113 */
-                    scr_seed = scr_seed * 1664525u + 1013904223u;
-                    dt->p[P_E4] = (int16_t)(15 + ((scr_seed >> 24) % 112));         /* SNAP 15..126 */
-                    dt->p[P_E6] = (int16_t)(scr_seed & 1);                          /* KICK PUNCH/ROUND */
-                    dt->p[P_E7] = (int16_t)(25 + ((scr_seed >> 16) % 103));         /* DRV 25..127 */
-                    scr_seed = scr_seed * 1664525u + 1013904223u;
-                    dt->p[P_DIST] = (int16_t)((scr_seed >> 8) % 75);                /* Track Distortion */
-                    char msg[24];
-                    const char *kn = N_DRUM_KIT[kit];
-                    uint32_t j = 0, k = 0, dv = (uint32_t)dt->p[P_E7];
-                    const char *pre = "SCRAMBLE ";
-                    while (pre[k] && j < 22) msg[j++] = pre[k++];
-                    k = 0;
-                    while (kn[k] && j < 18) msg[j++] = kn[k++];
-                    msg[j++] = ' ';
-                    msg[j++] = 'D';
-                    if (dv >= 100) msg[j++] = (char)('0' + (dv / 100) % 10);
-                    if (dv >= 10)  msg[j++] = (char)('0' + (dv / 10) % 10);
-                    msg[j++] = (char)('0' + dv % 10);
-                    msg[j] = 0;
-                    ui_message(msg);
+                uint32_t held = fm1_ms - dr0go_pg_t0[id];
+                if (pb == B_ARP && !glo && held <= 300u) {
+                    dr0go_scramble();
+                } else if (pb == B_ENV && !glo && held <= 300u) {
+                    dr0go_evolve();
                 } else {
                     page_tap(pb);
                 }
@@ -1915,7 +1897,7 @@ static void ui_input(void)
         presets_turn(s);
     if (!lay && (s = panel_enc(EN_ALGO)) != 0)     /* ALGORITHM: the selected track, on every page */
         track_select((uint32_t)clamp((int32_t)song.sel + (s > 0 ? 1 : -1), 0, NTRK - 1));
-    /* Vinyl Nudge (hold OCT- / OCT+ > 180ms: +-4 BPM temporaneo, rilascio ripristina) */
+    /* Vinyl Pitch (tap <= 180ms: +-1 BPM) & Nudge (hold > 180ms: +-4 BPM temporaneo, rilascio ripristina esatto) */
     {
         static uint8_t nudge_dir = 0;
         static uint32_t nudge_t0 = 0;
@@ -1935,10 +1917,13 @@ static void ui_input(void)
                 ui.bpm_t = 40;
             }
         } else if (nudge_dir) {
+            int16_t step = (nudge_dir == 1u) ? -1 : 1;
             if (fm1_ms - nudge_t0 > 180u) {
                 song.g[G_BPM] = nudge_base;
-                ui.bpm_t = 40;
+            } else {
+                song.g[G_BPM] = (int16_t)clamp(nudge_base + step, GP[G_BPM].min, GP[G_BPM].max);
             }
+            ui.bpm_t = 40;
             nudge_dir = 0;
         }
     }

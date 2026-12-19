@@ -58,7 +58,7 @@ static const char *const N_GO[] = {"--", "GO"};
 static const char *const N_SLCR[] = {"OFF", "GATE", "STUT"};             /* SL_OFF .. SL_STUT (slicer.c) */
 static const char *const N_SLDIV[] = {"1/8", "1/16", "1/32", "8T", "16T", "32T"};   /* SL_DEN */
 /* the INSERT's types (1.5, fx.c IT_*; append-only: stored). Its three values A B C mean what the type says (ins_desc) */
-static const char *const N_ITYPE[] = {"OFF", "SOFT", "HARD", "FOLD", "FUZZ", "CRUSH", "PHASR", "FLANG", "CHOR", "COMB"};
+static const char *const N_ITYPE[] = {"OFF", "SOFT", "HARD", "FOLD", "FUZZ", "CRUSH", "PHASR", "FLANG", "CHOR", "COMB", "COMP", "RING", "DEST", "EQ3", "GEQ", "SUBH"};
 /* CRUSH: BITS 1..16 and RATE (the held sample's rate, fx.c INS_HOLD) over the range in 16 even parts (0-terminated) */
 static const char *const N_IBITS[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15",
                                       "16", 0};
@@ -182,18 +182,24 @@ static const param_desc_t TP[P_COUNT] = {
 /* the INSERT's A B C as its TYPE means them (TP's ranges and defaults): the drives DRIVE TONE LEVEL, CRUSH BITS RATE
  * LPF, the swept ones RATE DEPTH FDBK; OFF TP's own */
 #define PU(l, f, df, n, u) {l, f, 0, 127, df, n, u}
-static const param_desc_t INS_DESC[4][3] = {
+static const param_desc_t INS_DESC[10][3] = {
     {PU("DRIVE", F_PCT, 64, 0, 0), PU("TONE", F_CUTOFF, 96, 0, 0), PU("LEVEL", F_DB, 96, 0, 0)},
     {PU("BITS", F_INT, 64, N_IBITS, 0), PU("RATE", F_INT, 96, N_IRATE, "Hz"), PU("LPF", F_CUTOFF, 96, 0, 0)},
     {PU("RATE", F_LFOHZ, 64, 0, 0), PU("DEPTH", F_PCT, 96, 0, 0), PU("FDBK", F_PCT, 96, 0, 0)},
     {PU("TUNE", F_PCT, 64, 0, 0), PU("FDBK", F_PCT, 96, 0, 0), PU("DAMP", F_CUTOFF, 80, 0, 0)},
+    {PU("THRS", F_PCT, 64, 0, 0), PU("REL", F_PCT, 48, 0, 0), PU("GAIN", F_PCT, 64, 0, 0)},
+    {PU("FREQ", F_PCT, 50, 0, 0), PU("FM", F_PCT, 32, 0, 0), PU("TONE", F_PCT, 96, 0, 0)},
+    {PU("FOLD", F_PCT, 64, 0, 0), PU("RECT", F_PCT, 40, 0, 0), PU("BITS", F_PCT, 0, 0, 0)},
+    {PU("LOW", F_PCT, 64, 0, 0), PU("MID", F_PCT, 64, 0, 0), PU("HIGH", F_PCT, 64, 0, 0)},
+    {PU("TILT", F_PCT, 64, 0, 0), PU("BAND", F_PCT, 64, 0, 0), PU("GAIN", F_PCT, 64, 0, 0)},
+    {PU("SUB", F_PCT, 72, 0, 0), PU("TONE", F_PCT, 55, 0, 0), PU("GRIT", F_PCT, 35, 0, 0)},
 };
 #undef PU
 static const param_desc_t *ins_desc(int32_t type, uint32_t k)
 {
     if (type <= 0 || type >= (int32_t)NELEM(N_ITYPE))
         return &TP[P_IA + k];
-    return &INS_DESC[type < 5 ? 0 : type == 5 ? 1 : type < 9 ? 2 : 3][k];   /* (IT_SOFT .. IT_FUZZ, IT_CRUSH, the swept ones) */
+    return &INS_DESC[type < 5 ? 0 : type == 5 ? 1 : type < 9 ? 2 : type - 6][k];   /* (IT_SOFT .. IT_FUZZ, IT_CRUSH, the swept ones) */
 }
 
 static const param_desc_t GP[G_COUNT] = {
