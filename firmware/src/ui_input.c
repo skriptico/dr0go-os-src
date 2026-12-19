@@ -1905,7 +1905,7 @@ static void ui_input(void)
         uint32_t m_dn = 1u << panel.btn[B_OCTDN];
         uint32_t m_up = 1u << panel.btn[B_OCTUP];
         uint32_t cur_oct = fm1_in.buttons & (m_dn | m_up);
-        if (!act_cols() && !layer_set_open() && !ui.ml.on && !glo && (cur_oct == m_dn || cur_oct == m_up)) {
+        if (!act_cols() && !layer_set_open() && !ui.ml.on && !glo && cur_page()->graph != GR_PATS && cur_page()->graph != GR_ROLL && !(fm1_in.buttons & (1u << panel.btn[B_EDIT])) && (cur_oct == m_dn || cur_oct == m_up)) {
             uint8_t dir = (cur_oct == m_dn) ? 1u : 2u;
             if (nudge_dir != dir) {
                 nudge_dir = dir;
