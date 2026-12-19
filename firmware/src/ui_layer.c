@@ -1105,12 +1105,20 @@ static void layer_seq(void)
         if (!tl_cell(TSEL, p))
             continue;
         n[0] = W_NOTE[p];
-        str_cpy(nm, TL_NAME[p], sizeof nm);
-        if (p >= TL_LCLR) {                             /* the lane's: "CLR BD" */
-            str_cpy(nm + str_len(nm), " ", 2);
-            str_cpy(nm + str_len(nm), drum_lane_abbr(TSEL, ui.lane), sizeof nm - str_len(nm));
+        uint8_t ic = TL_ICON[p];
+        if (!drum && p >= TL_LCLR) {
+            static const char *const PAT4_NM[4] = {"4/4", "OFFB", "BACK", "BRK"};
+            static const uint8_t PAT4_IC[4] = {ICON_DRUM, ICON_PULSE, ICON_STEPS, ICON_PROB};
+            str_cpy(nm, PAT4_NM[p - TL_LCLR], sizeof nm);
+            ic = PAT4_IC[p - TL_LCLR];
+        } else {
+            str_cpy(nm, TL_NAME[p], sizeof nm);
+            if (p >= TL_LCLR) {
+                str_cpy(nm + str_len(nm), " ", 2);
+                str_cpy(nm + str_len(nm), drum_lane_abbr(TSEL, ui.lane), sizeof nm - str_len(nm));
+            }
         }
-        lcell(LC_X(p % 4u), 4 + 32 * (int32_t)(p / 4u), 28, n, TL_ICON[p], 0, nm, st, 0);
+        lcell(LC_X(p % 4u), 4 + 32 * (int32_t)(p / 4u), 28, n, ic, 0, nm, st, 0);
     }
     for (p = 0; drum && p < NLANE; p++) {               /* the lanes (black keys 1..8): 8 cells of 18 px, 2 px apart */
         int32_t x = 6 + 20 * (int32_t)p;

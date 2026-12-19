@@ -25,7 +25,7 @@ static uint32_t tl_lane(const step_t *s, uint32_t l) { return (step_lanes(s) >> 
 /* place p's action is there for this track (the lane row and BEAT: DRUM only) */
 static int tl_cell(const track_t *t, uint32_t p)
 {
-    return p < TL_N && (p < TL_BEAT || p == TL_EUCLID || p >= TL_DOUBLE || drum_track(t));
+    return p < TL_N && (p != TL_BEAT || drum_track(t));
 }
 
 /* the undo copy of t as it is now (ui.c load_begin, but the automation is copied and stays): one action */
@@ -609,7 +609,38 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
         }
         msg = "BASIC BEAT";
         break;
-    default:                                            /* the lane's */
+    default:                                            /* the lane's on DRUM, or instant 64-step patterns on synth/kick/snare */
+        if (!drum_track(t)) {
+            uint8_t root = (uint8_t)(36 + (song.octave + 1) * 12);
+            if (len < 64u) { t->p[P_SLEN] = 64; len = 64u; }
+            for (i = 0; i < len; i++) {
+                step_clear(&t->step[i]);
+                int hit = 0, acc = 0;
+                uint32_t m16 = i & 15u;
+                if (p == TL_LCLR) {
+                    hit = ((i & 3u) == 0u);
+                    acc = ((i & 15u) == 0u);
+                } else if (p == TL_LREV) {
+                    hit = ((i & 3u) == 2u);
+                    acc = ((i & 7u) == 6u);
+                } else if (p == TL_LFILL) {
+                    hit = ((i & 7u) == 4u) || (i >= 56u && (i & 3u) == 2u);
+                    acc = ((i & 7u) == 4u);
+                } else {
+                    hit = (m16 == 0u || m16 == 3u || m16 == 6u || m16 == 10u || m16 == 12u || (i >= 48u && m16 == 14u));
+                    acc = (m16 == 0u || m16 == 10u);
+                }
+                if (hit) {
+                    t->step[i].note[0] = root;
+                    t->step[i].n = 1;
+                    t->step[i].time = ST_NOTE;
+                    t->step[i].vel = 100;
+                    t->step[i].flags = acc ? SF_ACCENT : 0u;
+                }
+            }
+            msg = p == TL_LCLR ? "4/4 64-STEP" : p == TL_LREV ? "OFFBEAT 64" : p == TL_LFILL ? "BACKBEAT 64" : "BREAK 64";
+            break;
+        }
         str_cpy(b, drum_lane_name(t, l), sizeof b);
         if (p == TL_LCLR) {
             tl_lane_clear(t, len, l);
