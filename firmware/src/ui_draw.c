@@ -1370,7 +1370,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.1", "CIGNALE EDITION", "9 ENG + 266 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.2.0", "CIGNALE EDITION", "9 ENG + 266 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1381,13 +1381,14 @@ static const uint32_t CIGNALE_TUSK[15] = {
 };
 static void draw_cignale_splash(void) {
     uint32_t r, c;
-    int32_t x0 = 96, y0 = 105;
+    int32_t x0 = 72, y0 = 90;
     for (r = 0; r < 15u; r++) {
         uint32_t bm = CIGNALE_BODY[r], tm = CIGNALE_TUSK[r];
         for (c = 0; c < 24u; c++) {
             uint32_t bit = 1u << (23u - c);
-            if (bm & bit) lcd_fill(x0 + (int32_t)(c * 2u), y0 + (int32_t)(r * 2u), 2, 2, 0xCA20u);
-            if (tm & bit) lcd_fill(x0 + (int32_t)(c * 2u), y0 + (int32_t)(r * 2u), 2, 2, 0xFFFFu);
+            uint16_t bcol = (r <= 1u) ? 0xFFE0u : 0xE320u; /* setole dorate + corpo rame/ambra vivo */
+            if (bm & bit) lcd_fill(x0 + (int32_t)(c * 4u), y0 + (int32_t)(r * 4u), 4, 4, bcol);
+            if (tm & bit) lcd_fill(x0 + (int32_t)(c * 4u), y0 + (int32_t)(r * 4u), 4, 4, 0xFFFFu);
         }
     }
 }

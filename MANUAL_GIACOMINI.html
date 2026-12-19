@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>DR0GO-OS v2.2.0 - Manuale per Giacomini</title>
+<style>
+@page { size: A4; margin: 13mm 15mm; }
+body { font-family: Arial, sans-serif; color: #141414; font-size: 10pt; line-height: 1.4; max-width: 760px; margin: 0 auto; padding: 10px; }
+h1 { font-size: 18pt; margin: 0 0 3px 0; border-bottom: 3px solid #141414; padding-bottom: 5px; }
+.sub { font-size: 9pt; color: #444; margin-bottom: 12px; }
+h2 { font-size: 11.5pt; margin: 14px 0 6px 0; background: #141414; color: #fff; padding: 4px 8px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.4pt; }
+th, td { border: 1px solid #bbb; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #eaeaea; }
+code { background: #efefef; padding: 1px 4px; border-radius: 3px; font-weight: bold; }
+.box { background: #f6f6f6; border-left: 4px solid #141414; padding: 7px 10px; margin: 8px 0; }
+</style></head><body>
+<h1>DR0GO-OS v2.2.0 - Manuale per Giacomini</h1>
+<div class="sub">Guida pratica passo-passo - Fatto da <b>Gemini</b> (Genio) &amp; <b>Giacomo</b> (Butler) - Base: Felucca GPL-3.0</div>
+<h2>0. Come mettere in piedi una traccia Rave/Acid in 60 secondi</h2>
+<div class="box"><ol>
+<li><b>Traccia 1 (La Cassa):</b> premi <code>T1</code>, vai su <code>PRESETS</code>, Manopola 1 su <code>KICK</code>. Fai <b>doppio tap su <code>SEQ</code></b> e premi il tasto bianco <b><code>G4</code> (<code>4/4</code>)</b>: 64 step di cassa dritta!</li>
+<li><b>Traccia 2 (Rullante/Clap):</b> premi <code>T2</code>, scegli il motore <code>SNARE</code>. Fai <b>doppio tap su <code>SEQ</code></b> e premi <b><code>B4</code> (<code>BACK</code>)</b>: rullante sul 2 e sul 4 per 64 step!</li>
+<li><b>Traccia 3 (Linea Acid/Caotica):</b> premi <code>T3</code>, scegli <code>BIAS</code> o <code>RUNGLER</code>. Premi <b>un tap rapido su <code>ENV</code></b>: crea subito una linea nuova lunga <b>64 step</b>! Doppio tap su <code>ENV</code> rigenera da zero; tap rapido su <code>ARP</code> cambia suono al volo!</li>
+<li><b>Traccia 4 (Drone/Texture):</b> premi <code>T4</code>, scegli <code>FERAL</code>, <code>ELDER</code> o <code>TINY</code> e premi <b>tap rapido su <code>ENV</code></b> per generare 64 step!</li>
+<li><b>Premi <code>PLAY</code>:</b> i <code>seq-quadratini</code> in basso scorrono tutte e 4 le battute e partono gli <b>8 Glitch Subliminali B&amp;W</b>!</li>
+</ol></div>
+<h2>1. I Tasti Magici (Tap Rapido vs Pressione Lunga)</h2>
+<table>
+<tr><th style="width:22%">Tasto</th><th style="width:41%">Tap Rapido (&le; 300 ms)</th><th>Pressione Lunga (&gt; 300 ms) o Combo</th></tr>
+<tr><td><code>ENV</code></td><td><b>Crea / Evolvi 64 Step:</b> traccia vuota crea 64 step nuovi; traccia attiva evolve gli step. <b>Doppio tap rapido:</b> forza 64 step nuovi.</td><td>Apre la pagina <b>ENV classica</b> (<code>ATT</code>, <code>DEC</code>, <code>SUS</code>, <code>REL</code>).</td></tr>
+<tr><td><code>ARP</code></td><td><b>Sound Scramble:</b> rimescola timbro, filtro e distorsione senza fermare il beat.</td><td>Apre la pagina <b>ARP classica</b> (<code>SWG</code>, <code>PROB</code>, <code>HOLD</code>, <code>ORD</code>; 2&deg; hold: <code>RATE</code>, <code>OCT</code>, <code>GATE</code>).</td></tr>
+<tr><td><code>SEQ</code></td><td>Apre il Piano Roll / Griglia degli step.</td><td><b>Doppio tap (o hold):</b> Strumenti Sequencer. Su synth/kick/snare i tasti <code>G4..C5</code> stendono 64 step: <b><code>4/4</code></b>, <b><code>OFFB</code></b>, <b><code>BACK</code></b>, <b><code>BRK</code></b>.</td></tr>
+<tr><td><code>OCT- / OCT+</code><br><small>(fuori da SEQ)</small></td><td><b>Vinyl Pitch:</b> <code>-1 / +1 BPM</code> permanente.</td><td><b>Vinyl Nudge (hold):</b> <code>-4 / +4 BPM</code> temporaneo finche' premi.</td></tr>
+<tr><td><code>OCT- / OCT+</code><br><small>(in SEQ o + EDIT)</small></td><td><b>Transpose 64-Step:</b> sposta tutte le note di <code>-1 / +1</code> semitono (su <code>DRUM</code> ruota le corsie).</td><td>Con <b><code>GLO</code> premuto</b>: sposta tutte le note di <b><code>-12 / +12</code></b> (un'ottava).</td></tr>
+<tr><td><code>SAVE (hold)</code></td><td colspan="2"><b>Undo Immediato:</b> annulla l'ultimo Scramble, Evolve o pattern precotto.</td></tr>
+<tr><td><code>FX (hold) + tasti</code></td><td colspan="2"><b>Performance FX Live:</b> tagli <b>LPF / HPF</b> con risalita fluida e <b>Tape Stop</b>.</td></tr>
+</table>
+<h2>2. I 9 Motori di Sintesi (266 Preset) &amp; 3. Insert FX Custom</h2>
+<ul>
+<li><b>9 Motori:</b> <code>BIAS</code> (Analog/FM), <code>RUNGLER</code> (Benjolin chaos), <code>PUNCH</code> (Perc/Bass), <code>FERAL</code> (West Coast wavefolder), <code>ELDER</code> (Additive/Drone), <code>TINY</code> (8-bit chiptune), <code>KICK</code> (Solo cassa +8dB), <code>SNARE</code> (Rullante/Clap Model:Cycles), <code>DRUM</code> (8 corsie).</li>
+<li><b>Insert FX (<code>FX &rarr; INSERT</code>, usa <code>MIX = 100%</code> sugli EQ):</b> <code>COMP</code> (Compressore), <code>RING</code> (Ring Mod FM), <code>DEST</code> (Wave-Destroyer), <code>EQ3</code> (3 Bande), <code>GEQ</code> (Grafico 5 Bande + Tilt), <code>SUBH</code> (Sub-Harmonic Octaver).</li>
+<li><b>8 Glitch Subliminali B&amp;W:</b> Cignale Looney Tunes, N Cerchiata Squat, DISOBEY, A Cerchiata, Biohazard, OBEY (They Live), Saettone e Scanline VHS. Pallino <b>REC rosso</b> in registrazione.</li>
+</ul></body></html>
