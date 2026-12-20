@@ -319,12 +319,6 @@ static void head_group(void)
         fmt_int(b, (int32_t)chain.row + 1);
         x = HEAD_GRP_R - (16 + 4 + text_w(&AF_M, b));
         x += cv_icon_mid(x, H_HEAD / 2, 16, ICON_X_SONG, T_MID, T_BG);
-    } else if ((song.playing || cur_page()->graph == GR_ROLL || cur_page()->graph == GR_PATS) && TSEL->p[P_SLEN] > 16) {
-        uint32_t totp = ((uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP) + 15u) / 16u;
-        uint32_t curp = ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) + 1u;
-        if (curp > totp) curp = 1u;
-        b[0] = 'P'; b[1] = (char)('0' + curp); b[2] = '/'; b[3] = (char)('0' + totp); b[4] = 0;
-        x = HEAD_GRP_R - text_w(&AF_M, b) - 4;
     } else {
         str_cpy(b, song.octave > 0 ? "+" : "", sizeof b);
         fmt_int(b + str_len(b), song.octave);
@@ -1390,7 +1384,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.4.0", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.4.1", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1813,6 +1807,24 @@ static void ui_draw_page(uint32_t counting)
     cursor_fix();
     if (ui.force)
         draw_frame();
+static void dr0go_draw_seq_page_badge(void) {
+    static uint8_t last_pg = 0xFFu;
+    int show = (!ui.home && !dr0go_splash_frames && TSEL->p[P_SLEN] > 16);
+    if (!show) {
+        if (last_pg != 0xFFu) { last_pg = 0xFFu; ui.force = 1; }
+        return;
+    }
+    uint32_t totp = ((uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP) + 15u) / 16u;
+    uint32_t curp = ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) + 1u;
+    if (curp > totp) curp = 1u;
+    uint8_t sig = (uint8_t)((curp << 4) | totp);
+    if (sig != last_pg) { last_pg = sig; ui.force = 1; }
+    char b[8] = {'P', 'G', ' ', (char)('0' + curp), '/', (char)('0' + totp), 0, 0};
+    cv_begin(48, 16, 0xFFFFu);
+    cv_text(4, 1, &AF_S, b, 0x0000u);
+    cv_blit(186, 4);
+}
+
     if (dr0go_splash_frames && !fm1_in.buttons) {
         dr0go_splash_frames--;
         draw_splash();
@@ -1839,5 +1851,6 @@ static void ui_draw_page(uint32_t counting)
     felucca_dbg.stage = 6;
     draw_foot();
     ui.force = 0;
+    dr0go_draw_seq_page_badge();
     dr0go_draw_bw_glitch();
 }
