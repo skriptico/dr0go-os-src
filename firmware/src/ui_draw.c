@@ -1377,7 +1377,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.0", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.1", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1388,13 +1388,13 @@ static const uint32_t CIGNALE_TUSK[15] = {
 };
 static void draw_cignale_splash(void) {
     uint32_t r, c;
-    int32_t x0 = 88, y0 = 88;
+    int32_t x0 = 72, y0 = 72;
     for (r = 0; r < 32u; r++) {
         uint32_t bm = SVG_BOAR_IMPENNA[r];
         for (c = 0; c < 32u; c++) {
             if (bm & (1u << (31u - c))) {
                 uint16_t col = (r < 9u) ? 0xFFE0u : 0xE320u;
-                lcd_fill(x0 + (int32_t)(c * 2u), y0 + (int32_t)(r * 2u), 2, 2, col);
+                lcd_fill(x0 + (int32_t)(c * 3u), y0 + (int32_t)(r * 3u), 3, 3, col);
             }
         }
     }
