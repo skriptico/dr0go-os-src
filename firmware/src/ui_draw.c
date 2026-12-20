@@ -1377,7 +1377,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.4", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.5", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1391,7 +1391,7 @@ static void draw_cignale_splash(void) {
     lcd_fill(SPL_X0 + 10, 94, SPL_SQ - 20, 2, 0xFFFFu);
     lcd_fill(SPL_X0 + 10, 144, SPL_SQ - 20, 2, 0xFFFFu);
     draw_text_box(SPL_X0, 102, SPL_SQ, &AF_M, "WRONG IS RIGHT", 0xFFFFu, 1);
-    draw_text_box(SPL_X0, 122, SPL_SQ, &AF_S, "12 ENG  314 PRST", T_THEME, 1);
+    draw_text_box(SPL_X0, 122, SPL_SQ, &AF_S, "IL GENIO E IL MAGGIORDOMO", T_THEME, 1);
 }
 /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
  * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
@@ -1649,11 +1649,11 @@ static void dr0go_draw_bw_glitch(void) {
     static uint32_t gl_last = 0, gl_end = 0;
     static uint8_t gl_kind = 0;
     if (fm1_ms < dr0go_glitch_until && gl_end < dr0go_glitch_until)
-        gl_end = ((gl_kind % 6u) == 0u) ? (dr0go_glitch_until + 230u) : dr0go_glitch_until;
+        gl_end = ((gl_kind % 10u) == 0u) ? (dr0go_glitch_until + 230u) : dr0go_glitch_until;
     if (fm1_ms >= gl_end && song.playing && (fm1_ms - gl_last) > 15500u) {
         gl_last = fm1_ms;
         dr0go_glitch_until = fm1_ms + 130u;
-        gl_end = ((gl_kind % 6u) == 0u) ? (fm1_ms + 360u) : (fm1_ms + 130u);
+        gl_end = ((gl_kind % 10u) == 0u) ? (fm1_ms + 360u) : (fm1_ms + 130u);
     }
     int active = 0;
     if (fm1_ms < gl_end) {

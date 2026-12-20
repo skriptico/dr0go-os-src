@@ -14,8 +14,8 @@ static void dr0go_scramble(void) {
     uint32_t eng = dt->eng_req % NENGINES;
     uint32_t r = dr0go_rng(&seed);
     dr0go_bg_mode = (uint8_t)((dr0go_bg_mode + 1u) % 5u);
-    dr0go_glitch_until = fm1_ms + 220u;
-    dr0go_glitch_until = fm1_ms + 220u;
+    dr0go_glitch_until = fm1_ms + 130u;
+    dr0go_glitch_until = fm1_ms + 130u;
     ui.force = 1;
     if (eng == ENGI_DRUM) {
         static const uint8_t kits[9] = {DK_STD, DK_80, DK_10, DK_66, DK_55, DK_77, DK_DEEP, DK_TIGHT, DK_PERC};
