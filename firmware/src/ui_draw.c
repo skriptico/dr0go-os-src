@@ -1,3 +1,4 @@
+#include "dr0go_svgs.h"
 
 static uint16_t dr0go_splash_frames = 150u;
 /* SPDX-License-Identifier: GPL-3.0-only
@@ -1387,14 +1388,14 @@ static const uint32_t CIGNALE_TUSK[15] = {
 };
 static void draw_cignale_splash(void) {
     uint32_t r, c;
-    int32_t x0 = 72, y0 = 90;
-    for (r = 0; r < 15u; r++) {
-        uint32_t bm = CIGNALE_BODY[r], tm = CIGNALE_TUSK[r];
-        for (c = 0; c < 24u; c++) {
-            uint32_t bit = 1u << (23u - c);
-            uint16_t bcol = (r <= 1u) ? 0xFFE0u : 0xE320u; /* setole dorate + corpo rame/ambra vivo */
-            if (bm & bit) lcd_fill(x0 + (int32_t)(c * 4u), y0 + (int32_t)(r * 4u), 4, 4, bcol);
-            if (tm & bit) lcd_fill(x0 + (int32_t)(c * 4u), y0 + (int32_t)(r * 4u), 4, 4, 0xFFFFu);
+    int32_t x0 = 88, y0 = 88;
+    for (r = 0; r < 32u; r++) {
+        uint32_t bm = SVG_BOAR_IMPENNA[r];
+        for (c = 0; c < 32u; c++) {
+            if (bm & (1u << (31u - c))) {
+                uint16_t col = (r < 9u) ? 0xFFE0u : 0xE320u;
+                lcd_fill(x0 + (int32_t)(c * 2u), y0 + (int32_t)(r * 2u), 2, 2, col);
+            }
         }
     }
 }

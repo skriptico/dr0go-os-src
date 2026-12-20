@@ -104,7 +104,7 @@ static void chord_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t bp = clamp(((m->pitch16 + t->p[P_E7]*8) << 4), 24 << 8, 96 << 8);
     uint32_t i0=pitch_inc(bp+(CH[ci][0]<<8)), i1=pitch_inc(bp+(CH[ci][1]<<8)+det), i2=pitch_inc(bp+(CH[ci][2]<<8)-det), i3=pitch_inc(bp+(CH[ci][3]<<8)+(det>>1));
     for (i = 0; i < n; i++) {
-        int32_t mx = (osc_saw(p->ph[vi][0])+osc_saw(p->ph[vi][1])+osc_saw(p->ph[vi][2])+osc_saw(p->ph[vi][3]))>>2;
+        int32_t mx = (osc_saw(p->ph[vi][0],i0)+osc_saw(p->ph[vi][1],i1)+osc_saw(p->ph[vi][2],i2)+osc_saw(p->ph[vi][3],i3))>>2;
         mx = mulq15(osc_sine(p->ph[vi][0]),32767-shp) + mulq15(mx,shp) + mulq15(osc_sine(p->ph[vi][0]>>1),sub);
         p->lp[vi] += ((mx - p->lp[vi])*flt)>>16;
         out[i] = softclip(((p->lp[vi]*drv)>>12)*8500>>12);
