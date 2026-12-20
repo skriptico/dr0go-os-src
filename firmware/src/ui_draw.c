@@ -313,7 +313,13 @@ static void head_group(void)
     if (chain.running) {
         fmt_int(b, (int32_t)chain.row + 1);
         x = HEAD_GRP_R - (16 + 4 + text_w(&AF_M, b));
-        x += cv_icon_mid(x, H_HEAD / 2, 16, ICON_X_SONG, T_MID, T_BG);   /* SONG: the disc */
+        x += cv_icon_mid(x, H_HEAD / 2, 16, ICON_X_SONG, T_MID, T_BG);
+    } else if ((song.playing || cur_page()->graph == GR_ROLL || cur_page()->graph == GR_PATS) && TSEL->p[P_SLEN] > 16) {
+        uint32_t totp = ((uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP) + 15u) / 16u;
+        uint32_t curp = ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) + 1u;
+        if (curp > totp) curp = 1u;
+        b[0] = 'P'; b[1] = (char)('0' + curp); b[2] = '/'; b[3] = (char)('0' + totp); b[4] = 0;
+        x = HEAD_GRP_R - text_w(&AF_M, b) - 4;
     } else {
         str_cpy(b, song.octave > 0 ? "+" : "", sizeof b);
         fmt_int(b + str_len(b), song.octave);
@@ -334,7 +340,7 @@ static void draw_head(void)
     uint32_t rec = (song.rec >> song.sel) & 1u ? 2u : song.rec != 0u;   /* 2 the selected track armed, 1 another */
     char sl[3];
     int slot = head_slot(sl);
-    uint32_t sig = (uint32_t)song.playing * 3u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
+    uint32_t sig = (uint32_t)song.playing * 3u + ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) * 977u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
                    (ui.msg_t ? str_hash(7u, ui.msg) : ui.layer * 7919u + (uint32_t)layer_locked() * 3u) + (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u +
                    (uint32_t)seq_counting() * 7u + (ui_prefs & PREF_BPM_LOCK) * 4099u +
                    (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + 1u) * 104729u : 0u) +
@@ -358,7 +364,7 @@ static void draw_head(void)
     if (!ui.force && sig == ui.head_sig) {
         if (ui.roll[ROLL_BPM].from[0] && centre) {     /* rolling: the BPM's strip only */
             cv_begin((uint32_t)(g.sx1 - g.sx0), H_HEAD, T_BG);
-            roll_text(ROLL_BPM, g.bx - g.sx0, HEAD_MY, b, ui.bpm_t ? T_ACCENT : T_THEME);
+            roll_text(ROLL_BPM, g.bx - g.sx0, HEAD_MY, b, ui.bpm_t ? 0xFFFFu : T_THEME);
             cv_blit((uint32_t)g.sx0, Y_HEAD);
         }
         if (metro_x >= 0 && beat != metro_beat) {      /* a beat: the metronome's cell only (either way round) */
@@ -396,7 +402,7 @@ static void draw_head(void)
         metro_beat = (int8_t)beat;
         if (!ui.roll[ROLL_BPM].from[0])
             GFX_HOOK_ALIGN(0, 0, 0, H_HEAD, AL_V, "header text on its middle");
-        roll_text(ROLL_BPM, g.bx, HEAD_MY, b, ui.bpm_t ? T_ACCENT : T_THEME);
+        roll_text(ROLL_BPM, g.bx, HEAD_MY, b, ui.bpm_t ? 0xFFFFu : T_THEME);
         if (ui_prefs & PREF_BPM_LOCK) {                /* BPM LOCK ON (#58): the lock right of the BPM */
             icon_ink(16, ICON_X_LOCK, ib);
             cv_icon_mid(lx + HEAD_GAP - ib[0], H_HEAD / 2, 16, ICON_X_LOCK, T_MID, T_BG);
@@ -1370,7 +1376,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.2.4", "CIGNALE EDITION", "9 ENG + 266 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.0", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1642,192 +1648,91 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v2.1.3: 8 Subliminal Full-Screen B&W Glitches (Boar LT, Circled N, DISOBEY, Circled A, Biohazard, Dark OBEY, Lightning Bolt, VHS+Snow) */
+/* DR0GO-OS v2.3.0: 10 Subliminal B&W Glitches + Strobe Burst + SVG Cat & Antifa + Snow Crash */
 static uint32_t dr0go_gl_was;
 static void dr0go_draw_bw_glitch(void) {
-    static uint32_t gl_last_auto = 0;
+    static uint32_t gl_last = 0, gl_end = 0;
     static uint8_t gl_kind = 0;
-    uint32_t trig = (fm1_ms < dr0go_glitch_until) ? 1u : 0u;
-    if (!trig && song.playing && (fm1_ms - gl_last_auto) > 16500u) {
-        gl_last_auto = fm1_ms;
-        dr0go_glitch_until = fm1_ms + 145u;
-        trig = 1u;
+    if (fm1_ms < dr0go_glitch_until && gl_end < dr0go_glitch_until)
+        gl_end = ((gl_kind % 3u) == 0u) ? (dr0go_glitch_until + 230u) : dr0go_glitch_until;
+    if (fm1_ms >= gl_end && song.playing && (fm1_ms - gl_last) > 15500u) {
+        gl_last = fm1_ms;
+        dr0go_glitch_until = fm1_ms + 130u;
+        gl_end = ((gl_kind % 3u) == 0u) ? (fm1_ms + 360u) : (fm1_ms + 130u);
     }
-    if (!trig) {
-        if (dr0go_gl_was) {
-            dr0go_gl_was = 0;
-            ui.force = 1;
-        }
-        return;
+    int active = 0;
+    if (fm1_ms < gl_end) {
+        uint32_t dt = gl_end - fm1_ms;
+        if (dt <= 135u || (dt >= 195u && dt <= 265u) || dt >= 315u) active = 1;
     }
-    if (!dr0go_gl_was) {
-        gl_kind = (uint8_t)((gl_kind + 1u) & 7u);
-        dr0go_gl_was = 1;
-    }
-    uint32_t s = fm1_ms * 2654435761u + 0x9E3779B9u;
-    int32_t jit_x = (int32_t)((s >> 29) & 7u) - 4;
-    int32_t jit_y = (int32_t)((s >> 26) & 7u) - 4;
-    uint32_t r, c;
+    if (!active) { if (dr0go_gl_was) { dr0go_gl_was = 0; ui.force = 1; } return; }
+    if (!dr0go_gl_was) { gl_kind = (uint8_t)((gl_kind + 1u) % 10u); dr0go_gl_was = 1; }
+    uint32_t s = fm1_ms * 2654435761u + 0x9E3779B9u, r, c;
+    int32_t jx = (int32_t)((s >> 29) & 7u) - 4, jy = (int32_t)((s >> 26) & 7u) - 4;
 
     if (gl_kind == 0u) {
-        static const uint32_t LT_FACE[24] = {
-            0x00124800u, 0x003BD800u, 0x00FFFF00u, 0x03FFFFC0u,
-            0x07FFFFE0u, 0x0FFFFFF0u, 0x3FFFFFFCu, 0x7FFFFFFEu,
-            0x7FFFFFFEu, 0x3FFFFFFCu, 0x1FFFFFF8u, 0x1FFFFFF8u,
-            0x1FFFFFF8u, 0x3FFFFFFCu, 0x3FFFFFFCu, 0x1FFFFFF8u,
-            0x0FFFFFF0u, 0x07FFFFE0u, 0x03FFFFC0u, 0x01FFFF80u,
-            0x00FFFF00u, 0x003FFC00u, 0x000FF000u, 0x0003C000u
-        };
-        static const uint32_t LT_DARK[24] = {
-            0,0,0,0,0,0, 0x00C3C300u, 0x00818100u,
-            0x00999900u, 0x00818100u, 0, 0x003FFC00u,
-            0x00400200u, 0x00466200u, 0x00466200u, 0x003FFC00u,
-            0, 0x007FFE00u, 0x003FFC00u, 0x000FF000u, 0,0,0,0
-        };
-        static const uint32_t LT_TUSK[24] = {
-            0,0,0,0,0,0,0,0,0,0,0, 0x80000001u,
-            0xC0000003u, 0xE0000007u, 0x7000000Eu, 0x3C00003Cu,
-            0x1F8001F8u, 0x07E007E0u, 0,0,0,0,0,0
-        };
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        int32_t x0 = 24 + jit_x, y0 = 48 + jit_y;
-        for (r = 0; r < 24u; r++) {
-            uint32_t fm = LT_FACE[r], dm = LT_DARK[r], tm = LT_TUSK[r];
-            for (c = 0; c < 32u; c++) {
-                uint32_t bit = 1u << (31u - c);
-                int32_t px = x0 + (int32_t)(c * 6u), py = y0 + (int32_t)(r * 6u);
-                if (fm & bit) lcd_fill(px, py, 6, 6, 0xAD55u);
-                if (dm & bit) lcd_fill(px, py, 6, 6, 0x0000u);
-                if (tm & bit) lcd_fill(px, py, 6, 6, 0xFFFFu);
-            }
+        static const uint32_t F[24] = {0x124800u,0x3BD800u,0xFFFF00u,0x3FFFFC0u,0x7FFFFE0u,0xFFFFFF0u,0x3FFFFFFCu,0x7FFFFFFEu,
+            0x7FFFFFFEu,0x3FFFFFFCu,0x1FFFFFF8u,0x1FFFFFF8u,0x1FFFFFF8u,0x3FFFFFFCu,0x3FFFFFFCu,0x1FFFFFF8u,
+            0xFFFFFF0u,0x7FFFFE0u,0x3FFFFC0u,0x1FFFF80u,0xFFFF00u,0x3FFC00u,0xFF000u,0x3C000u};
+        static const uint32_t D[24] = {0,0,0,0,0,0,0xC3C300u,0x818100u,0x999900u,0x818100u,0,0x3FFC00u,
+            0x400200u,0x466200u,0x466200u,0x3FFC00u,0,0x7FFE00u,0x3FFC00u,0xFF000u,0,0,0,0};
+        static const uint32_t T[24] = {0,0,0,0,0,0,0,0,0,0,0,0x80000001u,0xC0000003u,0xE0000007u,0x7000000Eu,0x3C00003Cu,0x1F8001F8u,0x7E007E0u,0,0,0,0,0,0};
+        lcd_fill(0,0,240,240,0);
+        for (r=0;r<24u;r++) for (c=0;c<32u;c++) {
+            uint32_t b=1u<<(31u-c); int32_t px=24+jx+(int32_t)(c*6u), py=48+jy+(int32_t)(r*6u);
+            if(F[r]&b) lcd_fill(px,py,6,6,0xAD55u); if(D[r]&b) lcd_fill(px,py,6,6,0); if(T[r]&b) lcd_fill(px,py,6,6,0xFFFFu);
         }
-        for (r = 0; r < 240u; r += 8u)
-            lcd_fill(0, (int32_t)r, 240, 1, 0x39E7u);
     } else if (gl_kind == 1u) {
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        int32_t cx = 120 + jit_x, cy = 120 + jit_y, y, x;
-        for (y = -92; y <= 92; y += 2) {
-            for (x = -92; x <= 92; x += 2) {
-                int32_t d2 = x * x + y * y;
-                int in_ring = (d2 <= 90 * 90 && d2 >= 76 * 76);
-                int in_n = (x >= -46 && x <= 46 && y >= -54 && y <= 54) &&
-                           ((x <= -30) || (x >= 30) || ((x - y * 36 / 54) >= -10 && (x - y * 36 / 54) <= 10));
-                if (in_ring || in_n)
-                    lcd_fill(cx + x, cy + y, 2, 2, 0xFFFFu);
-            }
+        lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
+        for (y=-92;y<=92;y+=2) for (x=-92;x<=92;x+=2) {
+            int32_t d2=x*x+y*y;
+            if ((d2<=8100&&d2>=5776)||((x>=-46&&x<=46&&y>=-54&&y<=54)&&((x<=-30)||(x>=30)||((x-y*36/54)>=-10&&(x-y*36/54)<=10))))
+                lcd_fill(cx+x,cy+y,2,2,0xFFFFu);
         }
-        for (r = 0; r < 240u; r += 6u)
-            lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
     } else if (gl_kind == 2u) {
-        static const uint8_t GLY[7][7] = {
-            {0xE, 0x9, 0x9, 0x9, 0x9, 0x9, 0xE},
-            {0xE, 0x4, 0x4, 0x4, 0x4, 0x4, 0xE},
-            {0x7, 0x8, 0x8, 0x6, 0x1, 0x1, 0xE},
-            {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6},
-            {0xE, 0x9, 0x9, 0xE, 0x9, 0x9, 0xE},
-            {0xF, 0x8, 0x8, 0xE, 0x8, 0x8, 0xF},
-            {0x9, 0x9, 0x9, 0x6, 0x4, 0x4, 0x4},
-        };
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        lcd_fill(0, 66 + jit_y, 240, 108, 0xFFFFu);
-        lcd_fill(0, 72 + jit_y, 240, 96, 0x0000u);
-        int32_t x0 = 15 + jit_x, y0 = 92 + jit_y;
-        uint32_t ch;
-        for (ch = 0; ch < 7u; ch++) {
-            for (r = 0; r < 7u; r++) {
-                uint8_t row = GLY[ch][r];
-                for (c = 0; c < 4u; c++) {
-                    if (row & (1u << (3u - c)))
-                        lcd_fill(x0 + (int32_t)(ch * 31u + c * 6u), y0 + (int32_t)(r * 8u), 5, 7, 0xFFFFu);
-                }
-            }
-        }
+        static const uint8_t G[7][7]={{0xE,9,9,9,9,9,0xE},{0xE,4,4,4,4,4,0xE},{7,8,8,6,1,1,0xE},{6,9,9,9,9,9,6},{0xE,9,9,0xE,9,9,0xE},{0xF,8,8,0xE,8,8,0xF},{9,9,9,6,4,4,4}};
+        lcd_fill(0,0,240,240,0); lcd_fill(0,66+jy,240,108,0xFFFFu); lcd_fill(0,72+jy,240,96,0);
+        uint32_t ch; for (ch=0;ch<7u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
+            if (G[ch][r]&(1u<<(3u-c))) lcd_fill(15+jx+(int32_t)(ch*31u+c*6u),92+jy+(int32_t)(r*8u),5,7,0xFFFFu);
     } else if (gl_kind == 3u) {
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        int32_t cx = 120 + jit_x, cy = 120 + jit_y, y, x;
-        for (y = -98; y <= 98; y += 2) {
-            for (x = -98; x <= 98; x += 2) {
-                int32_t d2 = x * x + y * y;
-                int in_ring = (d2 <= 84 * 84 && d2 >= 70 * 70);
-                int ay = y + 96;
-                int half_w = ay * 76 / 192;
-                int dist_leg = (x < 0 ? -x : x) - half_w;
-                int in_legs = (y >= -96 && y <= 94 && dist_leg >= -8 && dist_leg <= 8);
-                int in_bar = (y >= 12 && y <= 26 && x >= -88 && x <= 88);
-                if (in_ring || in_legs || in_bar)
-                    lcd_fill(cx + x, cy + y, 2, 2, 0xFFFFu);
-            }
+        lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
+        for (y=-98;y<=98;y+=2) for (x=-98;x<=98;x+=2) {
+            int32_t d2=x*x+y*y, hw=(y+96)*76/192, dl=(x<0?-x:x)-hw;
+            if ((d2<=7056&&d2>=4900)||(y>=-96&&y<=94&&dl>=-8&&dl<=8)||(y>=12&&y<=26&&x>=-88&&x<=88))
+                lcd_fill(cx+x,cy+y,2,2,0xFFFFu);
         }
-        for (r = 0; r < 240u; r += 6u)
-            lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
     } else if (gl_kind == 4u) {
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        int32_t cx = 120 + jit_x, cy = 120 + jit_y, y, x;
-        for (y = -96; y <= 96; y += 2) {
-            for (x = -96; x <= 96; x += 2) {
-                int32_t d2 = x * x + y * y;
-                int core = (d2 <= 18 * 18 && d2 >= 9 * 9);
-                int blade_top = (y <= -16 && d2 <= 92 * 92 && d2 >= 24 * 24 && (x < 0 ? -x : x) <= (-y * 62 / 100));
-                int blade_bl  = (y >= 10 && x <= -12 && d2 <= 92 * 92 && d2 >= 24 * 24 && (y * 85 / 100) <= (-x * 115 / 100) && (y * 125 / 100) >= (-x * 35 / 100));
-                int blade_br  = (y >= 10 && x >= 12  && d2 <= 92 * 92 && d2 >= 24 * 24 && (y * 85 / 100) <= (x * 115 / 100)  && (y * 125 / 100) >= (x * 35 / 100));
-                int outer_arc = (d2 <= 68 * 68 && d2 >= 58 * 58 && !(y < -28 && (x < 0 ? -x : x) < 18) && !(y > 18 && (x < 0 ? -x : x) > 28));
-                if (core || blade_top || blade_bl || blade_br || outer_arc)
-                    lcd_fill(cx + x, cy + y, 2, 2, 0xFFFFu);
-            }
+        lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
+        for (y=-96;y<=96;y+=2) for (x=-96;x<=96;x+=2) {
+            int32_t d2=x*x+y*y;
+            int c0=(d2<=324&&d2>=81), bt=(y<=-16&&d2<=8464&&d2>=576&&(x<0?-x:x)<=(-y*62/100));
+            int bl=(y>=10&&x<=-12&&d2<=8464&&d2>=576&&(y*85/100)<=(-x*115/100)&&(y*125/100)>=(-x*35/100));
+            int br=(y>=10&&x>=12&&d2<=8464&&d2>=576&&(y*85/100)<=(x*115/100)&&(y*125/100)>=(x*35/100));
+            if (c0||bt||bl||br) lcd_fill(cx+x,cy+y,2,2,0xFFFFu);
         }
-        for (r = 0; r < 240u; r += 6u)
-            lcd_fill(0, (int32_t)r, 240, 2, 0x0000u);
     } else if (gl_kind == 5u) {
-        static const uint8_t OBEY_GLY[4][7] = {
-            {0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6},
-            {0xE, 0x9, 0x9, 0xE, 0x9, 0x9, 0xE},
-            {0xF, 0x8, 0x8, 0xE, 0x8, 0x8, 0xF},
-            {0x9, 0x9, 0x9, 0x6, 0x4, 0x4, 0x4},
-        };
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        lcd_fill(8, 56 + jit_y, 224, 128, 0xFFFFu);
-        lcd_fill(14, 62 + jit_y, 212, 116, 0x0000u);
-        int32_t x0 = 26 + jit_x, y0 = 78 + jit_y;
-        uint32_t ch;
-        for (ch = 0; ch < 4u; ch++) {
-            for (r = 0; r < 7u; r++) {
-                uint8_t row = OBEY_GLY[ch][r];
-                for (c = 0; c < 4u; c++) {
-                    if (row & (1u << (3u - c)))
-                        lcd_fill(x0 + (int32_t)(ch * 50u + c * 10u), y0 + (int32_t)(r * 12u), 9, 11, 0xFFFFu);
-                }
-            }
-        }
+        static const uint8_t O[4][7]={{6,9,9,9,9,9,6},{0xE,9,9,0xE,9,9,0xE},{0xF,8,8,0xE,8,8,0xF},{9,9,9,6,4,4,4}};
+        lcd_fill(0,0,240,240,0); lcd_fill(8,56+jy,224,128,0xFFFFu); lcd_fill(14,62+jy,212,116,0);
+        uint32_t ch; for (ch=0;ch<4u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
+            if (O[ch][r]&(1u<<(3u-c))) lcd_fill(26+jx+(int32_t)(ch*50u+c*10u),78+jy+(int32_t)(r*12u),9,11,0xFFFFu);
     } else if (gl_kind == 6u) {
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        int32_t y;
-        for (y = 12; y <= 118; y += 2) {
-            int32_t lx = 148 - (y - 12) * 78 / 106 + jit_x;
-            int32_t w  = 54 - (y - 12) * 14 / 106;
-            lcd_fill(lx, y + jit_y, w, 2, 0xFFFFu);
-        }
-        lcd_fill(68 + jit_x, 108 + jit_y, 112, 22, 0xFFFFu);
-        for (y = 126; y <= 228; y += 2) {
-            int32_t lx = 114 - (y - 126) * 56 / 102 + jit_x;
-            int32_t w  = 64 - (y - 126) * 58 / 102;
-            if (w < 4) w = 4;
-            lcd_fill(lx, y + jit_y, w, 2, 0xFFFFu);
-        }
-        for (r = 0; r < 240u; r += 8u)
-            lcd_fill(0, (int32_t)r, 240, 1, 0x5AEBu);
+        lcd_fill(0,0,240,240,0); int32_t y;
+        for (y=12;y<=118;y+=2) lcd_fill(148-(y-12)*78/106+jx, y+jy, 54-(y-12)*14/106, 2, 0xFFFFu);
+        lcd_fill(68+jx,108+jy,112,22,0xFFFFu);
+        for (y=126;y<=228;y+=2) { int32_t w=64-(y-126)*58/102; lcd_fill(114-(y-126)*56/102+jx, y+jy, w<4?4:w, 2, 0xFFFFu); }
+    } else if (gl_kind == 7u) {
+        lcd_fill(0,0,240,240,0);
+        for (r=0;r<32u;r++) for (c=0;c<32u;c++)
+            if (SVG_SABO_CAT[r] & (1u<<(31u-c))) lcd_fill(24+jx+(int32_t)(c*6u), 24+jy+(int32_t)(r*6u), 6, 6, 0xFFFFu);
+    } else if (gl_kind == 8u) {
+        lcd_fill(0,0,240,240,0);
+        for (r=0;r<32u;r++) for (c=0;c<32u;c++)
+            if (SVG_ANTIFA[r] & (1u<<(31u-c))) lcd_fill(24+jx+(int32_t)(c*6u), 24+jy+(int32_t)(r*6u), 6, 6, 0xFFFFu);
     } else {
-        lcd_fill(0, 0, 240, 240, 0x0000u);
-        for (r = 0; r < 24u; r++) {
-            s = s * 1664525u + 1013904223u;
-            int32_t gy = (int32_t)((s >> 20) % 236u);
-            int32_t gx = (int32_t)((s >> 12) % 60u);
-            int32_t gw = 80 + (int32_t)((s >> 4) % 160u);
-            if (gx + gw > 240) gw = 240 - gx;
-            lcd_fill(gx, gy, gw, 2 + (int32_t)(r & 3u), (r & 1u) ? 0xFFFFu : 0x8410u);
-        }
-        for (r = 0; r < 80u; r++) {
-            s = s * 1664525u + 1013904223u;
-            lcd_fill((int32_t)((s >> 24) % 232u), (int32_t)((s >> 16) % 236u), 10, 2, 0xFFFFu);
+        lcd_fill(0,0,240,240,0);
+        for (r=0;r<220u;r++) {
+            s = s*1664525u + 1013904223u;
+            lcd_fill((int32_t)((s>>24)%232u), (int32_t)((s>>16)%236u), 3+(int32_t)((s>>8)%18u), 2, (r%3u==0u)?0xFFFFu:0x8410u);
         }
     }
 }

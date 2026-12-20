@@ -609,36 +609,64 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
         }
         msg = "BASIC BEAT";
         break;
-    default:                                            /* the lane's on DRUM, or instant 64-step patterns on synth/kick/snare */
+    default:                                            /* the lane's on DRUM, or instant 64-step patterns + FLAT */
         if (!drum_track(t)) {
+            uint32_t eng = t->eng_req % NENGINES;
             uint8_t root = (uint8_t)(36 + (song.octave + 1) * 12);
+            if (p == TL_LRND) {                         /* FLAT / UNISON: stessa nota su tutti gli step + zero accenti blu! */
+                uint8_t ref = root;
+                for (i = 0; i < len; i++) {
+                    if (t->step[i].time == ST_NOTE && t->step[i].n) { ref = t->step[i].note[0]; break; }
+                }
+                for (i = 0; i < len; i++) {
+                    t->step[i].flags = 0u;
+                    if (t->step[i].time == ST_NOTE && t->step[i].n) {
+                        t->step[i].note[0] = ref;
+                        t->step[i].n = 1;
+                    }
+                }
+                msg = "UNISON + NO ACC";
+                break;
+            }
             if (len < 64u) { t->p[P_SLEN] = 64; len = 64u; }
+            if (p == TL_LFILL && (eng == ENGI_CHORD || eng == ENGI_ELDER)) {
+                /* DRONE: notona lunga continua (1 nota + 15 tie per battuta) */
+                for (i = 0; i < len; i++) {
+                    step_clear(&t->step[i]);
+                    t->step[i].note[0] = root;
+                    t->step[i].n = 1;
+                    t->step[i].vel = 100;
+                    t->step[i].flags = 0u;
+                    t->step[i].time = ((i & 15u) == 0u) ? ST_NOTE : ST_TIE;
+                }
+                msg = "DRONE 64-STEP";
+                break;
+            }
             for (i = 0; i < len; i++) {
                 step_clear(&t->step[i]);
-                int hit = 0, acc = 0;
+                int hit = 0;
                 uint32_t m16 = i & 15u;
-                if (p == TL_LCLR) {
-                    hit = ((i & 3u) == 0u);
-                    acc = ((i & 15u) == 0u);
-                } else if (p == TL_LREV) {
-                    hit = ((i & 3u) == 2u);
-                    acc = ((i & 7u) == 6u);
-                } else if (p == TL_LFILL) {
-                    hit = ((i & 7u) == 4u) || (i >= 56u && (i & 3u) == 2u);
-                    acc = ((i & 7u) == 4u);
+                if (eng == ENGI_HIHAT) {
+                    if (p == TL_LCLR) hit = 1;                                  /* 16TH */
+                    else if (p == TL_LREV) hit = ((i & 3u) == 2u);              /* OFFH */
+                    else hit = ((i & 1u) == 0u) || (m16 >= 10u);                /* ROLL */
                 } else {
-                    hit = (m16 == 0u || m16 == 3u || m16 == 6u || m16 == 10u || m16 == 12u || (i >= 48u && m16 == 14u));
-                    acc = (m16 == 0u || m16 == 10u);
+                    if (p == TL_LCLR) hit = ((i & 3u) == 0u);                   /* 4/4 */
+                    else if (p == TL_LREV) hit = ((i & 3u) == 2u);              /* OFFB */
+                    else hit = ((i & 7u) == 4u) || (i >= 56u && (i & 3u) == 2u); /* BACK */
                 }
                 if (hit) {
                     t->step[i].note[0] = root;
                     t->step[i].n = 1;
                     t->step[i].time = ST_NOTE;
                     t->step[i].vel = 100;
-                    t->step[i].flags = acc ? SF_ACCENT : 0u;
+                    t->step[i].flags = 0u;
                 }
             }
-            msg = p == TL_LCLR ? "4/4 64-STEP" : p == TL_LREV ? "OFFBEAT 64" : p == TL_LFILL ? "BACKBEAT 64" : "BREAK 64";
+            if (eng == ENGI_HIHAT)
+                msg = p == TL_LCLR ? "16TH 64-STEP" : p == TL_LREV ? "OFF-HAT 64" : "ROLL HAT 64";
+            else
+                msg = p == TL_LCLR ? "4/4 64-STEP" : p == TL_LREV ? "OFFBEAT 64" : "BACKBEAT 64";
             break;
         }
         str_cpy(b, drum_lane_name(t, l), sizeof b);

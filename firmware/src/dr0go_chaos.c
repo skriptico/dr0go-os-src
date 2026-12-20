@@ -78,6 +78,16 @@ static void dr0go_scramble(void) {
         dt->p[P_E6] = (int16_t)(40 + ((r >> 24) % 88));
         dt->p[P_DIST] = (int16_t)(20 + ((r >> 16) % 65));
         ui_message("SCRAMBLE SNARE");
+    } else if (eng == ENGI_CLAP || eng == ENGI_HIHAT || eng == ENGI_CHORD) {
+        dt->p[P_E0] = (int16_t)((r >> 24) & 127);
+        dt->p[P_E1] = (int16_t)(20 + ((r >> 16) % 90));
+        dt->p[P_E2] = (int16_t)(20 + ((r >> 8) % 108));
+        r = dr0go_rng(&seed);
+        dt->p[P_E3] = (int16_t)(30 + ((r >> 24) % 98));
+        dt->p[P_E4] = (int16_t)(25 + ((r >> 16) % 95));
+        dt->p[P_E5] = (int16_t)(55 + ((r >> 8) % 73));
+        dt->p[P_DIST] = (int16_t)(15 + ((r >> 16) % 60));
+        ui_message(ENGINES[eng]->name);
     } else if (eng == ENGI_FERAL) {
         dt->p[P_E0] = (int16_t)(12 + ((r >> 24) % 68));   /* WILD controllato */
         dt->p[P_E1] = (int16_t)(10 + ((r >> 16) % 72));   /* FOLD musicale */
@@ -206,40 +216,62 @@ static void dr0go_evolve(void) {
     } else {
         static const uint8_t sc[7] = {0, 2, 3, 5, 7, 8, 10};
         uint8_t root = (uint8_t)(36 + (song.octave + 1) * 12);
+        int is_xox = (eng == ENGI_KICK || eng == ENGI_SNARE || eng == ENGI_CLAP || eng == ENGI_HIHAT);
         if (empty) {
             for (i = 0; i < len; i++) {
                 uint32_t r = dr0go_rng(&seed);
-                if ((i & 1u) == 0u || ((r >> 24) & 3u) != 0u) {
+                int hit = 0;
+                uint8_t note = root;
+                if (eng == ENGI_KICK) {
+                    hit = ((i & 3u) == 0u) || (i >= 56u && ((r >> 24) & 3u) == 0u);
+                } else if (eng == ENGI_SNARE || eng == ENGI_CLAP) {
+                    hit = ((i & 7u) == 4u) || (i >= 56u && (i & 3u) == 2u && ((r >> 24) & 1u));
+                } else if (eng == ENGI_HIHAT) {
+                    hit = ((i & 1u) == 0u) || ((r >> 24) & 3u) == 0u;
+                } else {
+                    hit = ((i & 1u) == 0u || ((r >> 24) & 3u) != 0u);
                     uint8_t deg = sc[(r >> 16) % 7u];
                     uint8_t oct = (uint8_t)((((r >> 8) & 1u) + (i >= 32u && ((r >> 6) & 1u) ? 1u : 0u)) * 12u);
-                    dt->step[i].note[0] = (uint8_t)clamp((int32_t)root + deg + oct, 24, 96);
-                    dt->step[i].n = 1; dt->step[i].time = ST_NOTE; dt->step[i].vel = 100;
-                    dt->step[i].flags = (uint8_t)((((r >> 4) & 3u) == 0u ? SF_ACCENT : 0u) |
-                                                  (((r >> 2) & 7u) == 0u ? SF_SLIDE : 0u));
+                    note = (uint8_t)clamp((int32_t)root + deg + oct, 24, 96);
+                }
+                if (hit) {
+                    dt->step[i].note[0] = note;
+                    dt->step[i].n = 1;
+                    dt->step[i].time = ST_NOTE;
+                    dt->step[i].vel = 100;
+                    dt->step[i].flags = 0u;
                 } else {
-                    dt->step[i].n = 0; dt->step[i].time = ST_REST;
+                    dt->step[i].n = 0;
+                    dt->step[i].flags = 0u;
                 }
             }
-            ui_message(len >= 64u ? "NEW 64-STEP SEQ" : "NEW SYNTH SEQ");
+            ui_message(is_xox ? "NEW XOX 64-STEP" : "NEW 64-STEP");
         } else {
-            uint32_t muts = len > 16u ? 8u : 4u;
+            uint32_t muts = len > 16u ? 6u : 3u;
             for (i = 0; i < muts; i++) {
                 uint32_t r = dr0go_rng(&seed);
                 uint32_t idx = (r >> 24) % len;
-                if (dt->step[idx].n == 0) {
-                    uint8_t deg = sc[(r >> 16) % 7u];
-                    dt->step[idx].note[0] = (uint8_t)clamp((int32_t)root + deg, 24, 96);
-                    dt->step[idx].n = 1; dt->step[idx].time = ST_NOTE; dt->step[idx].vel = 100;
-                } else if (((r >> 20) & 3u) == 0u) {
-                    dt->step[idx].n = 0; dt->step[idx].time = ST_REST;
+                if (dt->step[idx].n && ((r >> 16) & 1u)) {
+                    dt->step[idx].n = 0;
+                    dt->step[idx].flags = 0u;
                 } else {
-                    uint8_t deg = sc[(r >> 16) % 7u];
-                    uint8_t oct = (uint8_t)(((r >> 8) & 1u) * 12u);
-                    dt->step[idx].note[0] = (uint8_t)clamp((int32_t)root + deg + oct, 24, 96);
-                    if (r & 1u) dt->step[idx].flags ^= SF_ACCENT;
+                    dt->step[idx].time = ST_NOTE;
+                    dt->step[idx].n = 1;
+                    dt->step[idx].vel = 100;
+                    dt->step[idx].flags = 0u;
+                    if (is_xox) {
+                        dt->step[idx].note[0] = root;
+                    } else {
+                        uint8_t deg = sc[(r >> 8) % 7u];
+                        dt->step[idx].note[0] = (uint8_t)clamp((int32_t)root + deg, 24, 96);
+                    }
                 }
             }
-            ui_message(len >= 64u ? "EVOLVE 64 SEQ" : "EVOLVE SYNTH");
+            for (i = 0; i < len; i++) {
+                dt->step[i].flags = 0u;
+                if (is_xox && dt->step[i].n) dt->step[i].note[0] = root;
+            }
+            ui_message(is_xox ? "EVOLVE XOX" : "EVOLVE 64-STEP");
         }
     }
 }

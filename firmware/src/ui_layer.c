@@ -1107,9 +1107,13 @@ static void layer_seq(void)
         n[0] = W_NOTE[p];
         uint8_t ic = TL_ICON[p];
         if (!drum && p >= TL_LCLR) {
-            static const char *const PAT4_NM[4] = {"4/4", "OFFB", "BACK", "BRK"};
-            static const uint8_t PAT4_IC[4] = {ICON_DRUM, ICON_PULSE, ICON_STEPS, ICON_PROB};
-            str_cpy(nm, PAT4_NM[p - TL_LCLR], sizeof nm);
+            uint32_t eng = TSEL->eng_req % NENGINES;
+            static const char *const P_STD[4] = {"4/4", "OFFB", "BACK", "FLAT"};
+            static const char *const P_HH[4]  = {"16TH", "OFFH", "ROLL", "FLAT"};
+            static const char *const P_CHD[4] = {"4/4", "OFFB", "DRNE", "FLAT"};
+            static const uint8_t PAT4_IC[4] = {ICON_DRUM, ICON_PULSE, ICON_STEPS, ICON_CLEAR};
+            const char *const *tb = (eng == ENGI_HIHAT) ? P_HH : (eng == ENGI_CHORD || eng == ENGI_ELDER) ? P_CHD : P_STD;
+            str_cpy(nm, tb[p - TL_LCLR], sizeof nm);
             ic = PAT4_IC[p - TL_LCLR];
         } else {
             str_cpy(nm, TL_NAME[p], sizeof nm);
