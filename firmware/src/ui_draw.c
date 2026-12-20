@@ -1739,6 +1739,24 @@ static void dr0go_draw_bw_glitch(void) {
     }
 }
 
+static void dr0go_draw_seq_page_badge(void) {
+    static uint8_t last_pg = 0xFFu;
+    int show = (!ui.home && !dr0go_splash_frames && TSEL->p[P_SLEN] > 16);
+    if (!show) {
+        if (last_pg != 0xFFu) { last_pg = 0xFFu; ui.force = 1; }
+        return;
+    }
+    uint32_t totp = ((uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP) + 15u) / 16u;
+    uint32_t curp = ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) + 1u;
+    if (curp > totp) curp = 1u;
+    uint8_t sig = (uint8_t)((curp << 4) | totp);
+    if (sig != last_pg) { last_pg = sig; ui.force = 1; }
+    char b[8] = {'P', 'G', ' ', (char)('0' + curp), '/', (char)('0' + totp), 0, 0};
+    cv_begin(48, 16, 0xFFFFu);
+    cv_text(4, 1, &AF_S, b, 0x0000u);
+    cv_blit(186, 4);
+}
+
 static void ui_draw(void)
 {
     static uint8_t counting;
@@ -1807,25 +1825,7 @@ static void ui_draw_page(uint32_t counting)
     cursor_fix();
     if (ui.force)
         draw_frame();
-static void dr0go_draw_seq_page_badge(void) {
-    static uint8_t last_pg = 0xFFu;
-    int show = (!ui.home && !dr0go_splash_frames && TSEL->p[P_SLEN] > 16);
-    if (!show) {
-        if (last_pg != 0xFFu) { last_pg = 0xFFu; ui.force = 1; }
-        return;
-    }
-    uint32_t totp = ((uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP) + 15u) / 16u;
-    uint32_t curp = ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) + 1u;
-    if (curp > totp) curp = 1u;
-    uint8_t sig = (uint8_t)((curp << 4) | totp);
-    if (sig != last_pg) { last_pg = sig; ui.force = 1; }
-    char b[8] = {'P', 'G', ' ', (char)('0' + curp), '/', (char)('0' + totp), 0, 0};
-    cv_begin(48, 16, 0xFFFFu);
-    cv_text(4, 1, &AF_S, b, 0x0000u);
-    cv_blit(186, 4);
-}
-
-    if (dr0go_splash_frames && !fm1_in.buttons) {
+if (dr0go_splash_frames && !fm1_in.buttons) {
         dr0go_splash_frames--;
         draw_splash();
         return;
