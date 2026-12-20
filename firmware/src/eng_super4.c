@@ -187,7 +187,7 @@ static void elder_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t spec = t->p[P_E0] * 258, detn = (uint32_t)t->p[P_E1] * 1400u;
     int32_t sub_a = t->p[P_E2] * 258, lpk = 1800 + (127 - t->p[P_E3]) * 380;
     int32_t dec_sh = 7 + ((127 - t->p[P_E4]) >> 4), atk_step = 4096 - t->p[P_E5] * 31;
-    int32_t gate = t->p[P_E6], tune = t->p[P_E7] * 8;
+    int32_t gate = t->p[P_E6], tune = t->p[P_E7] * 8; (void)gate;
     static const uint32_t mult[5] = {128u, 256u, 384u, 512u, 768u};
     uint32_t binc = pitch_inc(clamp(((m->pitch16 + tune) << 4), 0, 127 << 8));
     if (atk_step < 16) atk_step = 16;

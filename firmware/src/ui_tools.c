@@ -632,6 +632,13 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
             if (len < 64u) { t->p[P_SLEN] = 64; len = 64u; }
             if (p == TL_LFILL && (eng == ENGI_CHORD || eng == ENGI_ELDER)) {
                 /* DRNE: vero Tie Felucca (step 0 = nota, step 1..63 = ST_TIE con n=0, vel=0) + LFO depth 0! */
+                t->p[P_AMODE] = 0;
+                t->p[P_SLCR] = 0;
+                t->p[P_DLY] = 0;
+                t->p[P_LD_PIT] = 0;
+                t->p[P_LD_FLT] = 0;
+                t->p[P_LD_SHP] = 0;
+                t->p[P_LD_AMP] = 0;
                 t->p[P_SUS] = 127;
                 t->p[P_REL] = 95;
                 for (i = 0; i < len; i++) {

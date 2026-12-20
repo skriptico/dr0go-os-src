@@ -46,7 +46,7 @@ static const preset_t CLAP_PRESETS[] = {
 static const engine_t ENG_CLAP = {.name="CLAP",.page_title={"CLAP","ENV"},
     .edit={{"SLAP",F_PCT,0,127,50,0,0},{"SPRD",F_PCT,0,127,55,0,0},{"TONE",F_PCT,0,127,80,0,0},{"TAIL",F_PCT,0,127,60,0,0},
            {"SNAP",F_PCT,0,127,122,0,0},{"DRIV",F_PCT,0,127,95,0,0},{"CRSH",F_PCT,0,127,0,0,0},{"TUNE",F_BIPCT,-64,63,0,0,0}},
-    .presets=CLAP_PRESETS,.npresets=NELEM(CLAP_PRESETS),.note_on=clap_note_on,.render=clap_render,.knob={P_E0,P_E1,P_E2,P_E3},.poly=0,.mem=sizeof(clap_part_t)};
+    .presets=CLAP_PRESETS,.npresets=NELEM(CLAP_PRESETS),.note_on=clap_note_on,.render=clap_render,.knob={P_E0,P_E1,P_E2,P_E3},.poly=1,.mem=sizeof(clap_part_t)};
 
 typedef struct { uint32_t ph[6], rng; int32_t env, hp; } hh_part_t;
 static void hh_note_on(track_t *t, voice_t *v) {
@@ -93,7 +93,7 @@ static const preset_t HIHAT_PRESETS[] = {
 static const engine_t ENG_HIHAT = {.name="HIHAT",.page_title={"HIHAT","ENV"},
     .edit={{"METAL",F_PCT,0,127,112,0,0},{"NOISE",F_PCT,0,127,90,0,0},{"DECY",F_PCT,0,127,30,0,0},{"TONE",F_PCT,0,127,98,0,0},
            {"SHIM",F_PCT,0,127,30,0,0},{"DRIV",F_PCT,0,127,96,0,0},{"OPEN",F_PCT,0,127,50,0,0},{"TUNE",F_BIPCT,-64,63,0,0,0}},
-    .presets=HIHAT_PRESETS,.npresets=NELEM(HIHAT_PRESETS),.note_on=hh_note_on,.render=hh_render,.knob={P_E0,P_E1,P_E2,P_E3},.poly=0,.mem=sizeof(hh_part_t)};
+    .presets=HIHAT_PRESETS,.npresets=NELEM(HIHAT_PRESETS),.note_on=hh_note_on,.render=hh_render,.knob={P_E0,P_E1,P_E2,P_E3},.poly=1,.mem=sizeof(hh_part_t)};
 
 typedef struct { uint32_t ph[NVOICE][4]; int32_t lp[NVOICE]; } chord_part_t;
 static void chord_note_on(track_t *t, voice_t *v) {
