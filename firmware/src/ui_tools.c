@@ -634,8 +634,6 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
                 /* DRNE: vero Tie Felucca (step 0 = nota, step 1..63 = ST_TIE con n=0, vel=0) + LFO depth 0! */
                 t->p[P_SUS] = 127;
                 t->p[P_REL] = 95;
-                t->p[P_L1D] = 0;
-                t->p[P_L2D] = 0;
                 for (i = 0; i < len; i++) {
                     step_clear(&t->step[i]);
                     if (i == 0u) {
