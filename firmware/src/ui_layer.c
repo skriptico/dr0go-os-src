@@ -1108,11 +1108,13 @@ static void layer_seq(void)
         uint8_t ic = TL_ICON[p];
         if (!drum && p >= TL_LCLR) {
             uint32_t eng = TSEL->eng_req % NENGINES;
-            static const char *const P_STD[4] = {"4/4", "OFFB", "BACK", "FLAT"};
+            int is_xox = (eng == ENGI_KICK || eng == ENGI_SNARE || eng == ENGI_CLAP || eng == ENGI_HIHAT);
+            static const char *const P_XOX[4] = {"4/4", "OFFB", "BACK", "FLAT"};
             static const char *const P_HH[4]  = {"16TH", "OFFH", "ROLL", "FLAT"};
-            static const char *const P_CHD[4] = {"4/4", "OFFB", "DRNE", "FLAT"};
+            static const char *const P_CHD[4] = {"4/4", "MELO", "DRNE", "FLAT"};
+            static const char *const P_SYN[4] = {"4/4", "OFFB", "MELO", "FLAT"};
             static const uint8_t PAT4_IC[4] = {ICON_DRUM, ICON_PULSE, ICON_STEPS, ICON_CLEAR};
-            const char *const *tb = (eng == ENGI_HIHAT) ? P_HH : (eng == ENGI_CHORD || eng == ENGI_ELDER) ? P_CHD : P_STD;
+            const char *const *tb = (eng == ENGI_HIHAT) ? P_HH : (eng == ENGI_CHORD || eng == ENGI_ELDER) ? P_CHD : is_xox ? P_XOX : P_SYN;
             str_cpy(nm, tb[p - TL_LCLR], sizeof nm);
             ic = PAT4_IC[p - TL_LCLR];
         } else {

@@ -609,11 +609,12 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
         }
         msg = "BASIC BEAT";
         break;
-    default:                                            /* the lane's on DRUM, or instant 64-step patterns + FLAT */
+    default:                                            /* the lane's on DRUM, or 64-step generators + FLAT */
         if (!drum_track(t)) {
             uint32_t eng = t->eng_req % NENGINES;
             uint8_t root = (uint8_t)(36 + (song.octave + 1) * 12);
-            if (p == TL_LRND) {                         /* FLAT / UNISON: stessa nota su tutti gli step + zero accenti blu! */
+            int is_xox = (eng == ENGI_KICK || eng == ENGI_SNARE || eng == ENGI_CLAP || eng == ENGI_HIHAT);
+            if (p == TL_LRND) {                         /* FLAT / UNISON: stessa nota ovunque + zero accenti blu! */
                 uint8_t ref = root;
                 for (i = 0; i < len; i++) {
                     if (t->step[i].time == ST_NOTE && t->step[i].n) { ref = t->step[i].note[0]; break; }
@@ -630,16 +631,38 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
             }
             if (len < 64u) { t->p[P_SLEN] = 64; len = 64u; }
             if (p == TL_LFILL && (eng == ENGI_CHORD || eng == ENGI_ELDER)) {
-                /* DRONE: notona lunga continua (1 nota + 15 tie per battuta) */
+                /* DRNE: notona lunga continua su tutti e 64 gli step (1 nota + 63 tie) */
                 for (i = 0; i < len; i++) {
                     step_clear(&t->step[i]);
                     t->step[i].note[0] = root;
                     t->step[i].n = 1;
                     t->step[i].vel = 100;
                     t->step[i].flags = 0u;
-                    t->step[i].time = ((i & 15u) == 0u) ? ST_NOTE : ST_TIE;
+                    t->step[i].time = (i == 0u) ? ST_NOTE : ST_TIE;
                 }
                 msg = "DRONE 64-STEP";
+                break;
+            }
+            if ((p == TL_LFILL && !is_xox) || (p == TL_LREV && (eng == ENGI_CHORD || eng == ENGI_ELDER))) {
+                /* MELO: generatore melodico 64-step con note diverse e ZERO accenti blu! */
+                static uint32_t mseed = 0x51A7BEEFu;
+                static const uint8_t sc[7] = {0, 2, 3, 5, 7, 8, 10};
+                for (i = 0; i < len; i++) {
+                    step_clear(&t->step[i]);
+                    mseed ^= fm1_ms * 2654435761u + i * 7919u;
+                    mseed = mseed * 1664525u + 1013904223u;
+                    int hit = (eng == ENGI_CHORD || eng == ENGI_ELDER) ? ((i & 7u) == 0u) : ((i & 1u) == 0u || ((mseed >> 24) & 3u) != 0u);
+                    if (hit) {
+                        uint8_t deg = sc[(mseed >> 16) % 7u];
+                        uint8_t oct = (eng == ENGI_CHORD || eng == ENGI_ELDER) ? 0u : (uint8_t)(((mseed >> 8) & 1u) * 12u);
+                        t->step[i].note[0] = (uint8_t)clamp((int32_t)root + deg + oct, 24, 96);
+                        t->step[i].n = 1;
+                        t->step[i].time = ST_NOTE;
+                        t->step[i].vel = 100;
+                        t->step[i].flags = 0u;
+                    }
+                }
+                msg = "MELODY 64-STEP";
                 break;
             }
             for (i = 0; i < len; i++) {
@@ -647,13 +670,13 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
                 int hit = 0;
                 uint32_t m16 = i & 15u;
                 if (eng == ENGI_HIHAT) {
-                    if (p == TL_LCLR) hit = 1;                                  /* 16TH */
-                    else if (p == TL_LREV) hit = ((i & 3u) == 2u);              /* OFFH */
-                    else hit = ((i & 1u) == 0u) || (m16 >= 10u);                /* ROLL */
+                    if (p == TL_LCLR) hit = 1;
+                    else if (p == TL_LREV) hit = ((i & 3u) == 2u);
+                    else hit = ((i & 1u) == 0u) || (m16 >= 10u);
                 } else {
-                    if (p == TL_LCLR) hit = ((i & 3u) == 0u);                   /* 4/4 */
-                    else if (p == TL_LREV) hit = ((i & 3u) == 2u);              /* OFFB */
-                    else hit = ((i & 7u) == 4u) || (i >= 56u && (i & 3u) == 2u); /* BACK */
+                    if (p == TL_LCLR) hit = ((i & 3u) == 0u);
+                    else if (p == TL_LREV) hit = ((i & 3u) == 2u);
+                    else hit = ((i & 7u) == 4u) || (i >= 56u && (i & 3u) == 2u);
                 }
                 if (hit) {
                     t->step[i].note[0] = root;

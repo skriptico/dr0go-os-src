@@ -38,8 +38,12 @@ static int32_t batt_shown(void)
 /* REC: filled, the selected track armed; outlined, another track armed */
 static void draw_rec_mark(int32_t x, uint16_t bg)
 {
-    if (song.rec)
-        cv_icon_mid(x, H_HEAD / 2, 16, (song.rec >> song.sel) & 1u ? ICON_X_REC : ICON_X_REC_O, 0xF800u, bg);
+    (void)bg;
+    if (song.rec) {
+        int armed = ((song.rec >> song.sel) & 1u) != 0u;
+        cv_rect(x + 2, H_HEAD / 2 - 4, 9, 9, 0xF800u);
+        if (armed) cv_fill(x + 3, H_HEAD / 2 - 3, 7, 7, 0xF800u);
+    }
 }
 
 /* the battery: a 16 px Fukiai icon. The stock thresholds give 0..3 bars of 3; the font has 0..4 bars of 4:
@@ -341,7 +345,8 @@ static void draw_head(void)
     uint32_t rec = (song.rec >> song.sel) & 1u ? 2u : song.rec != 0u;   /* 2 the selected track armed, 1 another */
     char sl[3];
     int slot = head_slot(sl);
-    uint32_t sig = (uint32_t)song.playing * 3u + ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) * 977u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
+    uint32_t cur_bar = (uint32_t)(TSEL->seq_idx % NSTEP) / 16u;
+    uint32_t sig = (uint32_t)song.playing * 3u + (cur_bar + 1u) * 977u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
                    (ui.msg_t ? str_hash(7u, ui.msg) : ui.layer * 7919u + (uint32_t)layer_locked() * 3u) + (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u +
                    (uint32_t)seq_counting() * 7u + (ui_prefs & PREF_BPM_LOCK) * 4099u +
                    (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + 1u) * 104729u : 0u) +
@@ -1377,7 +1382,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.5", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.6", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1387,9 +1392,9 @@ static const uint32_t CIGNALE_TUSK[15] = {
     0, 0, 0, 0x10u, 0x08u, 0x03u, 0x06u, 0x0Cu, 0, 0, 0, 0, 0, 0, 0
 };
 static void draw_cignale_splash(void) {
-    lcd_fill(SPL_X0 + 10, 94, SPL_SQ - 20, 52, 0x0000u);
-    lcd_fill(SPL_X0 + 10, 94, SPL_SQ - 20, 2, 0xFFFFu);
-    lcd_fill(SPL_X0 + 10, 144, SPL_SQ - 20, 2, 0xFFFFu);
+    lcd_fill(SPL_X0 + 2, 94, SPL_SQ - 4, 52, 0x0000u);
+    lcd_fill(SPL_X0 + 2, 94, SPL_SQ - 4, 2, 0xFFFFu);
+    lcd_fill(SPL_X0 + 2, 144, SPL_SQ - 4, 2, 0xFFFFu);
     draw_text_box(SPL_X0, 102, SPL_SQ, &AF_M, "WRONG IS RIGHT", 0xFFFFu, 1);
     draw_text_box(SPL_X0, 122, SPL_SQ, &AF_S, "IL GENIO E IL MAGGIORDOMO", T_THEME, 1);
 }
