@@ -631,7 +631,10 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
             }
             if (len < 64u) { t->p[P_SLEN] = 64; len = 64u; }
             if (p == TL_LFILL && (eng == ENGI_CHORD || eng == ENGI_ELDER)) {
-                /* DRNE: notona lunga continua su tutti e 64 gli step (1 nota + 63 tie) */
+                /* DRNE: notona lunga continua su tutti e 64 gli step (ARP off + Sustain 127 = vero Pad continuo!) */
+                t->p[P_ARP] = 0;
+                t->p[P_SUS] = 127;
+                t->p[P_REL] = 95;
                 for (i = 0; i < len; i++) {
                     step_clear(&t->step[i]);
                     t->step[i].note[0] = root;

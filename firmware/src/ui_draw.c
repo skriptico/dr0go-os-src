@@ -333,7 +333,7 @@ static void head_group(void)
         x = cv_text(x, HEAD_SY, &AF_S, "OCT", T_MID);
     }
     GFX_HOOK_ALIGN(0, 0, 0, H_HEAD, AL_V, "header text on its middle");
-    cv_text(x + 4, HEAD_MY, &AF_M, b, T_THEME);
+    cv_text(x + 4, HEAD_MY, &AF_M, b, b[0] == 'P' ? 0xFFFFu : T_THEME);
 }
 static void draw_head(void)
 {
@@ -861,6 +861,14 @@ static void draw_foot(void)
         str_cpy(ti, "HOME", sizeof ti);
     else                                               /* page title + number in its family: "ENV DEST 2/2" */
         page_title(ti);
+    if (!ui.home && (pg->graph == GR_ROLL || pg->graph == GR_PATS) && t->p[P_SLEN] > 16) {
+        uint32_t totp = ((uint32_t)clamp(t->p[P_SLEN], 1, NSTEP) + 15u) / 16u;
+        uint32_t curp = ((uint32_t)(t->seq_idx % NSTEP) / 16u) + 1u;
+        if (curp > totp) curp = 1u;
+        str_cpy(ti, "SEQ P1/4", sizeof ti);
+        ti[5] = (char)('0' + curp);
+        ti[7] = (char)('0' + totp);
+    }
     if (!ui.home && pg->graph == GR_ROLL && !drum_track(t) && ((song.rec >> song.sel) & 1u)) {
         if ((step_record_mask >> song.sel) & 1u) str_cpy(ti, "STEP REC", sizeof ti);
         else if (song.playing) str_cpy(ti, "LIVE REC", sizeof ti);
@@ -1382,7 +1390,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.6", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.3.7", "CIGNALE EDITION", "12 ENG + 314 PRST", "64-SEQ + BW GLITCH"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
