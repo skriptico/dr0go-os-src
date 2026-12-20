@@ -631,16 +631,23 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
             }
             if (len < 64u) { t->p[P_SLEN] = 64; len = 64u; }
             if (p == TL_LFILL && (eng == ENGI_CHORD || eng == ENGI_ELDER)) {
-                /* DRNE: notona lunga continua su tutti e 64 gli step (ARP off + Sustain 127 = vero Pad continuo!) */
+                /* DRNE: vero Tie Felucca (step 0 = nota, step 1..63 = ST_TIE con n=0, vel=0) + LFO depth 0! */
                 t->p[P_SUS] = 127;
                 t->p[P_REL] = 95;
+                t->p[P_L1D] = 0;
+                t->p[P_L2D] = 0;
                 for (i = 0; i < len; i++) {
                     step_clear(&t->step[i]);
-                    t->step[i].note[0] = root;
-                    t->step[i].n = 1;
-                    t->step[i].vel = 100;
-                    t->step[i].flags = 0u;
-                    t->step[i].time = (i == 0u) ? ST_NOTE : ST_TIE;
+                    if (i == 0u) {
+                        t->step[i].note[0] = root;
+                        t->step[i].n = 1;
+                        t->step[i].vel = 100;
+                        t->step[i].time = ST_NOTE;
+                    } else {
+                        t->step[i].n = 0;
+                        t->step[i].vel = 0;
+                        t->step[i].time = ST_TIE;
+                    }
                 }
                 msg = "DRONE 64-STEP";
                 break;
