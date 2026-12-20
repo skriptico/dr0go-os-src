@@ -42,7 +42,7 @@ static void draw_rec_mark(int32_t x, uint16_t bg)
     if (song.rec) {
         int armed = ((song.rec >> song.sel) & 1u) != 0u;
         cv_rect(x + 2, H_HEAD / 2 - 4, 9, 9, 0xF800u);
-        if (armed) cv_fill(x + 3, H_HEAD / 2 - 3, 7, 7, 0xF800u);
+        if (armed) { cv_rect(x + 3, H_HEAD / 2 - 3, 7, 7, 0xF800u); cv_rect(x + 4, H_HEAD / 2 - 2, 5, 5, 0xF800u); cv_rect(x + 5, H_HEAD / 2 - 1, 3, 3, 0xF800u); }
     }
 }
 
