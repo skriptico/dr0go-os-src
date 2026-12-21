@@ -56,6 +56,7 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
 #include "eng_kick.c"
 #include "eng_snare.c"
 #include "eng_perc_chord.c"
+#include "eng_radio.c"
 #endif
 /* fine giunta giacomella */
 
@@ -99,6 +100,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_CLAP,
     &ENG_HIHAT,
     &ENG_CHORD,
+    &ENG_RADIO,
 /* fine giunta giacomella */
 
 };
