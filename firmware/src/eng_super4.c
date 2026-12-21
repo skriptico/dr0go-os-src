@@ -30,7 +30,7 @@ static void punch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         s->rng = s->rng * 1664525u + 1013904223u;
         int32_t clk = mulq15(mulq15((int32_t)(s->rng >> 16) - 32768, ce), clk_a);
         int32_t sig = osc_sine(s->ph[vi]) + mulq15(osc_sine(s->sub_ph[vi]), body) + mulq15(tri, snap >> 1) + clk;
-        out[i] = mulq15(softclip((sig * driv) >> 12), e);
+        out[i] = mulq15(softclip((sig * driv) >> 11), e);
         s->ph[vi] += inc; s->sub_ph[vi] += (inc >> 1);
     }
 }

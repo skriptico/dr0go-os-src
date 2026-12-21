@@ -1852,6 +1852,11 @@ if (dr0go_splash_frames && !fm1_in.buttons) {
     felucca_dbg.stage = 6;
     draw_foot();
     ui.force = 0;
+    static int dr0go_boot_q = 0;
+    if (!dr0go_boot_q) {
+        dr0go_boot_q = 1;
+        for (uint32_t qi = 0; qi < NTRK; qi++) trk[qi].p[P_QUANT] = 0;
+    }
     dr0go_draw_seq_page_badge();
     dr0go_draw_bw_glitch();
 }
