@@ -16,7 +16,7 @@ static void punch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t body = t->p[P_E0] * 258, snap = t->p[P_E1] * 258, pamt = t->p[P_E2] * 320;
     int32_t driv = 4096 + t->p[P_E3] * 140, dec_sh = 6 + ((127 - t->p[P_E4]) >> 4);
     int32_t clk_a = t->p[P_E5] * 258, gate = t->p[P_E6], tune = t->p[P_E7] * 8;
-    uint32_t binc = pitch_inc(clamp(((m->pitch16 + tune) << 4), 0, 127 << 8));
+    uint32_t binc = pitch_inc(clamp(m->pitch16 + tune, 0, 127 << 4));
     if (!s->rng) s->rng = 0x51A7BEEFu;
     for (i = 0; i < n; i++) {
         int32_t e = s->env[vi];
@@ -107,7 +107,7 @@ static void feral_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t wild = t->p[P_E0] * 258, fold = 4096 + t->p[P_E1] * 160, ratio = 128 + t->p[P_E2] * 6;
     int32_t flt = 1800 + t->p[P_E3] * 380, dec_sh = 6 + ((127 - t->p[P_E4]) >> 4);
     int32_t reso = 32000 - t->p[P_E5] * 210, grit = t->p[P_E6] * 180, tune = t->p[P_E7] * 8;
-    uint32_t inc1 = pitch_inc(clamp(((m->pitch16 + tune) << 4), 0, 127 << 8));
+    uint32_t inc1 = pitch_inc(clamp(m->pitch16 + tune, 0, 127 << 4));
     static const uint32_t FMULT[4] = {128u, 256u, 384u, 512u}; uint32_t inc2 = (uint32_t)(((uint64_t)inc1 * FMULT[(t->p[P_E1] >> 5) & 3u]) >> 8);
     if (!s->rng) s->rng = 0xFE12A799u;
     for (i = 0; i < n; i++) {
@@ -205,7 +205,7 @@ static void elder_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t dec_sh = 7 + ((127 - t->p[P_E4]) >> 4), atk_step = 4096 - t->p[P_E5] * 31;
     int32_t gate = t->p[P_E6], tune = t->p[P_E7] * 8; (void)gate;
     static const uint32_t mult[5] = {128u, 256u, 256u, 512u, 512u};
-    uint32_t binc = pitch_inc(clamp(((m->pitch16 + tune) << 4), 0, 127 << 8));
+    uint32_t binc = pitch_inc(clamp(m->pitch16 + tune, 0, 127 << 4));
     if (atk_step < 16) atk_step = 16;
     for (i = 0; i < n; i++) {
         int32_t e = s->env[vi];
@@ -309,8 +309,8 @@ static void tiny_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     if (arp_on && ++s->arp_cnt > (uint32_t)(180 - arp_on)) {
         s->arp_cnt = 0; s->arp_st = (uint8_t)((s->arp_st + 1u) & 3u);
     }
-    int32_t pitch = ((m->pitch16 + tune) << 4) + (arp_on ? arp_semi[s->arp_st] : 0);
-    uint32_t inc = pitch_inc(clamp(pitch, 0, 127 << 8));
+    int32_t pitch = (m->pitch16 + tune) + (arp_on ? (arp_semi[s->arp_st] >> 4) : 0);
+    uint32_t inc = pitch_inc(clamp(pitch, 0, 127 << 4));
     for (i = 0; i < n; i++) {
         int32_t e = s->env[vi];
         if (gate && v->gate) { if (e < 26000) e = 26000; }
