@@ -40,3 +40,6 @@ Felucca is free software under [GPL-3.0-only](LICENSE); the Hügelton Sample Pac
 M-VAVE and FM-1 are trademarks of their respective owners. Felucca is not affiliated with, endorsed by or supported by M-VAVE.
 
 Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+
+---
+*By **Giacomo Brunetti** (skriptico@gmail.com) & **Gemini** — Built on Felucca Open-Source Core (GPL-3.0).*
