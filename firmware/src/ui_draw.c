@@ -1750,7 +1750,7 @@ static void dr0go_draw_seq_page_badge(void) {
     uint32_t curp = ((uint32_t)(TSEL->seq_idx % NSTEP) / 16u) + 1u;
     if (curp > totp) curp = 1u;
     uint8_t sig = (uint8_t)((curp << 4) | totp);
-    if (song.playing && !song.seq_mode) ui.bank = (uint8_t)(curp - 1u);
+    if (song.playing) ui.bank = (uint8_t)(curp - 1u);
     if (sig != last_pg) { last_pg = sig; ui.force = 1; }
     char b[8] = {'P', 'G', ' ', (char)('0' + curp), '/', (char)('0' + totp), 0, 0};
     cv_begin(48, 16, 0xFFFFu);
