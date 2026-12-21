@@ -23,7 +23,7 @@ static void punch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         if (gate && v->gate) { if (e < 26000) e = 26000; }
         else { e -= (e >> dec_sh) + 1; if (e <= 0) { e = 0; v->active = 0; } }
         s->env[vi] = e;
-        int32_t pe = s->penv[vi]; pe -= (pe >> 5) + 2; if (pe < 0) pe = 0; s->penv[vi] = pe;
+        int32_t pe = s->penv[vi]; pe -= (pe >> 3) + 6; if (pe < 0) pe = 0; s->penv[vi] = pe;
         int32_t ce = s->cenv[vi]; ce -= (ce >> 3) + 8; if (ce < 0) ce = 0; s->cenv[vi] = ce;
         uint32_t inc = binc + (uint32_t)(((int64_t)binc * ((pe * pamt) >> 15)) >> 11);
         int32_t tri = (int32_t)((s->ph[vi] >> 16) ^ ((s->ph[vi] & 0x80000000u) ? 0xFFFFu : 0u)) - 32768;
@@ -108,7 +108,7 @@ static void feral_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t flt = 1800 + t->p[P_E3] * 380, dec_sh = 6 + ((127 - t->p[P_E4]) >> 4);
     int32_t reso = 32000 - t->p[P_E5] * 210, grit = t->p[P_E6] * 180, tune = t->p[P_E7] * 8;
     uint32_t inc1 = pitch_inc(clamp(((m->pitch16 + tune) << 4), 0, 127 << 8));
-    uint32_t inc2 = (uint32_t)(((uint64_t)inc1 * (uint32_t)ratio) >> 8);
+    static const uint32_t FMULT[4] = {128u, 256u, 384u, 512u}; uint32_t inc2 = (uint32_t)(((uint64_t)inc1 * FMULT[(t->p[P_E1] >> 5) & 3u]) >> 8);
     if (!s->rng) s->rng = 0xFE12A799u;
     for (i = 0; i < n; i++) {
         int32_t e = s->env[vi];
@@ -204,7 +204,7 @@ static void elder_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t sub_a = t->p[P_E2] * 258, lpk = 1800 + (127 - t->p[P_E3]) * 380;
     int32_t dec_sh = 7 + ((127 - t->p[P_E4]) >> 4), atk_step = 4096 - t->p[P_E5] * 31;
     int32_t gate = t->p[P_E6], tune = t->p[P_E7] * 8; (void)gate;
-    static const uint32_t mult[5] = {128u, 256u, 384u, 512u, 768u};
+    static const uint32_t mult[5] = {128u, 256u, 256u, 512u, 512u};
     uint32_t binc = pitch_inc(clamp(((m->pitch16 + tune) << 4), 0, 127 << 8));
     if (atk_step < 16) atk_step = 16;
     for (i = 0; i < n; i++) {
@@ -303,7 +303,7 @@ static void tiny_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     uint32_t pwm = 0x10000000u + (uint32_t)t->p[P_E0] * 0x01C00000u;
     uint8_t clck = (uint8_t)(1 + (t->p[P_E1] >> 3));
     int32_t sub_a = t->p[P_E2] * 258, bite = 4096 + t->p[P_E3] * 130;
-    int32_t dec_sh = 6 + ((127 - t->p[P_E4]) >> 4), arp_on = t->p[P_E5];
+    int32_t dec_sh = 6 + ((127 - t->p[P_E4]) >> 4), arp_on = (t->p[P_E5] > 96);
     int32_t gate = t->p[P_E6], tune = t->p[P_E7] * 8;
     static const int32_t arp_semi[4] = {0, 3 << 8, 7 << 8, 12 << 8};
     if (arp_on && ++s->arp_cnt > (uint32_t)(180 - arp_on)) {
