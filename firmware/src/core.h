@@ -51,6 +51,7 @@
 #define ENGI_CLAP (ENGI_BIAS + 8u)
 #define ENGI_HIHAT (ENGI_BIAS + 9u)
 #define ENGI_CHORD (ENGI_BIAS + 10u)
+#define ENGI_RADIO (ENGI_BIAS + 11u)
 /* fine giunta giacomella*/
 
 
