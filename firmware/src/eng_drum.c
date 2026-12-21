@@ -106,10 +106,8 @@ static const uint8_t DRUM_LANE_NOTE[NLANE] = {36, 38, 39, 42, 46, 45, 37, 56};
 /* the lane a note strikes (KIT-proof: a kit plays its own piece inside the lane) */
 static uint32_t drum_lane(uint32_t note)
 {
-    static const uint8_t WMAP[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};
-    uint32_t m = note % 12u;
-    if (m == 0u && note >= 60u) return 7u; /* 8° tasto bianco (C superiore) -> Lane 8 (CR/CYM) */
-    return WMAP[m];                         /* C,D,E,F,G,A,B -> Lanes 1..7 in fila sui tasti bianchi! */
+    uint32_t n = note >= 35u && note <= 81u ? note : 36u + (note + 120u - 36u) % 12u;
+    return DV_TYPE_LANE[DRUM_GM[n - 35u][0]];
 }
 
 /* KIT's swaps of lanes 6..8 (1 TOM -> CONGA, 2 RIM -> CLAVE, 4 BELL -> CYM) */
@@ -321,7 +319,13 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
 static int32_t drum_keys(const track_t *t, uint32_t k)
 {
     (void)t;
-    return clamp(29 + 12 * song.octave + (int32_t)k, 0, 127);
+    /* I primi 8 tasti bianchi della tastiera (k=0,2,4,6,7,9,11,12) mappano in fila le 8 corsie 0..7! */
+    static const uint8_t K2L[27] = {
+        0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7,
+        0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7
+    };
+    uint32_t lane = (k < 27u) ? K2L[k] : (k % NLANE);
+    return (int32_t)DRUM_LANE_NOTE[lane];
 }
 
 /* {KIT, TUNE, TONE, DECY, SNAP, ACC, KICK, DRV}; every kit suggests the BEAT pattern (GM notes) */
