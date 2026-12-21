@@ -1720,9 +1720,10 @@ static void dr0go_draw_bw_glitch(void) {
         for (r=0;r<32u;r++) for (c=0;c<32u;c++)
             if (SVG_SABO_CAT[r] & (1u<<(31u-c))) lcd_fill(24+jx+(int32_t)(c*6u), 24+jy+(int32_t)(r*6u), 6, 6, 0xFFFFu);
     } else if (gl_kind == 8u) {
-        lcd_fill(0,0,240,240,0);
-        for (r=0;r<32u;r++) for (c=0;c<32u;c++)
-            if (SVG_ANTIFA[r] & (1u<<(31u-c))) lcd_fill(24+jx+(int32_t)(c*6u), 24+jy+(int32_t)(r*6u), 6, 6, 0xFFFFu);
+        static const uint8_t N5[5][7]={{9,0xD,0xB,9,9,9,9},{6,9,9,9,9,9,6},{0xE,4,4,4,4,4,0xE},{0xF,1,2,4,8,8,0xF},{0xF,8,8,0xE,8,8,0xF}};
+        lcd_fill(0,0,240,240,0); lcd_fill(8,54+jy,224,132,0xFFFFu); lcd_fill(14,60+jy,212,120,0);
+        uint32_t ch; for (ch=0;ch<5u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
+            if (N5[ch][r]&(1u<<(3u-c))) lcd_fill(22+jx+(int32_t)(ch*40u+c*8u),76+jy+(int32_t)(r*12u),7,11,0xFFFFu);
     } else {
         lcd_fill(0,0,240,240,0);
         for (r=0;r<220u;r++) {
@@ -1732,10 +1733,6 @@ static void dr0go_draw_bw_glitch(void) {
     }
 }
 
-static void dr0go_draw_rec_home_border(void) {
-    static uint8_t last_rh = 0;
-    uint8_t on = (ui.home && !dr0go_splash_frames && song.rec != 0u) ? 1u : 0u;
-    if (on != last_rh) { last_rh = on; ui.force = 1; }
     if (!on) return;
     lcd_fill(0, 0, 240, 6, 0xF800u);
     lcd_fill(0, 234, 240, 6, 0xF800u);

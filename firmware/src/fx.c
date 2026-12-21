@@ -98,9 +98,9 @@ static void track_dist(track_t *t, int32_t *b, uint32_t n)
     int32_t d = t->p[P_DIST], i, g, k, mk, bias = 2400, b0;
     if (!d)
         return;                                         /* states kept: switching on does not click */
-    g = 4096 + d * d * 2;                                /* Q12: 1x .. ~9x, gentle at first */
-    k = 32000 - d * 95;                                  /* tone: transparent at low drive .. ~3 kHz, Q15 */
-    mk = 30000 - d * 120;                                /* make-up */
+    g = 4096 + d * d * 5;                                /* DR0GO RAT/HM-2: 1x .. ~21x aggressive harmonic drive */
+    k = 32500 - d * 45;                                  /* keep crisp bite and presence even at high drive */
+    mk = 31500 - d * 40;                                 /* full low-end weight and punch */
     b0 = softclip(bias);
     for (i = 0; i < (int32_t)n; i++) {
         int32_t x = b[i], y;
