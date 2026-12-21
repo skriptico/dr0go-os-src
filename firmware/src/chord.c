@@ -32,8 +32,9 @@ static struct { uint8_t root, n, note[CHORD_MAX]; uint16_t mask; uint8_t gen; } 
 /* 1 = the track's keys are a kit: no chords */
 static int chord_kit(const track_t *t)
 {
-    const engine_t *e = ENGINES[eng_idx(t->eng_req)];
-    return e->oneshot || (e->keys && e->keys(t, 0) >= 0);
+    uint32_t idx = eng_idx(t->eng_req);
+    const engine_t *e = ENGINES[idx];
+    return e->oneshot || (e->keys && e->keys(t, 0) >= 0) || idx == ENGI_CLAP || idx == ENGI_HIHAT || idx == ENGI_CHORD;
 }
 
 /* the tones of the chord (semitones above *root, ascending, iv[0] = 0) -> their number; DIA may move *root

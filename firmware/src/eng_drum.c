@@ -106,8 +106,10 @@ static const uint8_t DRUM_LANE_NOTE[NLANE] = {36, 38, 39, 42, 46, 45, 37, 56};
 /* the lane a note strikes (KIT-proof: a kit plays its own piece inside the lane) */
 static uint32_t drum_lane(uint32_t note)
 {
-    uint32_t n = note >= 35u && note <= 81u ? note : 36u + (note + 120u - 36u) % 12u;
-    return DV_TYPE_LANE[DRUM_GM[n - 35u][0]];
+    static const uint8_t WMAP[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};
+    uint32_t m = note % 12u;
+    if (m == 0u && note >= 60u) return 7u; /* 8° tasto bianco (C superiore) -> Lane 8 (CR/CYM) */
+    return WMAP[m];                         /* C,D,E,F,G,A,B -> Lanes 1..7 in fila sui tasti bianchi! */
 }
 
 /* KIT's swaps of lanes 6..8 (1 TOM -> CONGA, 2 RIM -> CLAVE, 4 BELL -> CYM) */

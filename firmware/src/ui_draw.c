@@ -1751,6 +1751,7 @@ static void dr0go_draw_seq_page_badge(void) {
     if (curp > totp) curp = 1u;
     uint8_t sig = (uint8_t)((curp << 4) | totp);
     if (sig != last_pg) { last_pg = sig; ui.force = 1; }
+    if (song.playing) ui.force = 1;
     char b[8] = {'P', 'G', ' ', (char)('0' + curp), '/', (char)('0' + totp), 0, 0};
     cv_begin(48, 16, 0xFFFFu);
     cv_text(4, 1, &AF_S, b, 0x0000u);
