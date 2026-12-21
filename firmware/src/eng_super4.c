@@ -104,7 +104,7 @@ static void feral_note_on(track_t *t, voice_t *v) {
 static void feral_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m) {
     feral_part_t *s = (feral_part_t *)ENG_MEM((uint32_t)(t - trk) % NPART);
     uint32_t vi = (uint32_t)(v - t->v) % NVOICE, i;
-    int32_t wild = t->p[P_E0] * 258, fold = 4096 + t->p[P_E1] * 160, ratio = 128 + t->p[P_E2] * 6;
+    int32_t wild = t->p[P_E0] * 258, fold = 4096 + t->p[P_E1] * 160, ratio = 128 + t->p[P_E2] * 6; (void)ratio;
     int32_t flt = 1800 + t->p[P_E3] * 380, dec_sh = 6 + ((127 - t->p[P_E4]) >> 4);
     int32_t reso = 32000 - t->p[P_E5] * 210, grit = t->p[P_E6] * 180, tune = t->p[P_E7] * 8;
     uint32_t inc1 = pitch_inc(clamp(m->pitch16 + tune, 0, 127 << 4));
