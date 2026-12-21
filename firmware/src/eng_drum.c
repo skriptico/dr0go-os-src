@@ -321,8 +321,8 @@ static int32_t drum_keys(const track_t *t, uint32_t k)
     (void)t;
     /* I primi 8 tasti bianchi della tastiera (k=0,2,4,6,7,9,11,12) mappano in fila le 8 corsie 0..7! */
     static const uint8_t K2L[27] = {
-        0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 7,
-        0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 7, 7, 7
+        0, 0, 1, 1, 2, 2, 3, 4, 3, 5, 4, 6, 7,
+        5, 0, 6, 1, 7, 2, 3, 3, 4, 4, 5, 5, 6, 7
     };
     uint32_t lane = (k < 27u) ? K2L[k] : (k % NLANE);
     return (int32_t)DRUM_LANE_NOTE[lane];
