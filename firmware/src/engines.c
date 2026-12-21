@@ -62,25 +62,25 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
 
 /* the editor protocol, user presets and projects store these indices: append, never reorder */
 static const engine_t *const ENGINES[NENGINES] = {
-    &ENG_ANALOG,                 /* 0 */
+    &ENG_BIAS,                 /* 0 */
 #if FELUCCA_FM4
     &ENG_DIGITAL,                /* 1 (ENGI_DIGITAL) */
 #else
     &ENG_FM4_GONE,               /* 1: reserved (DIGITAL, retired: its sounds convert to FM6, fm4_convert.c) */
 #endif
-    &ENG_PHASE,                  /* 2 */
-    &ENG_LOFI,                   /* 3 */
-    &ENG_SAMPLE,                 /* 4 */
-    &ENG_FORMANT,                /* 5 VOICE (eng_formant.c: "voice" is a sounding note in voice.c) */
-    &ENG_TRIO,                   /* 6 */
-    &ENG_WHEEL,                  /* 7 */
-    &ENG_GRAIN,                  /* 8 */
-    &ENG_PHYS,                   /* 9 (ENGI_PHYS) */
+    &ENG_BIAS,                  /* 2 */
+    &ENG_BIAS,                   /* 3 */
+    &ENG_BIAS,                 /* 4 */
+    &ENG_BIAS,                /* 5 VOICE (eng_formant.c: "voice" is a sounding note in voice.c) */
+    &ENG_BIAS,                   /* 6 */
+    &ENG_BIAS,                  /* 7 */
+    &ENG_BIAS,                  /* 8 */
+    &ENG_BIAS,                   /* 9 (ENGI_PHYS) */
     &ENG_DRUM,                   /* 10 (ENGI_DRUM) */
-    &ENG_NOISE,                  /* 11 */
-    &ENG_FM6,                    /* 12 (ENGI_FM6) */
+    &ENG_BIAS,                  /* 11 */
+    &ENG_BIAS,                    /* 12 (ENGI_FM6) */
 #if FELUCCA_SLICE
-    &ENG_SLICE,                  /* 13 (FELUCCA_SLICE=0 builds without it) */
+    &ENG_BIAS,                  /* 13 (FELUCCA_SLICE=0 builds without it) */
 #endif
 #if FELUCCA_ADPCM
     &ENG_ADPCM,                  /* 14 (ENGI_ADPCM; FELUCCA_ADPCM=0 builds without it) */
