@@ -1673,17 +1673,10 @@ static void dr0go_draw_bw_glitch(void) {
     int32_t jx = (int32_t)((s >> 29) & 7u) - 4, jy = (int32_t)((s >> 26) & 7u) - 4;
 
     if (gl_kind == 0u) {
-        static const uint32_t F[24] = {0x124800u,0x3BD800u,0xFFFF00u,0x3FFFFC0u,0x7FFFFE0u,0xFFFFFF0u,0x3FFFFFFCu,0x7FFFFFFEu,
-            0x7FFFFFFEu,0x3FFFFFFCu,0x1FFFFFF8u,0x1FFFFFF8u,0x1FFFFFF8u,0x3FFFFFFCu,0x3FFFFFFCu,0x1FFFFFF8u,
-            0xFFFFFF0u,0x7FFFFE0u,0x3FFFFC0u,0x1FFFF80u,0xFFFF00u,0x3FFC00u,0xFF000u,0x3C000u};
-        static const uint32_t D[24] = {0,0,0,0,0,0,0xC3C300u,0x818100u,0x999900u,0x818100u,0,0x3FFC00u,
-            0x400200u,0x466200u,0x466200u,0x3FFC00u,0,0x7FFE00u,0x3FFC00u,0xFF000u,0,0,0,0};
-        static const uint32_t T[24] = {0,0,0,0,0,0,0,0,0,0,0,0x80000001u,0xC0000003u,0xE0000007u,0x7000000Eu,0x3C00003Cu,0x1F8001F8u,0x7E007E0u,0,0,0,0,0,0};
-        lcd_fill(0,0,240,240,0);
-        for (r=0;r<24u;r++) for (c=0;c<32u;c++) {
-            uint32_t b=1u<<(31u-c); int32_t px=24+jx+(int32_t)(c*6u), py=48+jy+(int32_t)(r*6u);
-            if(F[r]&b) lcd_fill(px,py,6,6,0xAD55u); if(D[r]&b) lcd_fill(px,py,6,6,0); if(T[r]&b) lcd_fill(px,py,6,6,0xFFFFu);
-        }
+        static const uint8_t D5[5][7]={{0xE,9,9,9,9,9,0xE},{0xE,9,9,0xE,0xA,9,9},{0xE,9,9,0xE,9,9,0xE},{6,9,8,0xB,9,9,6},{6,9,9,9,9,9,6}};
+        lcd_fill(0,0,240,240,0); lcd_fill(8,54+jy,224,132,0xFFFFu); lcd_fill(14,60+jy,212,120,0);
+        uint32_t ch; for (ch=0;ch<5u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
+            if (D5[ch][r]&(1u<<(3u-c))) lcd_fill(22+jx+(int32_t)(ch*40u+c*8u),76+jy+(int32_t)(r*12u),7,11,0xFFFFu);
     } else if (gl_kind == 1u) {
         lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
         for (y=-92;y<=92;y+=2) for (x=-92;x<=92;x+=2) {
@@ -1737,6 +1730,17 @@ static void dr0go_draw_bw_glitch(void) {
             lcd_fill((int32_t)((s>>24)%232u), (int32_t)((s>>16)%236u), 3+(int32_t)((s>>8)%18u), 2, (r%3u==0u)?0xFFFFu:0x8410u);
         }
     }
+}
+
+static void dr0go_draw_rec_home_border(void) {
+    static uint8_t last_rh = 0;
+    uint8_t on = (ui.home && !dr0go_splash_frames && song.rec != 0u) ? 1u : 0u;
+    if (on != last_rh) { last_rh = on; ui.force = 1; }
+    if (!on) return;
+    lcd_fill(0, 0, 240, 6, 0xF800u);
+    lcd_fill(0, 234, 240, 6, 0xF800u);
+    lcd_fill(0, 0, 6, 240, 0xF800u);
+    lcd_fill(234, 0, 6, 240, 0xF800u);
 }
 
 static void dr0go_draw_seq_page_badge(void) {
