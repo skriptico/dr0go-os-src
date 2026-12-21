@@ -40,7 +40,7 @@ static void draw_rec_mark(int32_t x, uint16_t bg)
 {
     (void)bg;
     if (song.rec) {
-        int armed = ((song.rec >> song.sel) & 1u) != 0u;
+        int armed = ((song.rec >> song.sel) & 1u) != 0u; (void)armed;
     }
 }
 
@@ -1731,7 +1731,6 @@ static void dr0go_draw_bw_glitch(void) {
     }
 }
 
-}
 
 static void dr0go_draw_seq_page_badge(void) {
     static uint8_t last_pg = 0xFFu;
