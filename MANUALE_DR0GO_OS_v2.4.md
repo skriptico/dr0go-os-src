@@ -68,3 +68,33 @@ Nella 3ª riga del menu `SEQ` (tasti bianchi **`G4`, `A4`, `B4`, `C5`**) trovi i
 1. Collega l'M-VAVE FM-1 via USB-C al PC.
 2. Spegni l'unità, tieni premuto il tasto **Boot/DFU** (o usa l'app **M-VAVE Updater / Sinco OTA**) e carica il file **`dr0go-os-2.4.3.fwsc`**.
 3. Al riavvio goditi **`DR0GO-OS v2.4.3 — WRONG IS RIGHT`**!
+
+---
+
+## 🥁 5. DRUM MACHINE: TASTI NERI, TASTI BIANCHI E PAGINE
+Quando selezioni una traccia **`DRUM`** e apri la griglia **`SEQ` -> `STEP`**:
+* **Primi 8 Tasti Neri (da sinistra):** sono gli **8 Pad Percussivi in fila** (`1: BD`, `2: SD`, `3: CP`, `4: LT`, `5: HT`, `6: CH`, `7: OH`, `8: CR`) per suonare e registrare dal vivo!
+* **16 Tasti Bianchi:** funzionano come **16 Step-Button stile TR-808/909** per accendere/spegnere gli step `1..16` della corsia attiva.
+* **Ultimo Tasto Nero (`PAGE`):** fa scorrere manualmente le pagine **`PG 1/4 -> PG 2/4 -> PG 3/4 -> PG 4/4`**.
+
+---
+
+## 🔗 6. PATTERN A, B, C, D & SONG CHAIN MODE (STILE MODEL:CYCLES)
+Proprio come su una groovebox Elektron, ogni progetto contiene **4 Slot Pattern (`A`, `B`, `C`, `D`)** (ognuno memorizza tutte e 4 le tracce `T1..T4`, suoni e sequenze) che puoi concatenare in ordine:
+
+### A. Salvare e Caricare i 4 Pattern (`A`, `B`, `C`, `D`)
+1. Premi **`SAVE`** (click singolo) **4 volte** per scorrere fino alla pagina **`PROJECT`** (`1: USER U01..U32`, `2: PRESETS`, `3: PHRASES`, **`4: PROJECT`**).
+2. Gira la **Manopola 1 (`SLOT`)** per scegliere **`A`**, **`B`**, **`C`** o **`D`**.
+3. Gira/premi la **Manopola 4 (`SAVE`)** e poi premi **`OCT+`** per salvare:
+   * Si apre la **Tastierina su schermo**: usa **Manopola 1/2** per scegliere le lettere, **Manopola 3** per spostare il cursore avanti, **`EDIT`** per cancellare, oppure premi subito **`OCT+` (`SAVE`)** per salvare istantaneamente col nome automatico!
+4. Per ricaricare uno slot salvato in qualsiasi momento: scegli lo slot con **Manopola 1**, seleziona **Manopola 2 (`LOAD`)** e premi **`OCT+`**.
+
+### B. Concatenare i Pattern in Catena (`GLO > SONG`)
+1. Premi **`GLO`** (click singolo) per aprire la pagina **`SONG`**.
+2. Imposta ogni riga della catena:
+   * **Manopola 1 (`SEC`):** numero della sezione (`1`, `2`, `3`...).
+   * **Manopola 2 (`TRACK`):** traccia (`T1..T4`).
+   * **Manopola 3 (`PAT`):** pattern assegnato (**`A`**, **`B`**, **`C`**, **`D`** oppure **`-`** per mutare quella traccia nella sezione!).
+   * **Scorciatoia Tasti Bianchi:** mentre sei su **`GLO > SONG`**, premendo i tasti bianchi **`A3`, `B3`, `C4`, `D4`** inserisci direttamente **`A`, `B`, `C`, `D`** nella casella senza girare la manopola!
+   * **Manopola 4 (`REPS`):** quante volte ripetere quella sezione prima di passare alla successiva.
+3. Premi **`PLAY`** (o **`OCT+`**) mentre sei su **`GLO > SONG`** per far partire l'intera catena!

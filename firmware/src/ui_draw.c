@@ -1741,7 +1741,7 @@ static void dr0go_draw_bw_glitch(void) {
 
 static void dr0go_draw_seq_page_badge(void) {
     static uint8_t last_pg = 0xFFu;
-    int show = (!ui.home && !dr0go_splash_frames && TSEL->p[P_SLEN] > 16);
+    int show = (!ui.home && !dr0go_splash_frames && (cur_page()->graph == GR_ROLL || cur_page()->graph == GR_PATS) && TSEL->p[P_SLEN] > 16);
     if (!show) {
         if (last_pg != 0xFFu) { last_pg = 0xFFu; ui.force = 1; }
         return;
