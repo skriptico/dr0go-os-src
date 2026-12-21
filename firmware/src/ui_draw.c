@@ -41,8 +41,8 @@ static void draw_rec_mark(int32_t x, uint16_t bg)
     (void)bg;
     if (song.rec) {
         int armed = ((song.rec >> song.sel) & 1u) != 0u;
-        lcd_fill((uint32_t)x, 5, 10, 10, 0xF800u);
-        if (!armed) lcd_fill((uint32_t)x + 2, 7, 6, 6, 0x0000u);
+        cv_rect(x + 2, 7, 10, 10, 0xF800u);
+        if (!armed) cv_rect(x + 4, 9, 6, 6, bg);
     }
 }
 
