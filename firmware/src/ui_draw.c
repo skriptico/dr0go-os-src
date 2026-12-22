@@ -1,6 +1,6 @@
 #include "dr0go_svgs.h"
 
-static uint16_t dr0go_splash_frames = 150u;
+static uint16_t dr0go_splash_frames = 0u;
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca UI drawing: the header, the four knob cards, the footer (steps + engine / preset / page)
@@ -1384,7 +1384,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.9.1", "WRONG IS RIGHT", "13 ENG + 390 PRST", "64-SEQ + RADIO"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.9.4", "WRONG IS RIGHT", "13 ENG + 390 PRST", "64-SEQ + RADIO"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,

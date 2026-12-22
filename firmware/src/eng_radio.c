@@ -17,9 +17,11 @@ static void radio_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t dial = t->p[P_E0], bfo = t->p[P_E1], stat = t->p[P_E2], mors = t->p[P_E3];
     int32_t flt = 1200 + t->p[P_E4] * 360, driv = 4096 + t->p[P_E5] * 140;
     int32_t gate = t->p[P_E6], tune = t->p[P_E7] * 8;
-    uint32_t inc = pitch_inc(clamp(m->pitch16 + tune, 0, 127 << 4));
-    uint32_t bfo_inc = (uint32_t)((int32_t)inc + (bfo - 64) * 320000);
-    uint32_t stn_inc = (uint32_t)(((uint64_t)inc * (uint32_t)(192 + dial)) >> 8);
+    int32_t note_p = clamp(m->pitch16 + tune, 0, 127 << 4);
+    uint32_t inc = pitch_inc(note_p);
+    /* BFO e stazione scalati proporzionalmente alla nota -> 100% cromatico su tutte le ottave */
+    uint32_t bfo_inc = pitch_inc(clamp(note_p + (bfo - 64) * 3, 0, 127 << 4));
+    uint32_t stn_inc = (uint32_t)(((uint64_t)inc * (uint32_t)(256 + dial * 2)) >> 8);
     uint32_t m_period = (uint32_t)(6200 - mors * 42);
     if (!s->rng) s->rng = 0x7050C0DEu;
     for (i = 0; i < n; i++) {
@@ -33,7 +35,7 @@ static void radio_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         } else if (mors <= 4) s->m_bit = 1;
         int32_t car = osc_sine(s->ph[vi]), bfo_s = osc_sine(s->bfo_ph[vi]);
         int32_t stn = osc_sine(s->ph[vi] + s->bfo_ph[vi]);
-        int32_t ssb = mulq15(car, bfo_s) + (car >> 1) + mulq15(stn, dial * 160);
+        int32_t ssb = (car >> 1) + mulq15(car, bfo_s) + mulq15(stn, dial * 120);
         if (!s->m_bit) ssb >>= 3;
         s->rng = s->rng * 1664525u + 1013904223u;
         int32_t wn = (int32_t)(s->rng >> 16) - 32768;
@@ -43,7 +45,7 @@ static void radio_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         s->bp += ((s->lp - s->bp) * clamp(flt >> 1, 400, 16000)) >> 15;
         out[i] = mulq15(softclip(((s->lp - (s->bp >> 1)) * driv) >> 11), e);
         s->ph[vi] += inc;
-        s->bfo_ph[vi] += bfo_inc + (stn_inc >> 5);
+        s->bfo_ph[vi] += bfo_inc + (stn_inc >> 6);
     }
 }
 
