@@ -39,7 +39,7 @@
 #if FELUCCA_BIAS && !FELUCCA_SLICE
 #error "FELUCCA_BIAS needs FELUCCA_SLICE"
 #endif
-#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS + 11)
+#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS + 12)
 #define ENGI_BIAS (13u + FELUCCA_SLICE + FELUCCA_ADPCM)
 #define ENGI_RUNGLER (ENGI_BIAS + 1u)
 #define ENGI_PUNCH (ENGI_BIAS + 2u)
@@ -52,6 +52,7 @@
 #define ENGI_HIHAT (ENGI_BIAS + 9u)
 #define ENGI_CHORD (ENGI_BIAS + 10u)
 #define ENGI_RADIO (ENGI_BIAS + 11u)
+#define ENGI_PADD (ENGI_BIAS + 12u)
 /* fine giunta giacomella*/
 
 
@@ -63,7 +64,7 @@
                                                         
 #define ENGI_ADPCM 14u
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN 13u   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+#define NENG_SHOWN 14u   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER */
 #define UP_SLOTS 32u             /* user presets (upreset.c) */
 

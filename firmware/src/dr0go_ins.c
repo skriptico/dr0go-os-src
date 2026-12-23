@@ -97,6 +97,26 @@ static __attribute__((noinline)) void ins_dr0go(ins_t *s, const track_t *t, int3
             int32_t y = x + ((bp_sig * g_band) >> 14) + (((hi_tilt - lo_tilt) * tilt) >> 15);
             b[i] = pf_mix(x, softclip(y), s->w);
         }
+    } else if (s->type == IT_ACID) {
+        /* 4-Pole Resonant Acid Ladder Filter (24dB/oct) with screaming resonance & drive */
+        uint32_t ua = (uint32_t)a;
+        int32_t f = 420 + (int32_t)((ua * ua * 46000u) >> 14);
+        if (f > 54000) f = 54000;
+        int32_t res_q12 = (bp * 4600) >> 7;
+        int32_t drv = 4096 + c * 150;
+        for (i = 0; i < n; i++) {
+            int32_t x = b[i];
+            s->w += clamp(tw - s->w, -SL_SLOPE, SL_SLOPE);
+            int32_t xin = softclip((x * drv) >> 12);
+            int32_t fb_sig = softclip((s->dc * res_q12) >> 12);
+            int32_t u = clamp(xin - fb_sig, -32767, 32767);
+            s->lp1 += ((u - s->lp1) * f) >> 16;
+            s->lp2 += ((s->lp1 - s->lp2) * f) >> 16;
+            s->fb  += ((s->lp2 - s->fb)  * f) >> 16;
+            s->dc  += ((s->fb  - s->dc)  * f) >> 16;
+            int32_t y = softclip((s->dc * (4096 + (bp * 24))) >> 12);
+            b[i] = pf_mix(x, y, s->w);
+        }
     } else {
         int32_t sub_lvl = a * 260;
         int32_t lpk = 700 + bp * 95;

@@ -1384,7 +1384,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.9.4", "WRONG IS RIGHT", "13 ENG + 390 PRST", "64-SEQ + RADIO"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.9.5", "WRONG IS RIGHT", "14 ENG + 406 PRST", "64-SEQ + RADIO"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1660,13 +1660,9 @@ static void dr0go_draw_bw_glitch(void) {
     if (fm1_ms >= gl_end && song.playing && (fm1_ms - gl_last) > 15500u) {
         gl_last = fm1_ms;
         dr0go_glitch_until = fm1_ms + 130u;
-        gl_end = ((gl_kind % 10u) == 0u) ? (fm1_ms + 360u) : (fm1_ms + 130u);
+        gl_end = fm1_ms + 130u;
     }
-    int active = 0;
-    if (fm1_ms < gl_end) {
-        uint32_t dt = gl_end - fm1_ms;
-        if (dt <= 135u || (dt >= 195u && dt <= 265u) || dt >= 315u) active = 1;
-    }
+    int active = (fm1_ms < gl_end) ? 1 : 0;
     if (!active) { if (dr0go_gl_was) { dr0go_gl_was = 0; ui.force = 1; } return; }
     if (!dr0go_gl_was) { gl_kind = (uint8_t)((gl_kind + 1u) % 10u); dr0go_gl_was = 1; }
     uint32_t s = fm1_ms * 2654435761u + 0x9E3779B9u, r, c;
@@ -1748,9 +1744,9 @@ static void dr0go_draw_seq_page_badge(void) {
     if (song.playing) ui.bank = (uint8_t)(curp - 1u);
     if (sig != last_pg) { last_pg = sig; ui.force = 1; }
     char b[8] = {'P', 'G', ' ', (char)('0' + curp), '/', (char)('0' + totp), 0, 0};
-    cv_begin(48, 16, 0xFFFFu);
-    cv_text(4, 1, &AF_S, b, 0x0000u);
-    cv_blit(186, 4);
+    cv_begin(36, 14, T_BG);
+    cv_text(2, 0, &AF_S, b, 0xFFFFu);
+    cv_blit(176, 5);
 }
 
 static void ui_draw(void)
