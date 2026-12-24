@@ -2,8 +2,8 @@
 
 **DR0GO-OS** è un firmware custom ad alte prestazioni e una workstation DSP completa per **M-VAVE FM-1**, nata come fork evoluto dell'ecosistema open-source **Felucca** a **Firenze (`FIRENZE LAB`)**.
 
-* **Web App, Emulatore Browser (WASM) & Download `.fwsc` / `.rfm1`:** [skriptico.github.io/dr0go-os/manual.html](https://skriptico.github.io/dr0go-os/manual.html)
-* **Repository Sito Web & Binari:** https://github.com/skriptico/dr0go-os-src
+* **Web App, Emulatore Browser (WASM) & Download `.fwsc` / `.rfm1`:** [https://skriptico.github.io/dr0go-os/manual.html](https://skriptico.github.io/dr0go-os/manual.html)
+* **Repository Sito Web & Binari:** [https://github.com/skriptico/dr0go-os-src](https://github.com/skriptico/dr0go-os-src)
 
 ## Caratteristiche Principali (`v3.0.0`)
 * **14 Motori DSP Custom:** `BIAS`, `RUNGLER`, `PUNCH`, `FERAL`, `ELDER`, `TINY`, `KICK`, `SNARE`, `CLAP`, `HIHAT`, `CHORD`, `RADIO`, `PADD` (lush poly pad, 16 preset), `DRUM`.
@@ -18,4 +18,5 @@
 
 ## Crediti & Licenza
 * **Ideazione, Sound Design, Testing Hardware & Sviluppo DR0GO-OS:** **Giacomo Brunetti** (`skriptico` — `skriptico@gmail.com`) & **Gemini** (`FIRENZE LAB`).
-* **Upstream Core & Hardware BSP:** fork basato su **Felucca** di **Leo Kuroshita (`@kurogedelic`, Hügelton Instruments)** — rilasciato sotto licenza **GPL-3.0-only** (`LICENSE`, `CREDITS.md`, `LICENSING.md`).
+* **Upstream Core & Hardware BSP:** fork basato su **Felucca** di **Leo Kuroshita (`@kurogedelic`, Hügelton Instruments)** — rilasciato sotto licenza **GPL-3.0-only** (`LICENSE`, `CREDITS.md`, `LICENSING.md`). 
+* wrong is right!
