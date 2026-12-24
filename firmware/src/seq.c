@@ -1,4 +1,6 @@
 static uint32_t dr0go_step_cmd_mask = 0u;
+static int8_t dr0go_page_loop_trk = -1;
+static uint8_t dr0go_page_loop_bank = 0u;
 static uint8_t dr0go_arp_steps[NTRK] = {0xFFu, 0xFFu, 0xFFu, 0xFFu};
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
@@ -1259,7 +1261,13 @@ static void seq_tick(track_t *t, uint32_t n)
             break;
         top = t->seq_pos >= 0x7FFFFFFFu;            /* (PLAY, a SONG section: its first step) */
         t->seq_pos = top ? (chain.running ? chain.carry : 0u) : t->seq_pos - cur_len;
-        t->seq_idx = (uint16_t)((t->seq_idx + 1u) % len);
+        if (dr0go_page_loop_trk == (int8_t)trk_index(t) && len > 16u) {
+            uint32_t p0 = (uint32_t)dr0go_page_loop_bank * 16u;
+            uint32_t p1 = p0 + 16u < len ? p0 + 16u : len;
+            t->seq_idx = (uint16_t)(p0 < p1 ? (t->seq_idx + 1u >= p1 || t->seq_idx < p0 ? p0 : t->seq_idx + 1u) : (t->seq_idx + 1u) % len);
+        } else {
+            t->seq_idx = (uint16_t)((t->seq_idx + 1u) % len);
+        }
         seq_enter(t, top, len);
         if (t->p[P_SQNT] && !t->nd_fired)
             seq_play_on(t, period);                 /* QUANTIZE ON: every step on its start, as before 1.2 */

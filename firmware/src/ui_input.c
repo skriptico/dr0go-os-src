@@ -707,6 +707,7 @@ static void page_go(int32_t d)
         return;
     b = (ui.bank + pages + (uint32_t)d) % pages;
     cursor_move((int32_t)(b * 16u + ui.cursor % 16u < len ? b * 16u + ui.cursor % 16u : len - 1u));
+    if (dr0go_page_loop_trk == (int8_t)song.sel) dr0go_page_loop_bank = ui.bank;
 }
 
 /* the grid's knobs: 1 STEP (the cursor), 2 LANE, 3 HIT and 4 ACC of the lane at the cursor (right on, left off) */
@@ -1016,6 +1017,7 @@ static void step_edit(uint32_t slot, int32_t steps)
         motion_undo_done(TSEL);
 }
 
+static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len);
 static void edit_param(uint32_t slot, int32_t steps)
 {
     int16_t *vp;
@@ -1122,10 +1124,7 @@ static void edit_param(uint32_t slot, int32_t steps)
     d = page_desc(pg, slot, &vp);
     if (!d || !vp || d->max == d->min)
         return;
-    v = param_turn(d, *vp, accel(EN_K1 + slot, steps, d->fmt == F_ENUM ? 0 : d->max - d->min));
-    if (vp == &TSEL->p[P_ATSNS] && !*vp && v)             /* AFTERTOUCH on (1.8): the engine's routing, if none */
-        at_turn_on(TSEL);
-    *vp = (int16_t)v;
+    { uint32_t old_slen = (vp == &TSEL->p[P_SLEN]) ? (uint32_t)*vp : 0u; v = param_turn(d, *vp, accel(EN_K1 + slot, steps, d->fmt == F_ENUM ? 0 : d->max - d->min)); if (vp == &TSEL->p[P_ATSNS] && !*vp && v) at_turn_on(TSEL); *vp = (int16_t)v; if (vp == &TSEL->p[P_SLEN] && (uint32_t)v != old_slen) dr0go_on_slen_change(TSEL, old_slen, (uint32_t)v); }
     if (pg->scope != SC_GLOBAL) {
         motion_capture(TSEL, (uint32_t)(vp - TSEL->p), *vp);
         ml_knob(TSEL, (uint32_t)(vp - TSEL->p));        /* (MIDI LEARN: picked) */
@@ -1359,6 +1358,28 @@ static void dr0go_pat_rotate(track_t *t)
     ui.force = 1;
 }
 
+static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
+{
+    uint32_t i;
+    if (new_len > old_len && old_len >= 16u) {
+        uint32_t period = old_len >= 32u && (old_len % 32u) == 0u ? 32u : 16u;
+        for (i = old_len; i < new_len && i < NSTEP; i++) {
+            step_t *dst = &t->step[i];
+            if (dst->time == ST_REST && !dst->hit && !dst->n)
+                memcpy(dst, &t->step[i - period], sizeof(step_t));
+        }
+    }
+    if (new_len > 0u) {
+        if (ui.cursor >= new_len)
+            cursor_set((int32_t)(new_len - 1u));
+        if ((uint32_t)ui.bank * 16u >= new_len)
+            ui.bank = (uint8_t)((new_len - 1u) / 16u);
+    }
+    if (dr0go_page_loop_trk == (int8_t)song.sel) dr0go_page_loop_bank = ui.bank;
+    proll.init = 0;
+    ui.force = 1;
+}
+
 static void dr0go_cycle_len(track_t *t)
 {
     static const uint8_t LENS[] = {2u, 3u, 4u, 6u, 8u, 9u, 12u, 16u, 23u, 24u, 32u, 36u, 47u, 48u, 64u};
@@ -1371,12 +1392,7 @@ static void dr0go_cycle_len(track_t *t)
         }
     }
     fg = motion_guard();
-    t->p[P_SLEN] = (int16_t)next_len;
-    motion_unguard(fg);
-    if (ui.cursor >= next_len)
-        cursor_set(0);
-    ui.bank = (uint8_t)(ui.cursor / 16u);
-    proll.init = 0;
+    { uint32_t prev_len = (uint32_t)t->p[P_SLEN]; t->p[P_SLEN] = (int16_t)next_len; dr0go_on_slen_change(t, prev_len, next_len); }
     {
         uint32_t p2 = 5u;
         memcpy(msg, "LEN: ", 5u);
@@ -2033,6 +2049,23 @@ static void ui_input(void)
             {
                 uint32_t pb = panel_btn_of(id);
                 uint32_t held = fm1_ms - dr0go_pg_t0[id];
+                if (pb == B_SEQ && glo && !ui.home && !ui.menu && !ui.confirm && cur_page()->graph == GR_ROLL) {
+                    if (dr0go_page_loop_trk == (int8_t)song.sel) {
+                        dr0go_page_loop_trk = -1;
+                        ui_message("PAGE LOOP: OFF");
+                    } else if (TSEL->p[P_SLEN] > 16) {
+                        char msg[20] = "PAGE LOOP: PG 1";
+                        dr0go_page_loop_trk = (int8_t)song.sel;
+                        dr0go_page_loop_bank = ui.bank;
+                        TSEL->seq_idx = (uint16_t)((uint32_t)ui.bank * 16u);
+                        msg[14] = (char)(49u + ui.bank);
+                        ui_message(msg);
+                    } else {
+                        ui_message("LEN <= 16 (1 PAGE)");
+                    }
+                    ui.force = 1;
+                    continue;
+                }
                 if (pb == B_SEQ && dr0go_303_swallow) {
                     dr0go_303_swallow = 0u;
                 } else if (pb == B_ARP && dr0go_303_swallow) { dr0go_303_swallow = 0u; } else if (pb == B_ARP && !glo && held > 300u) {

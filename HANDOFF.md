@@ -24,10 +24,10 @@ Questo documento serve per riprendere immediatamente lo sviluppo di **DR0GO-OS**
 
 ---
 
-## 3. Versione attuale: `DR0GO-OS v2.9.6`
+## 3. Versione attuale: `DR0GO-OS v2.9.7`
 - **Repository sorgenti:** `~/Dr0go-OS` (GitHub: `skriptico/dr0go-os-src`, branch `main`).
 - **Repository sito web & download:** `~/dr0go-os-web` (GitHub: `skriptico/dr0go-os`, branch `main`).
-- **Novita v2.9.6 (`firmware/src/seq.c`, `firmware/src/ui_input.c`, `firmware/src/ui_draw.c`):**
+- **Novita v2.9.6 & v2.9.7 (`firmware/src/seq.c`, `firmware/src/ui_input.c`, `firmware/src/ui_draw.c`):**
   1. **Piano Roll — 4 Tasti Neri Comando illuminati (`F#3, G#3, A#3, C#4`):**
      - **In Step Recording da fermo (`REC` attivo, `PLAY` fermo):** `F#3 = BACK` (indietro di 1 step), `G#3 = REST` (pausa + avanza), `A#3 = TIE` (lega nota precedente + avanza), `C#4 = LEN` (cicla 15 lunghezze: `2, 3, 4, 6, 8, 9, 12, 16, 23, 24, 32, 36, 47, 48, 64`).
      - **303 Acid Accent + Slide rapido:** tenere premuto **`ARP` + Nota** in Step Recording da fermo inserisce istantaneamente `SF_ACCENT | SF_SLIDE` (`303 ACC+SLIDE`).
@@ -35,6 +35,9 @@ Questo documento serve per riprendere immediatamente lo sviluppo di **DR0GO-OS**
   2. **Performance Mixer Live (`[TRK]`):** i 4 tasti bianchi `C4, D4, E4, F4` fanno **MUTE / LIVE** istantaneo di T1..T4 (LED acceso = traccia attiva); i 4 tasti neri `C#4, D#4, F#4, G#4` (sempre illuminati in `[TRK]`) fanno **SOLO / UNSOLO ALL** istantaneo di T1..T4.
   3. **Step Arpeggiator stile MicroKORG (`[ARP]`):** i primi 8 tasti bianchi (`F3..F4`) sono gli 8 step ritmici ON/OFF con LED in tempo reale; `F#3` resetta tutti gli 8 step su ON (`XXXXXXXX`).
   4. **Tasti `[ARP]` ed `[ENV]`:** click corto naviga le pagine (`ARP 1/2`, `ENV 1/2`); click lungo (`> 0.3s`) attiva **Scramble** (su `ARP`) ed **Evolve** (su `ENV`).
+  5. **Auto-Duplicate Elektron Model:Cycles (`16 -> 32 -> 48 -> 64`) & Fix `DRUM` grid bank (`dr0go_on_slen_change` in `ui_input.c`):** espandendo `P_SLEN` da 16 a 32/48/64 copia i primi 16 step sugli step nuovi vuoti; riducendo `P_SLEN` riallinea `ui.bank` e `ui.cursor` evitando la scomparsa dei pallini sulla griglia `DRUM`.
+  6. **Page Loop (`GLO + SEQ` in `STEP`/`GRID`):** blocca/sblocca la riproduzione della traccia selezionata sui soli 16 step della pagina corrente (`dr0go_page_loop_trk` / `dr0go_page_loop_bank` in `seq.c`), funzionante su tutti i 14 motori.
+  7. **Sample cleanup (`tools/gen_samples.py`):** `FLUTE` e `SAX` convertiti in alias di `PIANO` (~60 KB di Flash liberati).
 - **Novita precedenti (v2.9.5):**
   - **14° motore DSP `PADD` (`firmware/src/eng_pad.c`, 16 preset)** + **Insert FX `ACID` (`firmware/src/dr0go_ins.c`)**.
 - **Fix critici da NON rompere mai:**
