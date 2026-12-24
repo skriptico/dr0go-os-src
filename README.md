@@ -1,45 +1,21 @@
-# Felucca
+# DR0GO-OS (v2.9.7)
 
-[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
+**DR0GO-OS** è un firmware custom ad alte prestazioni e una workstation DSP completa per **M-VAVE FM-1**, nata come fork evoluto dell'ecosistema open-source **Felucca** a **Firenze (`FIRENZE LAB`)**.
 
-> Felucca is not actively maintained. I'm now developing [Fune](https://github.com/hugelton/Fune).
+* **Web App, Emulatore Browser (WASM) & Download `.fwsc` / `.rfm1`:** https://github.io
+* **Repository Sito Web & Binari:** https://github.com
 
-Felucca is open-source custom synthesizer firmware for the **M-VAVE FM-1**.
+## Caratteristiche Principali (`v2.9.7`)
+* **14 Motori DSP Custom:** `BIAS`, `RUNGLER`, `PUNCH`, `FERAL`, `ELDER`, `TINY`, `KICK`, `SNARE`, `CLAP`, `HIHAT`, `CHORD`, `RADIO`, `PADD` (lush poly pad, 16 preset), `DRUM`.
+* **Insert FX `ACID`:** filtro risonante stile TB-303 con overdrive + Slicer, Delay, Reverb e Master Bus FX.
+* **Piano Roll — 4 Tasti Neri Comando illuminati (`F#3, G#3, A#3, C#4`):**
+  * *Step Rec da fermo:* `BACK`, `REST`, `TIE`, `LEN` (15 lunghezze: `2..64`) + **`ARP` + Nota = `303 ACC+SLIDE`**.
+  * *Playback Live:* `PATTERN REV`, `MELODY INV`, `SHIFT +1 STEP`, `LEN`.
+* **Auto-Duplicate Elektron Model:Cycles (`16 -> 32 -> 48 -> 64`)** & **Page Loop (`GLO + SEQ`)**.
+* **Performance Mixer Live (`[TRK]`):** `MUTE` (C4..F4) + `SOLO` (C#4..G#4, tutti e 4 illuminati).
+* **Step Arpeggiator stile MicroKORG (`[ARP]`):** 8 step ritmici ON/OFF (`F3..F4`) + Reset (`F#3`).
+* **Vinyl Pitch & Nudge (`OCT-/+`):** tap `±1` BPM, hold `±4` BPM temporaneo.
 
-The FM-1 is the only supported hardware target. This project does not provide, maintain, or accept requests for ports to other devices or software platforms.
-
-## Install
-
-**Stable release: 1.8.5.** Connect your FM-1 by USB and use the [web installer](https://hugelton.github.io/Felucca/) in Chrome or Edge. The installer offers a way back to the official V15 or V16 firmware. Back up your projects and presets before changing firmware.
-
-**Newer FM-1 flash.** Some newer FM-1 units use UC25HQ80 flash (JEDEC ID `0xB36014`). 1.8.2 and later recognise it. On such a unit, 1.8.1 and earlier cannot start an update; see the [1.8.2 release notes](https://github.com/hugelton/Felucca/releases/tag/v1.8.2) for the way back through the official V15.
-
-## Project resources
-
-- [Web installer](https://hugelton.github.io/Felucca/)
-- [Web editor](https://hugelton.github.io/Felucca/webapp/editor/) ([source](https://github.com/hugelton/Felucca-WebApp))
-- [Try it in your browser](https://hugelton.github.io/Felucca/webapp/try/): a demo of the firmware, no FM-1 needed
-- [Manual and release notes](https://github.com/hugelton/Felucca/wiki/Home)
-- [Building from source](BUILDING.md)
-- [Issue tracker](https://github.com/hugelton/Felucca/issues)
-
-The firmware uses [Felucca-Engines](https://github.com/hugelton/Felucca-Engines) (MIT) for its built-in sound engines and [felucca-bsp](https://github.com/hugelton/felucca-bsp) (MPL-2.0) for the FM-1 hardware layer. Neither repository implies support for Felucca on other hardware.
-
-## Development and support
-
-Felucca focuses on the FM-1. Third-party modifications and ports are independent projects and are not tested or supported here. Contributions are considered at the maintainer's discretion; no development schedule or ongoing support is promised.
-
-Earlier ports to other platforms (a desktop with SDL2, a libretro core, PortMaster, the M5Stack CoreS3) are kept for research on the [research/platforms](https://github.com/hugelton/Felucca/tree/research/platforms) branch. They come with no guarantee or support; fork the repository to use them.
-
-Felucca is developed with the assistance of AI coding agents (code, tests, documentation, translation, maintenance). Design, features, sounds and direction are the maintainer's or the community's; no generative AI is used for music, icons or artwork. See [On AI-Assisted Development and Responsibility](https://github.com/hugelton/Felucca/discussions/166).
-
-## Credits and licence
-
-Felucca is free software under [GPL-3.0-only](LICENSE); the Hügelton Sample Pack is CC0 1.0. The engines and hardware layer retain their own licences. See [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md).
-
-M-VAVE and FM-1 are trademarks of their respective owners. Felucca is not affiliated with, endorsed by or supported by M-VAVE.
-
-Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
-
----
-*By **Giacomo Brunetti** (skriptico@gmail.com) & **Gemini** — Built on Felucca Open-Source Core (GPL-3.0).*
+## Crediti & Licenza
+* **Ideazione, Sound Design, Testing Hardware & Sviluppo DR0GO-OS:** **Giacomo Brunetti** (`skriptico` — `skriptico@gmail.com`) & **Gemini** (`FIRENZE LAB`).
+* **Upstream Core & Hardware BSP:** fork basato su **Felucca** di **Leo Kuroshita (`@kurogedelic`, Hügelton Instruments)** — rilasciato sotto licenza **GPL-3.0-only** (`LICENSE`, `CREDITS.md`, `LICENSING.md`).
