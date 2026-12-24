@@ -1,5 +1,6 @@
 static uint32_t dr0go_step_cmd_mask = 0u;
 static int8_t dr0go_page_loop_trk = -1;
+static int8_t dr0go_fill_trk = -1;
 static uint8_t dr0go_page_loop_bank = 0u;
 static uint8_t dr0go_arp_steps[NTRK] = {0xFFu, 0xFFu, 0xFFu, 0xFFu};
 /* SPDX-License-Identifier: GPL-3.0-only
@@ -995,6 +996,14 @@ static int seq_miss(const track_t *t, const step_t *s, uint32_t idx)
 }
 #define SEQ_REP (1u << 16)
 #define SEQ_ROLLED (1u << 17)   /* seq_tick rolled the chance already (before the step's parameter locks): it passed */
+static inline uint32_t dr0go_step_hits(const track_t *t, const step_t *s)
+{
+    uint32_t h = step_ratchet(s);
+    if (song.playing && dr0go_fill_trk == (int8_t)trk_index(t) && h < 3u)
+        return 3u;
+    return h;
+}
+
 #define SEQ_MISS (1u << 18)     /* .. it failed: nothing plays */
 static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint32_t idx, uint32_t period, uint32_t skip)
 {
@@ -1003,7 +1012,7 @@ static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint
     uint32_t slide_in = t->seq_hold && t->seq_n && !(skip & SEQ_REP);
     uint32_t len = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 1u;
     uint32_t next_tie = seq_steps(t)[(idx + 1u) % len].time == ST_TIE;
-    uint32_t hits = step_ratchet(s);
+    uint32_t hits = dr0go_step_hits(t, s);
     uint8_t nn[4 + NLANE], vv[4 + NLANE];           /* the notes it plays: its notes, then its hits */
     uint32_t m = 0, sk = 0;
     /* QNT SEQ: the step's notes (not the lane hits) snap to the scale as they play; never on a drum kit, the slices
@@ -1105,7 +1114,7 @@ static __attribute__((noinline)) void seq_audition(void)
 static __attribute__((noinline)) void seq_ratchet(track_t *t, uint32_t period)
 {
     const step_t *s = &seq_steps(t)[t->seq_idx];
-    uint32_t hits = step_ratchet(s);
+    uint32_t hits = dr0go_step_hits(t, s);
     if (t->rat_left >= hits) {
         t->rat_left = 0;
         return;

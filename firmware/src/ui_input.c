@@ -2037,6 +2037,7 @@ static void ui_input(void)
             if (!lay) {                                 /* (with FX held: swallowed) */
                 if (!(ui.pg_down & (uint16_t)(1u << id)))
                     dr0go_pg_t0[id] = fm1_ms;
+                if (panel_btn_of(id) == B_ARP && glo && song.playing) { dr0go_fill_trk = (int8_t)song.sel; ui_message("FILL: RATCHET 3x"); }
                 ui.pg_down |= (uint16_t)(1u << id);
             }
             break;
@@ -2048,7 +2049,26 @@ static void ui_input(void)
         if (b & 1u)
             {
                 uint32_t pb = panel_btn_of(id);
+                if (pb == B_ARP || pb == B_GLO) dr0go_fill_trk = -1;
                 uint32_t held = fm1_ms - dr0go_pg_t0[id];
+                static uint8_t dr0go_lfo_macro[NTRK] = {0};
+                if (pb == B_LFO && glo && !ui.home && !ui.menu && !ui.confirm) {
+                    track_t *lt = TSEL;
+                    uint8_t m = (uint8_t)((dr0go_lfo_macro[song.sel] + 1u) % 4u);
+                    dr0go_lfo_macro[song.sel] = m;
+                    lt->p[P_LD_PIT] = lt->p[P_LD_FLT] = lt->p[P_LD_SHP] = lt->p[P_LD_AMP] = 0;
+                    lt->p[P_LFADE] = 0;
+                    if (m == 1u) { lt->p[P_LRATE] = 78; lt->p[P_LWAVE] = 0; lt->p[P_LD_FLT] = 54; lt->p[P_LD_SHP] = 22; ui_message("LFO: ACID WOBBLE"); }
+                    else if (m == 2u) { lt->p[P_LRATE] = 54; lt->p[P_LWAVE] = 0; lt->p[P_LD_SHP] = 58; lt->p[P_LD_FLT] = 20; ui_message("LFO: TIMBRE MORPH"); }
+                    else if (m == 3u) { lt->p[P_LRATE] = 68; lt->p[P_LWAVE] = 0; lt->p[P_LFADE] = 36; lt->p[P_LD_PIT] = 18; ui_message("LFO: TAPE VIBRATO"); }
+                    else { ui_message("LFO: OFF"); }
+                    ui.force = 1;
+                    continue;
+                }
+                if (pb == B_ARP && glo && song.playing) {
+                    ui_message("FILL: RATCHET 3x");
+                    continue;
+                }
                 if (pb == B_SEQ && glo && !ui.home && !ui.menu && !ui.confirm && cur_page()->graph == GR_ROLL) {
                     if (dr0go_page_loop_trk == (int8_t)song.sel) {
                         dr0go_page_loop_trk = -1;
