@@ -2,7 +2,7 @@
 
 **DR0GO-OS** è un firmware custom ad alte prestazioni e una workstation DSP completa per **M-VAVE FM-1**, nata come fork evoluto dell'ecosistema open-source **Felucca** a **Firenze (`FIRENZE LAB`)**.
 
-* **Web App, Emulatore Browser (WASM) & Download `.fwsc` / `.rfm1`:** https://github.io
+* **Web App, Emulatore Browser (WASM) & Download `.fwsc` / `.rfm1`:** [skriptico.github.io/dr0go-os/manual.html](https://skriptico.github.io/dr0go-os/manual.html)
 * **Repository Sito Web & Binari:** https://github.com
 
 ## Caratteristiche Principali (`v3.0.0`)
