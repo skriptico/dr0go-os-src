@@ -375,8 +375,34 @@ static uint32_t key_leds(uint32_t *br)                 /* (*br: a layer's keys t
     uint32_t c;
     if (br)
         *br = 0;
-    c = name_on() && !ui.menu ? name_leds() : ui.layer ? layer_leds(br) : grid_on() ? grid_leds() :
-                 (fm1_in.notes & ~kb_layer) | play_leds() | step_leds() | (song_keys_on() ? song_leds() : 0u);
+    {
+        uint32_t mix_leds = 0u;
+        if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->scope == SC_TRK) {
+            static const uint8_t MK[4] = {7u, 9u, 11u, 12u};
+            static const uint8_t SK[4] = {8u, 10u, 13u, 15u};
+            uint32_t ti, unmuted = 0u;
+            for (ti = 0; ti < NTRK; ti++)
+                if (!trk[ti].p[P_MUTE]) { mix_leds |= 1u << MK[ti]; unmuted++; }
+            for (ti = 0; ti < NTRK; ti++)
+                mix_leds |= 1u << SK[ti];
+        } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
+            static const uint8_t AK[8] = {0u, 2u, 4u, 6u, 7u, 9u, 11u, 12u};
+            uint8_t st = dr0go_arp_steps[song.sel];
+            uint32_t si;
+            for (si = 0; si < 8u; si++) if ((st >> si) & 1u) mix_leds |= 1u << AK[si];
+            if (st != 0xFFu) mix_leds |= 1u << 1u;
+        } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
+            static const uint8_t AK[8] = {0u, 2u, 4u, 6u, 7u, 9u, 11u, 12u};
+            uint8_t st = dr0go_arp_steps[song.sel];
+            uint32_t si;
+            for (si = 0; si < 8u; si++)
+                if ((st >> si) & 1u) mix_leds |= 1u << AK[si];
+            if (st != 0xFFu) mix_leds |= 1u << 1u;
+        }
+        c = name_on() && !ui.menu ? name_leds() : ui.layer ? layer_leds(br) : grid_on() ? grid_leds() :
+                     ((fm1_in.notes & ~kb_layer) & ~dr0go_step_cmd_mask) | (play_leds() & ~dr0go_step_cmd_mask) | step_leds() |
+                     (song_keys_on() ? song_leds() : 0u) | (cur_page()->graph == GR_ROLL ? dr0go_step_cmd_mask : 0u) | mix_leds;
+    }
 #if FELUCCA_SLICE
     if (!ui.layer && !ui.menu && !name_on() && slice_page_on())
         c |= slice_leds();                              /* SLICES: and the keys of the selected slice */
@@ -1267,9 +1293,156 @@ static void step_toggle(const track_t *t, step_t *st, const uint8_t *ch, uint32_
  * POLY its chord, MONO the chord's root. MENU > CONTROL > CHORD ENTRY ADD (1.2, #155): each key adds its notes to
  * the cursor step or takes them out (step_toggle), one after another with one hand, and letting go moves nothing: the
  * cursor moves by KNOB 1 (STEP) or PRESETS only, as it always could (EDIT still clears the step and moves on) */
+static void dr0go_pat_reverse(track_t *t)
+{
+    uint32_t len = (uint32_t)(t->p[P_SLEN] > 0 ? t->p[P_SLEN] : 16), i, fg;
+    if (len < 2u || len > NSTEP) return;
+    step_undo_take(t, 0);
+    fg = motion_guard();
+    for (i = 0; i < len / 2u; i++) {
+        step_t tmp = t->step[i];
+        t->step[i] = t->step[len - 1u - i];
+        t->step[len - 1u - i] = tmp;
+    }
+    motion_unguard(fg);
+    motion_undo_done(t);
+    ui_message("PATTERN REV");
+    ui.force = 1;
+}
+
+static void dr0go_pat_invert(track_t *t)
+{
+    uint32_t len = (uint32_t)(t->p[P_SLEN] > 0 ? t->p[P_SLEN] : 16), i, j, fg;
+    int32_t lo = 128, hi = -1, center;
+    if (len > NSTEP) len = NSTEP;
+    for (i = 0; i < len; i++) {
+        if (t->step[i].n > 0u && t->step[i].time != ST_REST) {
+            for (j = 0; j < t->step[i].n && j < 4u; j++) {
+                int32_t nt = t->step[i].note[j];
+                if (nt < lo) lo = nt;
+                if (nt > hi) hi = nt;
+            }
+        }
+    }
+    if (hi < 0) { ui_message("NO NOTES TO INV"); return; }
+    center = lo + hi;
+    step_undo_take(t, 0);
+    fg = motion_guard();
+    for (i = 0; i < len; i++) {
+        if (t->step[i].n > 0u && t->step[i].time != ST_REST) {
+            for (j = 0; j < t->step[i].n && j < 4u; j++) {
+                int32_t inv = clamp(center - (int32_t)t->step[i].note[j], 0, 127);
+                t->step[i].note[j] = (uint8_t)inv;
+            }
+        }
+    }
+    motion_unguard(fg);
+    motion_undo_done(t);
+    ui_message("MELODY INV");
+    ui.force = 1;
+}
+
+static void dr0go_pat_rotate(track_t *t)
+{
+    uint32_t len = (uint32_t)(t->p[P_SLEN] > 0 ? t->p[P_SLEN] : 16), i, fg;
+    step_t last;
+    if (len < 2u || len > NSTEP) return;
+    step_undo_take(t, 0);
+    fg = motion_guard();
+    last = t->step[len - 1u];
+    for (i = len - 1u; i > 0u; i--)
+        t->step[i] = t->step[i - 1u];
+    t->step[0] = last;
+    motion_unguard(fg);
+    motion_undo_done(t);
+    ui_message("SHIFT +1 STEP");
+    ui.force = 1;
+}
+
+static void dr0go_cycle_len(track_t *t)
+{
+    static const uint8_t LENS[] = {2u, 3u, 4u, 6u, 8u, 9u, 12u, 16u, 23u, 24u, 32u, 36u, 47u, 48u, 64u};
+    uint32_t idx, next_len = LENS[0], fg;
+    char msg[20];
+    for (idx = 0; idx < 15u; idx++) {
+        if ((uint32_t)t->p[P_SLEN] < (uint32_t)LENS[idx]) {
+            next_len = LENS[idx];
+            break;
+        }
+    }
+    fg = motion_guard();
+    t->p[P_SLEN] = (int16_t)next_len;
+    motion_unguard(fg);
+    if (ui.cursor >= next_len)
+        cursor_set(0);
+    ui.bank = (uint8_t)(ui.cursor / 16u);
+    proll.init = 0;
+    {
+        uint32_t p2 = 5u;
+        memcpy(msg, "LEN: ", 5u);
+        if (next_len >= 10u) msg[p2++] = (char)('0' + (next_len / 10u));
+        msg[p2++] = (char)('0' + (next_len % 10u));
+        memcpy(msg + p2, " STEPS", 7u);
+    }
+    ui_message(msg);
+    ui.force = 1;
+}
+
+static uint8_t dr0go_303_swallow = 0u;
+
 static void seq_entry(uint32_t pressed)
 {
     track_t *t = TSEL;
+    static uint32_t cmd_prev = 0u;
+    const uint32_t CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8);
+    uint32_t cmd_now = (!song.playing && !seq_counting() && !chain_busy() && roll_on()) ? (pressed & CMD_MASK) : 0u;
+    uint32_t cmd_edge = cmd_now & ~cmd_prev;
+    cmd_prev = cmd_now;
+    if (cmd_edge) {
+        uint32_t len = (uint32_t)(t->p[P_SLEN] > 0 ? t->p[P_SLEN] : 16);
+        uint32_t fg;
+        ui.entry_open = 0;
+        if (cmd_edge & (1u << 1)) {
+            uint32_t prev_c = (ui.cursor + len - 1u) % len;
+            cursor_set((int32_t)prev_c);
+            follow_hold();
+            ui_message("STEP BACK");
+        } else if (cmd_edge & (1u << 3)) {
+            step_t empty;
+            memset(&empty, 0, sizeof empty);
+            empty.time = ST_REST;
+            empty.vel = 100u;
+            follow_hold();
+            step_undo_take(t, 0);
+            fg = motion_guard();
+            memcpy(&t->step[ui.cursor], &empty, sizeof empty);
+            motion_unguard(fg);
+            motion_undo_done(t);
+            cursor_set((int32_t)(ui.cursor + 1u));
+            ui_message("REST");
+        } else if (cmd_edge & (1u << 5)) {
+            uint32_t prev_c = (ui.cursor + len - 1u) % len;
+            if (t->step[prev_c].n > 0u && t->step[prev_c].time != ST_REST) {
+                step_t tie_st = t->step[prev_c];
+                tie_st.time = ST_TIE;
+                tie_st.flags &= (uint8_t)~SF_RATCH;
+                follow_hold();
+                step_undo_take(t, 0);
+                fg = motion_guard();
+                memcpy(&t->step[ui.cursor], &tie_st, sizeof tie_st);
+                motion_unguard(fg);
+                motion_undo_done(t);
+                cursor_set((int32_t)(ui.cursor + 1u));
+                ui_message("TIE");
+            } else {
+                ui_message("NO NOTE TO TIE");
+            }
+        } else if (cmd_edge & (1u << 8)) {
+            dr0go_cycle_len(t);
+        }
+        ui.force = 1;
+    }
+    pressed &= ~CMD_MASK;
     uint32_t cursor = ui.cursor, f;
     step_t next = t->step[cursor], *st = &next;     /* prepare off-line, publish one coherent step */
     uint32_t k, add = (ui_prefs2 & (PREF_CHORD_ADD >> 16)) != 0u, done = 0;
@@ -1315,9 +1488,17 @@ static void seq_entry(uint32_t pressed)
         motion_unguard(f);
         return;
     }
-    if (pressed)
+    if (pressed) {
+        if (done && !song.playing && (fm1_in.buttons & (1u << panel.btn[B_ARP]))) {
+            next.flags |= (SF_ACCENT | SF_SLIDE);
+            next.vel = 127u;
+            dr0go_303_swallow = 1u;
+        }
         memcpy(&t->step[cursor], &next, sizeof next);
+    }
     motion_unguard(f);
+    if (done && dr0go_303_swallow)
+        ui_message("303 ACC+SLIDE");
     if (done)
         motion_undo_done(t);                            /* (after the step is in: the undo's after-signature) */
     if (ui.entry_open && !(fm1_in.notes & ~kb_layer)) {
@@ -1408,6 +1589,7 @@ static void layer_lock_input(uint32_t pressed);
  * PROJECT, AUTOMATION) instead of opening a page */
 static int page_tap(uint32_t b)
 {
+    if (b == B_ARP && dr0go_303_swallow) { dr0go_303_swallow = 0u; return 1; }
     uint32_t f;
     if (b == B_EDIT && detail_on()) {                    /* DETAIL (1.5.1): the step's CHANCE RATCH NUDGE VEL back */
         if (chain_busy())
@@ -1627,7 +1809,7 @@ static void ui_input(void)
             fx_assign(s);                               /* FX: the white key held takes the next effect */
             combo = 1;
         }
-        if (ui.ly == LAYER_FX && ((pressed >> panel.btn[B_EDIT]) & 1u))
+        if (ui.ly == LAYER_FX && ((pressed >> panel.btn[B_ARP]) & 1u))
             fx_default();                               /* .. EDIT: its default back */
         panel_enc(EN_ALGO);                             /* (another track: OCT- puts back the layer's track only) */
         if (glo && (sel = panel_enc(EN_SELECT)) != 0)   /* GLO + SELECT: the tempo, a combo (OCT- puts it back) */
@@ -1787,7 +1969,7 @@ static void ui_input(void)
         case B_OCTDN:
         case B_OCTUP: {
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
-            int edit_held = (fm1_in.buttons & (1u << panel.btn[B_EDIT])) != 0;
+            int edit_held = (fm1_in.buttons & (1u << panel.btn[B_ARP])) != 0;
             if (act_cols() || layer_set_open() || ui.ml.on)   /* action pages: enter / back (below); SET layers: OCT-; */
                 break;                                  /* MIDI LEARN: clear / done (below) */
             if (cur_page()->graph == GR_PATS || cur_page()->graph == GR_ROLL || edit_held) {
@@ -1851,9 +2033,11 @@ static void ui_input(void)
             {
                 uint32_t pb = panel_btn_of(id);
                 uint32_t held = fm1_ms - dr0go_pg_t0[id];
-                if (pb == B_ARP && !glo && held <= 300u) {
+                if (pb == B_SEQ && dr0go_303_swallow) {
+                    dr0go_303_swallow = 0u;
+                } else if (pb == B_ARP && dr0go_303_swallow) { dr0go_303_swallow = 0u; } else if (pb == B_ARP && !glo && held > 300u) {
                     dr0go_scramble();
-                } else if (pb == B_ENV && !glo && held <= 300u) {
+                } else if (pb == B_ENV && !glo && held > 300u) {
                     dr0go_evolve();
                 } else {
                     page_tap(pb);
@@ -1870,16 +2054,103 @@ static void ui_input(void)
         ml_oct(oct);
     }
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
+    if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->scope == SC_TRK) {
+        dr0go_step_cmd_mask = (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15);
+    } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
+        dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
+    } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
+        dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
+    } else if (roll_on() && !chain_busy() && !seq_counting() &&
+        ((!song.playing && ((song.rec >> song.sel) & 1u)) || (song.playing && !live_rec_sel()))) {
+        dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8);
+    } else {
+        dr0go_step_cmd_mask = 0u;
+    }
 #if FELUCCA_SLICE
     if (notes && slice_page_on())                       /* SLICES: a key picks the slice it plays */
         slice_keys_pick(notes);
 #endif
     lock_keys();                                        /* (a grid key on a hit let go: the hit goes) */
-    if (song.grid == 3u) {
+    if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->scope == SC_TRK) {
+        static uint32_t mix_prev = 0u;
+        static const uint8_t MK[4] = {7u, 9u, 11u, 12u};
+        static const uint8_t SK[4] = {8u, 10u, 13u, 15u};
+        const uint32_t MMASK = (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15);
+        uint32_t mnow = notes & MMASK, medge = mnow & ~mix_prev, ti, k2;
+        mix_prev = mnow;
+        for (ti = 0; ti < NTRK; ti++) {
+            if (medge & (1u << MK[ti])) {
+                char msg[20];
+                trk[ti].p[P_MUTE] = (int16_t)(trk[ti].p[P_MUTE] ? 0 : 1);
+                memcpy(msg, trk[ti].p[P_MUTE] ? "TRK 1: MUTED" : "TRK 1: LIVE", 13u);
+                msg[4] = (char)('1' + ti);
+                ui_message(msg);
+                ui.force = 1;
+            } else if (medge & (1u << SK[ti])) {
+                char msg[20];
+                uint32_t unmuted = 0u;
+                for (k2 = 0; k2 < NTRK; k2++) if (!trk[k2].p[P_MUTE]) unmuted++;
+                if (unmuted == 1u && !trk[ti].p[P_MUTE]) {
+                    for (k2 = 0; k2 < NTRK; k2++) trk[k2].p[P_MUTE] = 0;
+                    ui_message("UNSOLO ALL");
+                } else {
+                    for (k2 = 0; k2 < NTRK; k2++) trk[k2].p[P_MUTE] = (int16_t)(k2 == ti ? 0 : 1);
+                    memcpy(msg, "SOLO: TRK 1", 12u);
+                    msg[10] = (char)('1' + ti);
+                    ui_message(msg);
+                }
+                ui.force = 1;
+            }
+        }
+    } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
+        static uint32_t arp_prev = 0u;
+        static const uint8_t AK[8] = {0u, 2u, 4u, 6u, 7u, 9u, 11u, 12u};
+        const uint32_t AMASK = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
+        uint32_t anow = notes & AMASK, aedge = anow & ~arp_prev, si;
+        arp_prev = anow;
+        if (aedge) {
+            char msg[20] = "ARP: XXXXXXXX";
+            if (aedge & (1u << 1)) {
+                dr0go_arp_steps[song.sel] = 0xFFu;
+            } else {
+                for (si = 0; si < 8u; si++)
+                    if (aedge & (1u << AK[si])) dr0go_arp_steps[song.sel] ^= (uint8_t)(1u << si);
+            }
+            for (si = 0; si < 8u; si++)
+                msg[5u + si] = ((dr0go_arp_steps[song.sel] >> si) & 1u) ? 'X' : '.';
+            ui_message(msg);
+            ui.force = 1;
+        }
+    } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
+        static uint32_t arp_prev = 0u;
+        static const uint8_t AK[8] = {0u, 2u, 4u, 6u, 7u, 9u, 11u, 12u};
+        const uint32_t AMASK = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
+        uint32_t anow = notes & AMASK, aedge = anow & ~arp_prev, si;
+        arp_prev = anow;
+        if (aedge) {
+            char msg[20] = "ARP: XXXXXXXX";
+            if (aedge & (1u << 1)) dr0go_arp_steps[song.sel] = 0xFFu;
+            else for (si = 0; si < 8u; si++) if (aedge & (1u << AK[si])) dr0go_arp_steps[song.sel] ^= (uint8_t)(1u << si);
+            for (si = 0; si < 8u; si++) msg[5u + si] = ((dr0go_arp_steps[song.sel] >> si) & 1u) ? 88 : 46;
+            ui_message(msg);
+            ui.force = 1;
+        }
+    } else if (song.grid == 3u) {
         song_keys(notes);
     } else if (song.grid) {
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
+        static uint32_t play_cmd_prev = 0u;
+        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8);
+        uint32_t play_cmd_now = (song.playing && dr0go_step_cmd_mask == PLAY_CMD_MASK) ? (notes & PLAY_CMD_MASK) : 0u;
+        uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
+        play_cmd_prev = play_cmd_now;
+        if (play_cmd_edge && !chain_busy()) {
+            if (play_cmd_edge & (1u << 1)) dr0go_pat_reverse(TSEL);
+            else if (play_cmd_edge & (1u << 3)) dr0go_pat_invert(TSEL);
+            else if (play_cmd_edge & (1u << 5)) dr0go_pat_rotate(TSEL);
+            else if (play_cmd_edge & (1u << 8)) dr0go_cycle_len(TSEL);
+        }
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;
                                                          * unarmed keys only play */
             ui.entry_open = 0;
@@ -1905,7 +2176,7 @@ static void ui_input(void)
         uint32_t m_dn = 1u << panel.btn[B_OCTDN];
         uint32_t m_up = 1u << panel.btn[B_OCTUP];
         uint32_t cur_oct = fm1_in.buttons & (m_dn | m_up);
-        if (!act_cols() && !layer_set_open() && !ui.ml.on && !glo && cur_page()->graph != GR_PATS && cur_page()->graph != GR_ROLL && !(fm1_in.buttons & (1u << panel.btn[B_EDIT])) && (cur_oct == m_dn || cur_oct == m_up)) {
+        if (!act_cols() && !layer_set_open() && !ui.ml.on && !glo && cur_page()->graph != GR_PATS && cur_page()->graph != GR_ROLL && !(fm1_in.buttons & (1u << panel.btn[B_ARP])) && (cur_oct == m_dn || cur_oct == m_up)) {
             uint8_t dir = (cur_oct == m_dn) ? 1u : 2u;
             if (nudge_dir != dir) {
                 nudge_dir = dir;

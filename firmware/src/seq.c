@@ -1,3 +1,5 @@
+static uint32_t dr0go_step_cmd_mask = 0u;
+static uint8_t dr0go_arp_steps[NTRK] = {0xFFu, 0xFFu, 0xFFu, 0xFFu};
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Keyboard, scale, arpeggiator, sequencer and transport.
@@ -442,7 +444,7 @@ static __attribute__((noinline)) void arp_fire(track_t *t, uint32_t period)
     j = t->p[P_AMODE] == AM_CHORD ? 0u : arp_pick(t, list, len);
     if (t->arp_note)
         arp_off(t);
-    if ((uint32_t)(rng() & 127u) <= (uint32_t)t->p[P_APROB]) {
+    if (((dr0go_arp_steps[trk_index(t)] >> ((t->arp_idx - 1u) & 7u)) & 1u) && (uint32_t)(rng() & 127u) <= (uint32_t)t->p[P_APROB]) {
         t->arp_off = period * (uint32_t)t->p[P_AGATE] / 128u;
         if (t->p[P_AMODE] == AM_CHORD) {            /* CHORD: the first 4 notes, an octave up each step */
             arp_chord(t, list, cnt);
@@ -827,6 +829,8 @@ static void keyboard_block(void)
     lay = (fm1_in.buttons & kb_mask) || kb_lock;  /* (#83: kb_lock, a layer locked open with no button held) */
     fx = (fm1_in.buttons & perf_mask) || (kb_lock & 2u);
     mute = song.grid == 2u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound here */
+    if (dr0go_step_cmd_mask)
+        mute |= dr0go_step_cmd_mask;
     for (k = 0; k < 27u; k++) {
         if (!((ch >> k) & 1u))
             continue;
