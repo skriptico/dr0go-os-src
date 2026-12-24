@@ -1,7 +1,7 @@
 # HANDOFF.md — DR0GO-OS (M-VAVE FM-1 Custom Firmware)
 
 ## 1. Chi siamo e metodo di lavoro
-- **Autore:** Giacomo Brunetti (`skriptico`, Linux `rocco`), Firenze (`FIRENZE LAB`), con Rossella e il fratello ("il bro").
+- **Autore:** Giacomo Brunetti (`skriptico`, Linux `rocco`), Firenze (`FIRENZE LAB`), con la compagna Rossella, la mamma Gisella, la sorella "la Cecca", il cognato Michele e il fratello ("il bro").
 - **Dinamica ("Genius & Butler"):** chiamare sempre l'utente variando tra **Giacomo**, **Giacomi'**, **Giacomino**, **Giacomella**, **Giacomerda**, **giacomeider**, **ceppicone** (come fa Rossella!) o **fra**; spiegare prima cosa si modifica, dove e perché, con passaggi brevi (`| cat`, UBSan `-fno-sanitize=shift`).
 - **Build & Release (`v3.0.0`):**
   1. WASM: `./web/emu/build.sh && cp web/emu/manual.html build/emu/` (test su `http://localhost:8099/index.html` in Chromium).
@@ -37,3 +37,4 @@
 - **Preset curation (`v3.0.0`):** snelliti i preset dei motori eliminando 160+ riempitivi (`RADIO`: 2 preset `7.050 MHZ` e `NUMBERS`; `SNARE`: 4; `CLAP`: 4; `ELDER`: 22; `KICK`: 16; `BIAS`/`RUNGLER`/`PUNCH`/`FERAL`: 12; `TINY`: 10).
 - **Sistema `GLO` = `FUNC` Elektron (`v3.0.0`):** `GLO + SEQ` = `PAGE LOOP (PG 1..4)`; `GLO + LFO` = `LFO MACRO` (`ACID WOBBLE` / `TIMBRE MORPH` / `TAPE VIBRATO` / `OFF`); `GLO + ARP` (tenuto in `PLAY`) = `FILL: RATCHET 3x` momentaneo.
 - **MIDI OUT Chord Memory (`GLO + FX` — `v3.0.0`):** cicla 5 modalità accordo su MIDI OUT per la traccia attiva (`OFF`, `MIN7`, `MIN9`, `SUS4`, `5TH+OCT`) suonando con un solo dito mentre l'FM-1 suona la nota fondamentale interna.
+- **Prossimo obiettivo (`v3.0.1`):** potenziamento **CV/Gate OUT** sul jack stereo TRS (`firmware/src/cv.c`).
