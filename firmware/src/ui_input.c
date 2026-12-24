@@ -2052,6 +2052,17 @@ static void ui_input(void)
                 if (pb == B_ARP || pb == B_GLO) dr0go_fill_trk = -1;
                 uint32_t held = fm1_ms - dr0go_pg_t0[id];
                 static uint8_t dr0go_lfo_macro[NTRK] = {0};
+                if (pb == B_FX && glo && !ui.home && !ui.menu && !ui.confirm) {
+                    static const char *const MCN[5] = {
+                        "MIDI CHORD: OFF", "MIDI CHORD: MIN7", "MIDI CHORD: MIN9",
+                        "MIDI CHORD: SUS4", "MIDI CHORD: 5TH+OCT"
+                    };
+                    uint8_t m = (uint8_t)((dr0go_mchord_mode[song.sel] + 1u) % 5u);
+                    dr0go_mchord_mode[song.sel] = m;
+                    ui_message(MCN[m]);
+                    ui.force = 1;
+                    continue;
+                }
                 if (pb == B_LFO && glo && !ui.home && !ui.menu && !ui.confirm) {
                     track_t *lt = TSEL;
                     uint8_t m = (uint8_t)((dr0go_lfo_macro[song.sel] + 1u) % 4u);
