@@ -19,4 +19,4 @@
 ## Crediti & Licenza
 * **Ideazione, Sound Design, Testing Hardware & Sviluppo DR0GO-OS:** **Giacomo Brunetti** (`skriptico` — `skriptico@gmail.com`) & **Gemini** (`FIRENZE LAB`).
 * **Upstream Core & Hardware BSP:** fork basato su **Felucca** di **Leo Kuroshita (`@kurogedelic`, Hügelton Instruments)** — rilasciato sotto licenza **GPL-3.0-only** (`LICENSE`, `CREDITS.md`, `LICENSING.md`). 
-* Eternity is now, Wrong is Right
+* Eternity is Now, Wrong is Right
