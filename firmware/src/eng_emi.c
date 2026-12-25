@@ -162,7 +162,7 @@ static const preset_t EMI_PRESETS[] = {
 static const engine_t ENG_EMI = {
     .name = "EMI", .page_title = {"EMI", "ENV"},
     .edit = {
-        {"MODE", F_INT, 0, 5, 0, N_EMI_MODE, 0},
+        {"MODE", F_ENUM, 0, 5, 0, N_EMI_MODE, 0},
         {"TIMB", F_PCT, 0, 127, 42, 0, 0},
         {"FILT", F_PCT, 0, 127, 26, 0, 0},
         {"SUB",  F_PCT, 0, 127, 45, 0, 0},

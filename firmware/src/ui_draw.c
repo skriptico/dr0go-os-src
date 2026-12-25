@@ -1662,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.0.8: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.0.9: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
