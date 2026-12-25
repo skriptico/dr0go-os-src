@@ -1650,84 +1650,8 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v2.3.0: 10 Subliminal B&W Glitches + Strobe Burst + SVG Cat & Antifa + Snow Crash */
-static uint32_t dr0go_gl_was;
-static void dr0go_draw_bw_glitch(void) {
-    static uint32_t gl_last = 0, gl_end = 0;
-    static uint8_t gl_kind = 0;
-    if (fm1_ms < dr0go_glitch_until && gl_end < dr0go_glitch_until)
-        gl_end = ((gl_kind % 10u) == 0u) ? (dr0go_glitch_until + 230u) : dr0go_glitch_until;
-    if (fm1_ms >= gl_end && song.playing && (fm1_ms - gl_last) > 15500u) {
-        gl_last = fm1_ms;
-        dr0go_glitch_until = fm1_ms + 130u;
-        gl_end = fm1_ms + 130u;
-    }
-    int active = (fm1_ms < gl_end) ? 1 : 0;
-    if (!active) { if (dr0go_gl_was) { dr0go_gl_was = 0; ui.force = 1; } return; }
-    if (!dr0go_gl_was) { gl_kind = (uint8_t)((gl_kind + 1u) % 10u); dr0go_gl_was = 1; }
-    uint32_t s = fm1_ms * 2654435761u + 0x9E3779B9u, r, c;
-    int32_t jx = (int32_t)((s >> 29) & 7u) - 4, jy = (int32_t)((s >> 26) & 7u) - 4;
-
-    if (gl_kind == 0u) {
-        static const uint8_t D5[5][7]={{0xE,9,9,9,9,9,0xE},{0xE,9,9,0xE,0xA,9,9},{0xE,9,9,0xE,9,9,0xE},{6,9,8,0xB,9,9,6},{6,9,9,9,9,9,6}};
-        lcd_fill(0,0,240,240,0); lcd_fill(8,54+jy,224,132,0xFFFFu); lcd_fill(14,60+jy,212,120,0);
-        uint32_t ch; for (ch=0;ch<5u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
-            if (D5[ch][r]&(1u<<(3u-c))) lcd_fill(22+jx+(int32_t)(ch*40u+c*8u),76+jy+(int32_t)(r*12u),7,11,0xFFFFu);
-    } else if (gl_kind == 1u) {
-        lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
-        for (y=-92;y<=92;y+=2) for (x=-92;x<=92;x+=2) {
-            int32_t d2=x*x+y*y;
-            if ((d2<=8100&&d2>=5776)||((x>=-46&&x<=46&&y>=-54&&y<=54)&&((x<=-30)||(x>=30)||((x-y*36/54)>=-10&&(x-y*36/54)<=10))))
-                lcd_fill(cx+x,cy+y,2,2,0xFFFFu);
-        }
-    } else if (gl_kind == 2u) {
-        static const uint8_t G[7][7]={{0xE,9,9,9,9,9,0xE},{0xE,4,4,4,4,4,0xE},{7,8,8,6,1,1,0xE},{6,9,9,9,9,9,6},{0xE,9,9,0xE,9,9,0xE},{0xF,8,8,0xE,8,8,0xF},{9,9,9,6,4,4,4}};
-        lcd_fill(0,0,240,240,0); lcd_fill(0,66+jy,240,108,0xFFFFu); lcd_fill(0,72+jy,240,96,0);
-        uint32_t ch; for (ch=0;ch<7u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
-            if (G[ch][r]&(1u<<(3u-c))) lcd_fill(15+jx+(int32_t)(ch*31u+c*6u),92+jy+(int32_t)(r*8u),5,7,0xFFFFu);
-    } else if (gl_kind == 3u) {
-        lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
-        for (y=-98;y<=98;y+=2) for (x=-98;x<=98;x+=2) {
-            int32_t d2=x*x+y*y, hw=(y+96)*76/192, dl=(x<0?-x:x)-hw;
-            if ((d2<=7056&&d2>=4900)||(y>=-96&&y<=94&&dl>=-8&&dl<=8)||(y>=12&&y<=26&&x>=-88&&x<=88))
-                lcd_fill(cx+x,cy+y,2,2,0xFFFFu);
-        }
-    } else if (gl_kind == 4u) {
-        lcd_fill(0,0,240,240,0); int32_t cx=120+jx, cy=120+jy, y, x;
-        for (y=-96;y<=96;y+=2) for (x=-96;x<=96;x+=2) {
-            int32_t d2=x*x+y*y;
-            int c0=(d2<=324&&d2>=81), bt=(y<=-16&&d2<=8464&&d2>=576&&(x<0?-x:x)<=(-y*62/100));
-            int bl=(y>=10&&x<=-12&&d2<=8464&&d2>=576&&(y*85/100)<=(-x*115/100)&&(y*125/100)>=(-x*35/100));
-            int br=(y>=10&&x>=12&&d2<=8464&&d2>=576&&(y*85/100)<=(x*115/100)&&(y*125/100)>=(x*35/100));
-            if (c0||bt||bl||br) lcd_fill(cx+x,cy+y,2,2,0xFFFFu);
-        }
-    } else if (gl_kind == 5u) {
-        static const uint8_t O[4][7]={{6,9,9,9,9,9,6},{0xE,9,9,0xE,9,9,0xE},{0xF,8,8,0xE,8,8,0xF},{9,9,9,6,4,4,4}};
-        lcd_fill(0,0,240,240,0); lcd_fill(8,56+jy,224,128,0xFFFFu); lcd_fill(14,62+jy,212,116,0);
-        uint32_t ch; for (ch=0;ch<4u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
-            if (O[ch][r]&(1u<<(3u-c))) lcd_fill(26+jx+(int32_t)(ch*50u+c*10u),78+jy+(int32_t)(r*12u),9,11,0xFFFFu);
-    } else if (gl_kind == 6u) {
-        lcd_fill(0,0,240,240,0); int32_t y;
-        for (y=12;y<=118;y+=2) lcd_fill(148-(y-12)*78/106+jx, y+jy, 54-(y-12)*14/106, 2, 0xFFFFu);
-        lcd_fill(68+jx,108+jy,112,22,0xFFFFu);
-        for (y=126;y<=228;y+=2) { int32_t w=64-(y-126)*58/102; lcd_fill(114-(y-126)*56/102+jx, y+jy, w<4?4:w, 2, 0xFFFFu); }
-    } else if (gl_kind == 7u) {
-        lcd_fill(0,0,240,240,0);
-        for (r=0;r<32u;r++) for (c=0;c<32u;c++)
-            if (SVG_SABO_CAT[r] & (1u<<(31u-c))) lcd_fill(24+jx+(int32_t)(c*6u), 24+jy+(int32_t)(r*6u), 6, 6, 0xFFFFu);
-    } else if (gl_kind == 8u) {
-        static const uint8_t N5[5][7]={{9,0xD,0xB,9,9,9,9},{6,9,9,9,9,9,6},{0xE,4,4,4,4,4,0xE},{0xF,1,2,4,8,8,0xF},{0xF,8,8,0xE,8,8,0xF}};
-        lcd_fill(0,0,240,240,0); lcd_fill(8,54+jy,224,132,0xFFFFu); lcd_fill(14,60+jy,212,120,0);
-        uint32_t ch; for (ch=0;ch<5u;ch++) for (r=0;r<7u;r++) for (c=0;c<4u;c++)
-            if (N5[ch][r]&(1u<<(3u-c))) lcd_fill(22+jx+(int32_t)(ch*40u+c*8u),76+jy+(int32_t)(r*12u),7,11,0xFFFFu);
-    } else {
-        lcd_fill(0,0,240,240,0);
-        for (r=0;r<220u;r++) {
-            s = s*1664525u + 1013904223u;
-            lcd_fill((int32_t)((s>>24)%232u), (int32_t)((s>>16)%236u), 3+(int32_t)((s>>8)%18u), 2, (r%3u==0u)?0xFFFFu:0x8410u);
-        }
-    }
-}
+/* DR0GO-OS v3.0.1: Zero heavy SVG glitches for 100% tight UI responsiveness */
+static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
 static void dr0go_draw_seq_page_badge(void) {

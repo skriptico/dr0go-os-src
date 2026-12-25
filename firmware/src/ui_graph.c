@@ -1934,11 +1934,12 @@ static void graph_scope(uint16_t c)
             trig = i;
             break;
         }
+    (void)c;
     cv_rect(PANEL_X0, cy, PANEL_W, 1, T_RAISE);
     for (x = 0; x < PANEL_W; x++) {
         int32_t y = cy - snap[trig + (uint32_t)x] * a / peak;    /* auto-scaled */
         if (x)
-            cv_line_t(PANEL_X0 - 1 + x, py, PANEL_X0 + x, y, c, 2);
+            cv_line_t(PANEL_X0 - 1 + x, py, PANEL_X0 + x, y, T_ACCENT, 1);
         py = y;
     }
 }
