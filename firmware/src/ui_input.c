@@ -514,12 +514,12 @@ static void ui_leds(void)
  * the turn goes on (both under ACC_GAP ms) in one direction: a slow turn, the first two detents of a turn, a single
  * quick detent (a bounce) and a reversal are one step per detent, and the sign is always the detents'.
  * ui.enc_t[role]: bits 0..23 the ms of its last read, bit 24 its direction (+1), 25..31 its ms per detent (127 slow) */
-#define ACC_GAP 40u
-#define ACC_RATE 50u
+#define ACC_GAP 90u
+#define ACC_RATE 110u
 static int32_t accel(uint32_t role, int32_t s, int32_t range)
 {
     uint32_t now = fm1_ms & 0xFFFFFFu, st = ui.enc_t[role], up = s > 0, pi = st >> 25, a, i, m = 1;
-    if (!(ui_prefs & PREF_ACCEL) || range <= 32 || !s)
+    if (range <= 32 || !s)
         return s;
     a = (uint32_t)(s < 0 ? -s : s);
     i = ((now - st) & 0xFFFFFFu) / a;                   /* ms per detent of this read */
@@ -527,7 +527,7 @@ static int32_t accel(uint32_t role, int32_t s, int32_t range)
         i = 127u;                                       /* a new turn, or reversed */
     else if (pi < ACC_GAP) {
         m = ACC_RATE / (i > pi ? i : pi ? pi : 1u);
-        a = range > 64 ? 8u : 4u;                       /* (the cap) */
+        a = range > 64 ? 12u : 6u;                      /* (the cap: snappy full-scale sweep) */
         m = m < 1u ? 1u : m > a ? a : m;
     }
     ui.enc_t[role] = now | up << 24 | (i ? i : 1u) << 25;
@@ -1380,6 +1380,94 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
     ui.force = 1;
 }
 
+static void dr0go_apply_scale(track_t *t, int cycle)
+{
+    static const uint8_t SCL_DEG[16][8] = {
+        {0, 2, 4, 5, 7, 9, 11, 7}, /* CHR */
+        {0, 2, 4, 5, 7, 9, 11, 7}, /* MAJ */
+        {0, 2, 3, 5, 7, 8, 10, 7}, /* MIN */
+        {0, 2, 3, 5, 7, 9, 10, 7}, /* DOR */
+        {0, 2, 4, 5, 7, 9, 10, 7}, /* MIX */
+        {0, 2, 4, 7, 9, 12, 14, 5},/* PEN (5-note) */
+        {0, 3, 5, 7, 10, 12, 15, 5},/* MPEN (5-note) */
+        {0, 2, 3, 5, 7, 8, 11, 7}, /* HARM */
+        {0, 1, 3, 5, 7, 8, 10, 7}, /* PHRY */
+        {0, 2, 4, 6, 7, 9, 11, 7}, /* LYD */
+        {0, 1, 3, 5, 6, 8, 10, 7}, /* LOC */
+        {0, 2, 3, 5, 7, 9, 11, 7}, /* MEL */
+        {0, 3, 5, 6, 7, 10, 12, 6},/* BLUES (6-note) */
+        {0, 2, 4, 6, 8, 10, 12, 6},/* WHOLE (6-note) */
+        {0, 1, 3, 4, 6, 7, 9, 8},  /* DIMHW (8-note) */
+        {0, 2, 3, 5, 6, 8, 9, 8},  /* DIMWH (8-note) */
+    };
+    static uint8_t orig_note[NTRK][NSTEP][4];
+    static uint8_t last_mapped[NTRK][NSTEP][4];
+    static uint8_t orig_valid[NTRK] = {0};
+    uint32_t ti = trk_index(t);
+    uint32_t idx, j, len, fg;
+    int32_t root = t->p[P_ROOT] % 12;
+    if (root < 0) root += 12;
+
+    len = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (len > NSTEP) len = NSTEP;
+
+    int dirty = !orig_valid[ti];
+    for (idx = 0; !dirty && idx < len; idx++) {
+        const step_t *st = &seq_steps(t)[idx];
+        if (st->time == ST_NOTE) {
+            for (j = 0; j < st->n && j < 4u; j++) {
+                if (st->note[j] != last_mapped[ti][idx][j]) { dirty = 1; break; }
+            }
+        }
+    }
+    if (dirty) {
+        for (idx = 0; idx < NSTEP; idx++) {
+            const step_t *st = &seq_steps(t)[idx];
+            for (j = 0; j < 4u; j++)
+                orig_note[ti][idx][j] = (st->time == ST_NOTE && j < st->n) ? st->note[j] : 0u;
+        }
+        orig_valid[ti] = 1u;
+    }
+
+    if (cycle) {
+        int32_t sc = t->p[P_SCALE] + 1;
+        if (sc >= 16) sc = 0; /* Include 0 (CHR = ripristina la frase originale!) */
+        t->p[P_SCALE] = (int16_t)sc;
+    } else if (!t->p[P_SCALE]) {
+        t->p[P_SCALE] = 2;
+    }
+
+    uint32_t sc = (uint32_t)(t->p[P_SCALE] & 15);
+    uint32_t deg_n = SCL_DEG[sc][7];
+
+    step_undo_take(t, 0);
+    fg = motion_guard();
+    for (idx = 0; idx < len; idx++) {
+        step_t *st = (step_t *)&seq_steps(t)[idx];
+        if (st->time == ST_NOTE && st->n) {
+            for (j = 0; j < st->n && j < 4u; j++) {
+                int32_t base = (int32_t)orig_note[ti][idx][j];
+                int32_t mapped = base;
+                if (sc != 0u) {
+                    int32_t rel = base - root;
+                    int32_t oct = rel >= 0 ? (rel / 12) : ((rel - 11) / 12);
+                    int32_t semi = rel - oct * 12; /* 0..11 */
+                    uint32_t deg = (uint32_t)semi % deg_n;
+                    int32_t extra_oct = semi / (int32_t)deg_n;
+                    mapped = root + (oct + extra_oct) * 12 + (int32_t)SCL_DEG[sc][deg];
+                }
+                st->note[j] = (uint8_t)clamp(mapped, 0, 127);
+                last_mapped[ti][idx][j] = st->note[j];
+            }
+        }
+    }
+    motion_unguard(fg);
+    motion_undo_done(t);
+    ui.graph_sig = 0;
+    ui.force = 1;
+    ui_say("SCL: ", N_SCALE[sc]);
+}
+
 static void dr0go_cycle_len(track_t *t)
 {
     static const uint8_t LENS[] = {2u, 3u, 4u, 6u, 8u, 9u, 12u, 16u, 23u, 24u, 32u, 36u, 47u, 48u, 64u};
@@ -1410,7 +1498,7 @@ static void seq_entry(uint32_t pressed)
 {
     track_t *t = TSEL;
     static uint32_t cmd_prev = 0u;
-    const uint32_t CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8);
+    const uint32_t CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
     uint32_t cmd_now = (!song.playing && !seq_counting() && !chain_busy() && roll_on()) ? (pressed & CMD_MASK) : 0u;
     uint32_t cmd_edge = cmd_now & ~cmd_prev;
     cmd_prev = cmd_now;
@@ -1455,6 +1543,8 @@ static void seq_entry(uint32_t pressed)
             }
         } else if (cmd_edge & (1u << 8)) {
             dr0go_cycle_len(t);
+        } else if (cmd_edge & (1u << 10)) {
+            dr0go_apply_scale(t, !(fm1_in.buttons & (1u << panel.btn[B_GLO])));
         }
         ui.force = 1;
     }
@@ -2124,9 +2214,11 @@ static void ui_input(void)
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
-    } else if (roll_on() && !chain_busy() && !seq_counting() &&
-        ((!song.playing && ((song.rec >> song.sel) & 1u)) || (song.playing && !live_rec_sel()))) {
-        dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8);
+    } else if (roll_on() && !chain_busy() && !seq_counting()) {
+        if ((!song.playing && ((song.rec >> song.sel) & 1u)) || (song.playing && !live_rec_sel()))
+            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
+        else
+            dr0go_step_cmd_mask = (1u << 10);
     } else {
         dr0go_step_cmd_mask = 0u;
     }
@@ -2205,8 +2297,9 @@ static void ui_input(void)
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
         static uint32_t play_cmd_prev = 0u;
-        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8);
-        uint32_t play_cmd_now = (song.playing && dr0go_step_cmd_mask == PLAY_CMD_MASK) ? (notes & PLAY_CMD_MASK) : 0u;
+        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
+        uint32_t active_mask = song.playing ? PLAY_CMD_MASK : (1u << 10);
+        uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
         play_cmd_prev = play_cmd_now;
         if (play_cmd_edge && !chain_busy()) {
@@ -2214,7 +2307,10 @@ static void ui_input(void)
             else if (play_cmd_edge & (1u << 3)) dr0go_pat_invert(TSEL);
             else if (play_cmd_edge & (1u << 5)) dr0go_pat_rotate(TSEL);
             else if (play_cmd_edge & (1u << 8)) dr0go_cycle_len(TSEL);
+            else if (play_cmd_edge & (1u << 10)) dr0go_apply_scale(TSEL, !(fm1_in.buttons & (1u << panel.btn[B_GLO])));
         }
+        if (dr0go_step_cmd_mask == (1u << 10))
+            notes &= ~(1u << 10);
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;
                                                          * unarmed keys only play */
             ui.entry_open = 0;
