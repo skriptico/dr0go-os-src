@@ -1,6 +1,7 @@
+#include "dr0go_boar.h"
 #include "dr0go_svgs.h"
 
-static uint16_t dr0go_splash_frames = 0u;
+static uint16_t dr0go_splash_frames = 34u;
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca UI drawing: the header, the four knob cards, the footer (steps + engine / preset / page)
@@ -1425,7 +1426,17 @@ static void draw_splash(void)
                 SPL_PAD + SPL_PITCH + AF_M_CAP_H, "splash name + version SPL_PAD from the top");
     splash_band(SPL_X0 + SPL_SQ - (uint32_t)h, (uint32_t)h, lb - SPL_PITCH, SPLASH_LINES + 2, AL_B, 0, h - SPL_PAD,
                 "splash maker's baseline SPL_PAD from the bottom");
-    draw_cignale_splash();
+    {
+        static const uint16_t PAL[4] = {0, 0x52AAu, 0xAD55u, 0xFFFFu};
+        uint32_t by, bx;
+        for (by = 0; by < 60u; by++) {
+            for (bx = 0; bx < 96u; bx++) {
+                uint8_t lvl = (DR0GO_BOAR_96x60_AA[by][bx >> 2] >> (6u - 2u * (bx & 3u))) & 3u;
+                if (lvl)
+                    lcd_fill(72 + (int32_t)bx, 88 + (int32_t)by, 1, 1, PAL[lvl]);
+            }
+        }
+    }
     lcd_sync();
 }
 
@@ -1650,7 +1661,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.0.1: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.0.2: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
