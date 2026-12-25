@@ -636,8 +636,8 @@ static __attribute__((noinline)) void rev_side_mix(int32_t *l, int32_t *r, uint3
  * recordings) comes after, so its edges stay sharp (no flanger feedback or phaser ringing smears them) and a STUT
  * repeats the processed sound. State in the pool, per track (ins[], 580 B each); noinline, its own loops: the audio
  * ISR's inlined path gains one test per part (track_t ins_run) */
-enum { IT_OFF, IT_SOFT, IT_HARD, IT_FOLD, IT_FUZZ, IT_CRUSH, IT_PHASER, IT_FLANGER, IT_CHORUS, IT_COMB, IT_COMP, IT_RING, IT_DEST, IT_EQ3, IT_GEQ, IT_SUBH, IT_ACID, IT_N };
-#define IL_LEN 256u                     /* FLANG / CHOR: the line, samples (a power of 2: masked) */
+enum { IT_OFF, IT_SOFT, IT_HARD, IT_FOLD, IT_FUZZ, IT_CRUSH, IT_PHASER, IT_FLANGER, IT_CHORUS, IT_COMB, IT_COMP, IT_RING, IT_DEST, IT_EQ3, IT_GEQ, IT_SUBH, IT_ACID, IT_GRAIN, IT_N };
+#define IL_LEN 2048u                     /* FLANG / CHOR: the line, samples (a power of 2: masked) */
 static const uint8_t INS_HOLD[16] = {64, 48, 40, 32, 24, 20, 16, 12, 10, 8, 6, 5, 4, 3, 2, 1};   /* CRUSH RATE */
 typedef struct {
     int32_t w;                          /* the wet share now, Q15 */

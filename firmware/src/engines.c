@@ -58,6 +58,7 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
 #include "eng_perc_chord.c"
 #include "eng_radio.c"
 #include "eng_pad.c"
+#include "eng_emi.c"
 #endif
 /* fine giunta giacomella */
 
@@ -103,6 +104,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_CHORD,
     &ENG_RADIO,
     &ENG_PADD,
+    &ENG_EMI,
 /* fine giunta giacomella */
 
 };
@@ -153,11 +155,11 @@ static const char *snd_missing(const track_t *t, uint32_t *code)
 /* the order the engines are shown in (PRESETS browsing and its ENG knob, the EDIT layer's keys, the editor's list):
  * engine indices, never DIGITAL's reserved 1 (with FELUCCA_FM4 it follows FM6). The indices stay as they are (the
  * stores and the protocol hold them); only this table orders them */
-static const uint8_t ENGINE_ORDER[NENG_SHOWN] = { ENGI_BIAS, ENGI_RUNGLER, ENGI_PUNCH, ENGI_FERAL, ENGI_ELDER, ENGI_TINY, ENGI_KICK, ENGI_SNARE, ENGI_CLAP, ENGI_HIHAT, ENGI_CHORD, ENGI_RADIO, ENGI_PADD, ENGI_DRUM };
+static const uint8_t ENGINE_ORDER[NENG_SHOWN] = { ENGI_EMI, ENGI_RUNGLER, ENGI_PUNCH, ENGI_FERAL, ENGI_ELDER, ENGI_TINY, ENGI_KICK, ENGI_SNARE, ENGI_CLAP, ENGI_HIHAT, ENGI_CHORD, ENGI_RADIO, ENGI_PADD, ENGI_DRUM };
 
 /* the engines one can pick (engine 1 only with FELUCCA_FM4), in ENGINE_ORDER: eng_ok(e), the n-th of them
  * eng_vis(n), e's place among them eng_rank(e), the next / previous one eng_step(e, dir) (wraps) */
-static int eng_ok(uint32_t e) { return e == ENGI_BIAS || e == ENGI_RUNGLER || e == ENGI_PUNCH || e == ENGI_FERAL || e == ENGI_ELDER || e == ENGI_TINY || e == ENGI_KICK || e == ENGI_SNARE || e == ENGI_CLAP || e == ENGI_HIHAT || e == ENGI_CHORD || e == ENGI_RADIO || e == ENGI_PADD || e == ENGI_DRUM; }
+static int eng_ok(uint32_t e) { return e == ENGI_BIAS || e == ENGI_RUNGLER || e == ENGI_PUNCH || e == ENGI_FERAL || e == ENGI_ELDER || e == ENGI_TINY || e == ENGI_KICK || e == ENGI_SNARE || e == ENGI_CLAP || e == ENGI_HIHAT || e == ENGI_CHORD || e == ENGI_RADIO || e == ENGI_PADD || e == ENGI_EMI || e == ENGI_DRUM; }
 static uint32_t eng_vis(uint32_t n) { return ENGINE_ORDER[n % NENG_SHOWN]; }
 static uint32_t eng_rank(uint32_t e)
 {

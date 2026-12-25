@@ -1,6 +1,6 @@
 #include "dr0go_boar.h"
 
-static uint16_t dr0go_splash_frames = 18u;
+static uint16_t dr0go_splash_frames = 10u;
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca UI drawing: the header, the four knob cards, the footer (steps + engine / preset / page)
@@ -1662,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.0.5: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.0.6: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1752,7 +1752,7 @@ static void ui_draw_page(uint32_t counting)
     }
     cursor_fix();
     if (dr0go_splash_frames && !fm1_in.buttons) {
-        if (dr0go_splash_frames == 18u || dr0go_splash_frames == 12u)
+        if (dr0go_splash_frames == 10u)
             draw_splash();
         dr0go_splash_frames--;
         if (!dr0go_splash_frames) {
