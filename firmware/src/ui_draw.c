@@ -1,7 +1,6 @@
 #include "dr0go_boar.h"
-#include "dr0go_svgs.h"
 
-static uint16_t dr0go_splash_frames = 34u;
+static uint16_t dr0go_splash_frames = 18u;
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca UI drawing: the header, the four knob cards, the footer (steps + engine / preset / page)
@@ -1429,13 +1428,15 @@ static void draw_splash(void)
     {
         static const uint16_t PAL[4] = {0, 0x52AAu, 0xAD55u, 0xFFFFu};
         uint32_t by, bx;
+        cv_begin(96, 60, T_RAISE);
         for (by = 0; by < 60u; by++) {
             for (bx = 0; bx < 96u; bx++) {
                 uint8_t lvl = (DR0GO_BOAR_96x60_AA[by][bx >> 2] >> (6u - 2u * (bx & 3u))) & 3u;
                 if (lvl)
-                    lcd_fill(72 + (int32_t)bx, 88 + (int32_t)by, 1, 1, PAL[lvl]);
+                    cv_rect((int32_t)bx, (int32_t)by, 1, 1, PAL[lvl]);
             }
         }
+        cv_blit(72, 88);
     }
     lcd_sync();
 }
@@ -1661,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.0.3: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.0.4: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1753,11 +1754,13 @@ static void ui_draw_page(uint32_t counting)
     if (ui.force)
         draw_frame();
 if (dr0go_splash_frames && !fm1_in.buttons) {
-        if (dr0go_splash_frames == 34u)
+        if (dr0go_splash_frames == 18u)
             draw_splash();
         dr0go_splash_frames--;
-        if (!dr0go_splash_frames)
+        if (!dr0go_splash_frames) {
             ui.force = 1;
+            ui.graph_sig = 0;
+        }
         return;
     }
     dr0go_splash_frames = 0;
