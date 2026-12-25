@@ -1661,7 +1661,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.0.2: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.0.3: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1753,8 +1753,11 @@ static void ui_draw_page(uint32_t counting)
     if (ui.force)
         draw_frame();
 if (dr0go_splash_frames && !fm1_in.buttons) {
+        if (dr0go_splash_frames == 34u)
+            draw_splash();
         dr0go_splash_frames--;
-        draw_splash();
+        if (!dr0go_splash_frames)
+            ui.force = 1;
         return;
     }
     dr0go_splash_frames = 0;
