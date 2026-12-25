@@ -1,4 +1,4 @@
-- **Piano Roll Scale Spread (`D#4` / `GLO + D#4` — `v3.0.7`):** 5° tasto nero illuminato sul Piano Roll; cicla tutte le 15 scale + `CHR` rimappando non-distruttivamente i gradi melodici.
-- **Encoder Scattanti Turbo-Boost (`v3.0.7`):** accelerazione encoder attiva di default (`ACC_GAP=90`, `ACC_RATE=110`, cap `12x`).
-- **Motore DSP `EMI` (`eng_emi.c` — `v3.0.7`):** 15° motore polifonico ispirato a Émilie Gillet con 6 modelli (`AGNUS`, `VADUAL`, `WVSHP`, `FM2OP`, `SUPERS`, `STRING`) e 16 preset (inclusi `AGNUS DEI`, `BASIC DUB`, `DETROIT 9`, `WARM PAD`, `JUNO STRG`, `DUB CLOUD`, `RINGS PLK`, `UK BASS`).
-- **Granular Particle Echo `GRAIN` (`dr0go_ins.c` — `v3.0.7`):** nuovo effetto in `INSERT FX` (`[FX]` Click 3 -> `INSRT`, 1 per traccia) con doppio grano sfalsato su buffer da 2048 sample (`SIZE`, `PTCH` shimmer/reverse, `FDBK`).
+- **Piano Roll Scale Spread (`D#4` / `GLO + D#4` — `v3.0.8`):** 5° tasto nero illuminato sul Piano Roll; cicla tutte le 15 scale + `CHR` rimappando non-distruttivamente i gradi melodici.
+- **Encoder Scattanti Turbo-Boost (`v3.0.8`):** accelerazione encoder attiva di default (`ACC_GAP=90`, `ACC_RATE=110`, cap `12x`).
+- **Motore DSP `EMI` (`eng_emi.c` — `v3.0.8`):** 15° motore polifonico ispirato a Émilie Gillet con 6 modelli (`AGNUS`, `VADUAL`, `WVSHP`, `FM2OP`, `SUPERS`, `STRING`) e 16 preset (inclusi `AGNUS DEI`, `BASIC DUB`, `DETROIT 9`, `WARM PAD`, `JUNO STRG`, `DUB CLOUD`, `RINGS PLK`, `UK BASS`).
+- **Granular Particle Echo `GRAIN` (`dr0go_ins.c` — `v3.0.8`):** nuovo effetto in `INSERT FX` (`[FX]` Click 3 -> `INSRT`, 1 per traccia) con doppio grano sfalsato su buffer da 2048 sample (`SIZE`, `PTCH` shimmer/reverse, `FDBK`).

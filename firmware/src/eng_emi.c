@@ -89,20 +89,20 @@ static void emi_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const v
             raw = saw1 + (pls2 >> 1);
             e->ph[vi][0] += inc0; e->ph[vi][1] += inc1;
         } else if (mode == 2) {
-            int32_t sinv = osc_sine(e->ph[vi][0]);
-            int32_t gain = 16384 + timb * 360 + ((ev * env_amt) >> 8);
+            int32_t sinv = clamp(osc_sine(e->ph[vi][0]) >> 1, -32767, 32767);
+            int32_t gain = clamp(16384 + timb * 240 + ((ev * env_amt) >> 9), 16384, 56000);
             int32_t wf = (sinv * gain) >> 14;
-            while (wf > 16384 || wf < -16384) {
-                if (wf > 16384) wf = 32768 - wf;
-                else if (wf < -16384) wf = -32768 - wf;
-            }
-            raw = wf;
+            if (wf > 16384) wf = 32768 - wf;
+            else if (wf < -16384) wf = -32768 - wf;
+            if (wf > 16384) wf = 32768 - wf;
+            else if (wf < -16384) wf = -32768 - wf;
+            raw = clamp(wf, -16384, 16384);
             e->ph[vi][0] += inc0;
         } else if (mode == 3) {
-            int32_t idx = (timb * 280) + ((ev * env_amt * 2) >> 7);
-            int32_t mod = osc_sine(e->ph[vi][1] + (uint32_t)(e->z1[vi] << 12));
+            int32_t idx = clamp((timb * 220) + ((ev * env_amt) >> 7), 0, 32767);
+            int32_t mod = clamp(osc_sine(e->ph[vi][1] + (uint32_t)(e->z1[vi] * 4096)) >> 1, -32767, 32767);
             e->z1[vi] = mod >> 2;
-            raw = osc_sine(e->ph[vi][0] + (uint32_t)(mod * idx));
+            raw = osc_sine(e->ph[vi][0] + (uint32_t)(mod * idx)) >> 1;
             e->ph[vi][0] += inc0;
             e->ph[vi][1] += (timb > 64) ? inc4 : inc3;
         } else if (mode == 4) {
