@@ -392,6 +392,34 @@ static void mono_remove(track_t *t, uint32_t note)
     t->nmono = (uint8_t)k;
 }
 
+static void midi_out_event(uint32_t pkt);
+static uint32_t trk_index(const track_t *t);
+static uint32_t trk_midi_ch(uint32_t i);
+static uint8_t dr0go_mchord_mode[NTRK] = {0};
+
+static void dr0go_midi_chord_out(uint32_t ti, uint32_t mc, uint32_t note, uint32_t vel, int on)
+{
+    static const int8_t IV[5][5] = {
+        {0, -1, -1, -1, -1},
+        {0,  3,  7, 10, -1},
+        {0,  3,  7, 10, 14},
+        {0,  5,  7, 12, -1},
+        {0,  7, 12, -1, -1},
+    };
+    uint32_t mode = ti < NTRK ? (uint32_t)dr0go_mchord_mode[ti] % 5u : 0u;
+    uint32_t j;
+    for (j = 0; j < 5u; j++) {
+        int8_t d = IV[mode][j];
+        if (d < 0) break;
+        uint32_t nn = note + (uint32_t)d;
+        if (nn > 127u) continue;
+        if (on)
+            midi_out_event(0x09u | (0x90u | mc) << 8 | nn << 16 | vel << 24);
+        else
+            midi_out_event(0x08u | (0x80u | mc) << 8 | nn << 16);
+    }
+}
+
 static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
 {
     uint32_t any = 0, i, mode = trk_vmode(t);
@@ -407,7 +435,8 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
         t->xp_vel[i] = (uint8_t)vel;
         return;
     }
-    vel = mod_note(t, note, vel);                       /* the matrix's VEL / KEY / RAND (1.5.6: VEL as a destination) */
+    vel = mod_note(t, note, vel);
+    dr0go_midi_chord_out(trk_index(t), trk_midi_ch(trk_index(t)), note, vel, 1);                       /* the matrix's VEL / KEY / RAND (1.5.6: VEL as a destination) */
     for (i = 0; i < NVOICE; i++)
         any |= t->v[i].gate;
     if (!any) {                                        /* fresh phrase: LFO retrigger (TRIG NOTE) and fade */
@@ -441,6 +470,7 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
 
 static void trk_note_off(track_t *t, uint32_t note)
 {
+    dr0go_midi_chord_out(trk_index(t), trk_midi_ch(trk_index(t)), note, 0, 0);
     uint32_t i, k = 0, mode = trk_vmode(t);
     for (i = 0; i < t->xp_n; i++)                       /* not sounding yet (engine switch): forget it */
         if (t->xp_note[i] != note) {
@@ -474,6 +504,7 @@ static void trk_note_off(track_t *t, uint32_t note)
 
 static void trk_all_off(track_t *t)
 {
+    midi_out_event(0x0Bu | (0xB0u | trk_midi_ch(trk_index(t))) << 8 | 123u << 16);
     uint32_t i;
     for (i = 0; i < NVOICE; i++) {
         t->v[i].gate = 0;

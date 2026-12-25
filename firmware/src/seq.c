@@ -764,30 +764,7 @@ static __attribute__((noinline)) void perf_key_remap(void)
 
 /* key k plays kb_note[k] on track t: its chord (chord.c; the note alone with CHRD OFF). A note another key
  * holds already sounds: it is not started again (nor sent to MIDI OUT); the key keeps its notes */
-static uint8_t dr0go_mchord_mode[NTRK] = {0};
 
-static void dr0go_midi_chord_out(uint32_t ti, uint32_t mc, uint32_t note, uint32_t vel, int on)
-{
-    static const int8_t IV[5][5] = {
-        {0, -1, -1, -1, -1},
-        {0,  3,  7, 10, -1},
-        {0,  3,  7, 10, 14},
-        {0,  5,  7, 12, -1},
-        {0,  7, 12, -1, -1},
-    };
-    uint32_t mode = ti < NTRK ? (uint32_t)dr0go_mchord_mode[ti] % 5u : 0u;
-    uint32_t j;
-    for (j = 0; j < 5u; j++) {
-        int8_t d = IV[mode][j];
-        if (d < 0) break;
-        uint32_t nn = note + (uint32_t)d;
-        if (nn > 127u) continue;
-        if (on)
-            midi_out_event(0x09u | (0x90u | mc) << 8 | nn << 16 | vel << 24);
-        else
-            midi_out_event(0x08u | (0x80u | mc) << 8 | nn << 16);
-    }
-}
 
 static void key_on(uint32_t k, track_t *t)
 {
@@ -799,7 +776,6 @@ static void key_on(uint32_t k, track_t *t)
         if (midi_local_held(t, x))
             continue;
         input_on(t, x, vel);
-        dr0go_midi_chord_out(trk_index(t), mc, x, vel, 1);
     }
     in_key = 0;
     kb_chn[k] = (uint8_t)n;
@@ -816,7 +792,6 @@ static void key_off(uint32_t k, track_t *t)
         if (midi_local_held(t, x))
             continue;
         input_off(t, x);
-        dr0go_midi_chord_out(trk_index(t), mc, x, 0, 0);
     }
 }
 
