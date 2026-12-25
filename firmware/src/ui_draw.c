@@ -1751,18 +1751,20 @@ static void ui_draw_page(uint32_t counting)
         page_entered();
     }
     cursor_fix();
-    if (ui.force)
-        draw_frame();
-if (dr0go_splash_frames && !fm1_in.buttons) {
+    if (dr0go_splash_frames && !fm1_in.buttons) {
         if (dr0go_splash_frames == 18u)
             draw_splash();
         dr0go_splash_frames--;
         if (!dr0go_splash_frames) {
+            lcd_fill(0, 0, 240, 240, T_BG);
+            lcd_sync();
             ui.force = 1;
             ui.graph_sig = 0;
         }
         return;
     }
+    if (ui.force)
+        draw_frame();
     dr0go_splash_frames = 0;
     felucca_dbg.stage = 3;
     draw_head();
