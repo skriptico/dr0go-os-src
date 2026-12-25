@@ -2,3 +2,4 @@
 - **Encoder Scattanti Turbo-Boost (`v3.0.9`):** accelerazione encoder attiva di default (`ACC_GAP=90`, `ACC_RATE=110`, cap `12x`).
 - **Motore DSP `EMI` (`eng_emi.c` — `v3.0.9`):** 15° motore polifonico ispirato a Émilie Gillet con 6 modelli (`AGNUS`, `VADUAL`, `WVSHP`, `FM2OP`, `SUPERS`, `STRING`) e 16 preset (inclusi `AGNUS DEI`, `BASIC DUB`, `DETROIT 9`, `WARM PAD`, `JUNO STRG`, `DUB CLOUD`, `RINGS PLK`, `UK BASS`).
 - **Granular Particle Echo `GRAIN` (`dr0go_ins.c` — `v3.0.9`):** nuovo effetto in `INSERT FX` (`[FX]` Click 3 -> `INSRT`, 1 per traccia) con doppio grano sfalsato su buffer da 2048 sample (`SIZE`, `PTCH` shimmer/reverse, `FDBK`).
+- **Prossimo Task (Santo Stefano):** Recuperare e liberare la piena funzionalità nativa di `OCT+` / `OCT-` (cambio ottava tastiera e navigazione pagine) evitando conflitti/blocchi con il Vinyl Sync.
