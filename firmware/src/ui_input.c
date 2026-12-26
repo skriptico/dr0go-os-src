@@ -1930,7 +1930,7 @@ static void ui_input(void)
     layer_keys(lkeys);
     for (k = 0; k < 4u; k++)
         if (ks[k]) {
-            if (dr0go_modal_t) { dr0go_modal_t = 0; ui.force = 1; ui.graph_sig = 0; }
+            if (dr0go_modal_until) { dr0go_modal_until = 0u; ui.force = 1; ui.graph_sig = 0; }
             layer_knob(k, ks[k]);
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

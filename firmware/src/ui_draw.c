@@ -1662,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.1.2: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.1.4: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1688,7 +1688,9 @@ static void dr0go_draw_seq_page_badge(void) {
 static void dr0go_draw_modal(void)
 {
     static uint8_t was_open = 0;
-    if (!dr0go_modal_t) {
+    uint32_t rem = (dr0go_modal_until > fm1_ms) ? (dr0go_modal_until - fm1_ms) : 0u;
+    if (!rem || rem > 1200u) {
+        dr0go_modal_until = 0u;
         if (was_open) {
             was_open = 0;
             ui.force = 1;
@@ -1697,7 +1699,6 @@ static void dr0go_draw_modal(void)
         return;
     }
     was_open = 1;
-    dr0go_modal_t--;
 
     /* Riquadro modale centrale ad alto contrasto */
     lcd_fill(12, 80, 216, 78, T_THEME);
@@ -1730,7 +1731,7 @@ static void dr0go_draw_modal(void)
     }
 
     /* Barra timer residuo in basso */
-    uint32_t bar_w = ((uint32_t)dr0go_modal_t * 204u) / 30u;
+    uint32_t bar_w = (rem * 204u) / 850u;
     if (bar_w > 0)
         lcd_fill(18, 149, bar_w, 2, T_THEME);
 }

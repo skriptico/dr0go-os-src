@@ -457,7 +457,7 @@ static uint32_t page_first(uint32_t fam)
 
 static char dr0go_modal_a[24];
 static char dr0go_modal_b[24];
-static uint8_t dr0go_modal_t;
+static uint32_t dr0go_modal_until;
 
 static void dr0go_modal_show(const char *a, const char *b)
 {
@@ -467,7 +467,7 @@ static void dr0go_modal_show(const char *a, const char *b)
         return;
     str_cpy(dr0go_modal_a, a, sizeof dr0go_modal_a);
     str_cpy(dr0go_modal_b, b ? b : "", sizeof dr0go_modal_b);
-    dr0go_modal_t = 30u;
+    dr0go_modal_until = fm1_ms + 850u;
 }
 
 /* transient message in the top bar, right of the transport and the BPM: a + b */
