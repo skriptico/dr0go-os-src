@@ -2304,7 +2304,7 @@ static void ui_input(void)
         uint32_t active_mask = !((song.rec >> song.sel) & 1u) ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
-        play_cmd_prev = play_cmd_now;
+        play_cmd_prev = (notes & PLAY_CMD_MASK);
         if (play_cmd_edge && !chain_busy()) {
             if (play_cmd_edge & (1u << 1)) dr0go_pat_reverse(TSEL);
             else if (play_cmd_edge & (1u << 3)) dr0go_pat_invert(TSEL);
