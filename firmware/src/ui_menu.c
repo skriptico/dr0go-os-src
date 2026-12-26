@@ -36,6 +36,12 @@ static void draw_about_qr(int32_t x, int32_t y)
 enum { MC_TEXT, MC_TITLE, MC_URL };
 typedef struct { const char *text; uint8_t kind; } menu_credit_t;
 static const menu_credit_t MENU_CREDITS[] = {
+    {"DR0GO-OS (v3.2.0)", MC_TITLE},
+    {"Giacomo (skriptico@gmail.com) & Gemini", MC_TEXT},
+    {"KETCH, EMI, 4-Grain FX, Turing SR, Vinyl Sync & Cinghialino UI / GPL-3.0", MC_TEXT},
+    {"https://github.com", MC_URL},
+    {"https://github.io", MC_URL},
+    {"", MC_TEXT},
     {"H\xFCgelton Instruments", MC_TITLE},  /* Felucca's own: above; these are ours too */
     {"Leo Kuroshita", MC_TEXT},
     {"The DRUM engine: GPL-3.0", MC_TEXT},
@@ -122,7 +128,7 @@ static int32_t menu_document(int32_t y, int draw)
 {
     uint32_t i;
     if (draw) {
-        cv_text(6, y + 2, &AF_L, "ROCCO-OS", T_THEME);
+        cv_text(6, y + 2, &AF_L, "DR0GO-OS", T_THEME);
         cv_text(6, y + 38, &AF_S, "Multi-engine synthesizer", T_TEXT);
         cv_text(6, y + 58, &AF_M, FELUCCA_VERSION, T_THEME);
         cv_text_r(232, y + 61, &AF_S, __DATE__, T_MID, T_BG);
