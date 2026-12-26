@@ -118,40 +118,70 @@ static __attribute__((noinline)) void ins_dr0go(ins_t *s, const track_t *t, int3
             b[i] = pf_mix(x, y, s->w);
         }
     } else if (s->type == IT_GRAIN) {
-        /* GRAIN: Dual-Tap Overlapping Granular Particle Cloud (2048-sample buffer, ~46ms) */
-        uint32_t glen = 256u + ((uint32_t)a * 1664u >> 7); /* 256..1920 samples (~6..44ms) */
-        uint32_t half = glen >> 1;
-        if (!half) half = 1u;
-        uint32_t rate_q8 = (bp < 28) ? 128u : (bp < 56) ? 256u : (bp < 88) ? 384u : 512u;
-        int32_t rev_dir = (bp >= 108) ? -1 : 1;
-        int32_t fbk = (c * 28500) >> 7;
+        /* GRAIN: 4-Grain Overlapping Granular Pitch-Cloud & Silky Shimmer (2048-sample ring) */
+        static const uint32_t ph_off[4] = {0x00000000u, 0x40000000u, 0x80000000u, 0xC0000000u};
+        static const int32_t tap_spread[4] = {48, 180, 340, 500};
+        static const int32_t detune_q8[4] = {0, 2, -2, 3};
+
+        /* glen max 1350 + tap_spread max 500 = 1850 < 1950: zero clamp wall a 2x pitch */
+        uint32_t glen = 256u + (((uint32_t)a * 1094u) >> 7); /* 256..1350 samples (~5.8..30.6 ms) */
+        uint32_t ph_inc = (uint32_t)(0x100000000ULL / (uint64_t)glen);
+        /* Pitch ratio Q8: <26 = -1 Oct (128), <52 = -5th (192), <77 = Cloud 1x (256), <103 = +5th (384), <118 = +1 Oct (512), >=118 = Reverse */
+        int32_t rate_q8 = (bp < 26) ? 128 : (bp < 52) ? 192 : (bp < 77) ? 256 : (bp < 103) ? 384 : (bp < 118) ? 512 : -256;
+        int32_t fbk_scale = (rate_q8 > 256) ? 20500 : 24500;
+        int32_t fbk = (c * fbk_scale) >> 7;
+        int32_t damp_k = (rate_q8 > 256) ? 10500 : 17500;
+        uint32_t ph_old = s->ph;
+
+        for (uint32_t g = 0; g < 4u; g++) {
+            if (s->px[g] < (24 << 8) || s->px[g] > (1920 << 8))
+                s->px[g] = (tap_spread[g] + (int32_t)(glen >> 2)) << 8;
+        }
+
         for (i = 0; i < n; i++) {
             int32_t x = b[i];
             s->w += clamp(tw - s->w, -SL_SLOPE, SL_SLOPE);
 
-            /* Grano A */
-            uint32_t pos1 = (s->ph >> 8) % glen;
-            int32_t win1 = (pos1 < half) ? (int32_t)((pos1 << 15) / half)
-                                         : (int32_t)(((glen - pos1) << 15) / half);
-            int32_t off1 = rev_dir > 0 ? (int32_t)pos1 : (int32_t)(glen - 1u - pos1);
-            uint32_t ridx1 = (uint32_t)((int32_t)s->wp - 1 - off1) & (IL_LEN - 1u);
-            int32_t g1 = mulq15((int32_t)s->line[ridx1] << 3, win1);
+            uint32_t ph_cur = ph_old + ph_inc;
+            int32_t g_acc = 0;
 
-            /* Grano B sfalsato di mezza finestra per nuvola continua e densa */
-            uint32_t pos2 = (pos1 + half) % glen;
-            int32_t win2 = (pos2 < half) ? (int32_t)((pos2 << 15) / half)
-                                         : (int32_t)(((glen - pos2) << 15) / half);
-            int32_t off2 = rev_dir > 0 ? (int32_t)pos2 : (int32_t)(glen - 1u - pos2);
-            uint32_t ridx2 = (uint32_t)((int32_t)s->wp - 1 - off2 - (int32_t)half) & (IL_LEN - 1u);
-            int32_t g2 = mulq15((int32_t)s->line[ridx2] << 3, win2);
+            for (uint32_t g = 0; g < 4u; g++) {
+                uint32_t p_prev = (ph_old + ph_off[g]) >> 16;
+                uint32_t p_now = (ph_cur + ph_off[g]) >> 16;
 
-            int32_t g_sum = g1 + g2;
-            s->line[s->wp] = (int16_t)clamp((x >> 2) + softclip(mulq15(g_sum >> 2, fbk)), -32767, 32767);
+                if (p_now < p_prev) {
+                    int32_t base_d = (rate_q8 > 256) ? (int32_t)(glen + (uint32_t)tap_spread[g]) : tap_spread[g];
+                    s->px[g] = clamp(base_d, 32, 1880) << 8;
+                }
+
+                int32_t g_rate = rate_q8 + detune_q8[g];
+                int32_t d_q8 = clamp(s->px[g] + (256 - g_rate), 24 << 8, 1950 << 8);
+                s->px[g] = d_q8;
+
+                uint32_t di = (uint32_t)d_q8 >> 8;
+                int32_t fr = (int32_t)((d_q8 & 0xFF) << 7);
+                uint32_t ra = ((uint32_t)s->wp - di) & (IL_LEN - 1u);
+                uint32_t rb = (ra - 1u) & (IL_LEN - 1u);
+                int32_t vg = ((int32_t)s->line[ra] + ((((int32_t)s->line[rb] - (int32_t)s->line[ra]) * fr) >> 15)) << 2;
+
+                int32_t win = (p_now < 32768u) ? (int32_t)p_now : (int32_t)(65535u - p_now);
+                g_acc += mulq15(vg, win);
+            }
+
+            ph_old = ph_cur;
+            int32_t g_sum = g_acc >> 1;
+
+            s->lp1 += ((g_sum - s->lp1) * damp_k) >> 16;
+            s->dc += ((g_sum << 8) - s->dc) >> 9;
+            int32_t g_clean = g_sum - (s->dc >> 8);
+
+            s->line[s->wp] = (int16_t)clamp((x >> 2) + softclip(mulq15(s->lp1 >> 2, fbk)), -32767, 32767);
             s->wp = (uint16_t)((s->wp + 1u) & (IL_LEN - 1u));
-            s->ph += rate_q8;
-            int32_t y = softclip((x >> 1) + g_sum);
+
+            int32_t y = softclip((x >> 1) + g_clean);
             b[i] = pf_mix(x, y, s->w);
         }
+        s->ph = ph_old;
     } else {
         int32_t sub_lvl = a * 260;
         int32_t lpk = 700 + bp * 95;
