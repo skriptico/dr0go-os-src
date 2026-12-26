@@ -455,6 +455,21 @@ static uint32_t page_first(uint32_t fam)
     return 0;
 }
 
+static char dr0go_modal_a[24];
+static char dr0go_modal_b[24];
+static uint8_t dr0go_modal_t;
+
+static void dr0go_modal_show(const char *a, const char *b)
+{
+    if (!a || !a[0]) return;
+    if ((a[0] == 'M' && a[1] == 'O' && a[2] == 'D' && a[3] == 'W') ||
+        (a[0] == 'V' && a[1] == 'E' && a[2] == 'L' && a[3] == ' '))
+        return;
+    str_cpy(dr0go_modal_a, a, sizeof dr0go_modal_a);
+    str_cpy(dr0go_modal_b, b ? b : "", sizeof dr0go_modal_b);
+    dr0go_modal_t = 30u;
+}
+
 /* transient message in the top bar, right of the transport and the BPM: a + b */
 static void ui_say(const char *a, const char *b)
 {
@@ -468,6 +483,11 @@ static void ui_say(const char *a, const char *b)
 }
 
 static void ui_message(const char *s) { ui_say(s, ""); }
+static void dr0go_modal_say(const char *a, const char *b)
+{
+    ui_say(a, b);
+    dr0go_modal_show(a, b);
+}
 /* a message led by an icon: its first byte (ui_draw.c draw_head draws the icon, then the words) */
 #define MSG_NOFILE "\x01"                      /* the no-file icon (ICON_X_NOFILE) */
 /* a missing sample (ui_input.c sample_notice): NO SAMPLE (SAMPLE NOT FOUND, the SLICES page's, is 4 px too wide

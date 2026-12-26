@@ -1305,7 +1305,7 @@ static void dr0go_pat_reverse(track_t *t)
     }
     motion_unguard(fg);
     motion_undo_done(t);
-    ui_message("PATTERN REV");
+    dr0go_modal_say("PATTERN", "REVERSED");
     ui.force = 1;
 }
 
@@ -1337,7 +1337,7 @@ static void dr0go_pat_invert(track_t *t)
     }
     motion_unguard(fg);
     motion_undo_done(t);
-    ui_message("MELODY INV");
+    dr0go_modal_say("MELODY", "INVERTED");
     ui.force = 1;
 }
 
@@ -1354,7 +1354,7 @@ static void dr0go_pat_rotate(track_t *t)
     t->step[0] = last;
     motion_unguard(fg);
     motion_undo_done(t);
-    ui_message("SHIFT +1 STEP");
+    dr0go_modal_say("PATTERN", "SHIFT +1 STEP");
     ui.force = 1;
 }
 
@@ -1465,7 +1465,7 @@ static void dr0go_apply_scale(track_t *t, int cycle)
     motion_undo_done(t);
     ui.graph_sig = 0;
     ui.force = 1;
-    ui_say("SCL: ", N_SCALE[sc]);
+    dr0go_modal_say("SCALE SPREAD", N_SCALE[sc]);
 }
 
 static void dr0go_cycle_len(track_t *t)
@@ -1488,7 +1488,7 @@ static void dr0go_cycle_len(track_t *t)
         msg[p2++] = (char)('0' + (next_len % 10u));
         memcpy(msg + p2, " STEPS", 7u);
     }
-    ui_message(msg);
+    dr0go_modal_say("PATTERN LEN", msg);
     ui.force = 1;
 }
 
@@ -1604,7 +1604,7 @@ static void seq_entry(uint32_t pressed)
     }
     motion_unguard(f);
     if (done && dr0go_303_swallow)
-        ui_message("303 ACC+SLIDE");
+        dr0go_modal_say("303 ACID", "ACCENT + SLIDE");
     if (done)
         motion_undo_done(t);                            /* (after the step is in: the undo's after-signature) */
     if (ui.entry_open && !(fm1_in.notes & ~kb_layer)) {
@@ -1930,6 +1930,7 @@ static void ui_input(void)
     layer_keys(lkeys);
     for (k = 0; k < 4u; k++)
         if (ks[k]) {
+            if (dr0go_modal_t) { dr0go_modal_t = 0; ui.force = 1; ui.graph_sig = 0; }
             layer_knob(k, ks[k]);
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;
@@ -2032,7 +2033,7 @@ static void ui_input(void)
                     b[0] = (char)('1' + ui.confirm_trk);
                     ui_say("TRACK ", b);
                 } else {
-                    ui_message("PATTERN CLEARED");
+                    dr0go_modal_say("PATTERN", "CLEARED");
                 }
             }
         } else if (oct & 1u) {
@@ -2117,7 +2118,7 @@ static void ui_input(void)
                 }
             } else if ((fm1_in.buttons & both) == both) {
                 song.octave = 0;
-                ui_message("OCTAVE 0");
+                dr0go_modal_say("KEYBOARD", "OCTAVE 0");
             } else {                                    /* Vinyl Pitch & Nudge gestiti al rilascio/hold sotto */
                 ui.bpm_t = 40;
             }
@@ -2127,7 +2128,7 @@ static void ui_input(void)
             if (!lay) {                                 /* (with FX held: swallowed) */
                 if (!(ui.pg_down & (uint16_t)(1u << id)))
                     dr0go_pg_t0[id] = fm1_ms;
-                if (panel_btn_of(id) == B_ARP && glo && song.playing) { dr0go_fill_trk = (int8_t)song.sel; ui_message("FILL: RATCHET 3x"); }
+                if (panel_btn_of(id) == B_ARP && glo && song.playing) { dr0go_fill_trk = (int8_t)song.sel; dr0go_modal_say("LIVE FILL", "RATCHET 3X"); }
                 ui.pg_down |= (uint16_t)(1u << id);
             }
             break;
@@ -2149,7 +2150,7 @@ static void ui_input(void)
                     };
                     uint8_t m = (uint8_t)((dr0go_mchord_mode[song.sel] + 1u) % 5u);
                     dr0go_mchord_mode[song.sel] = m;
-                    ui_message(MCN[m]);
+                    dr0go_modal_say("MIDI OUT", MCN[m]);
                     ui.force = 1;
                     continue;
                 }
@@ -2159,21 +2160,21 @@ static void ui_input(void)
                     dr0go_lfo_macro[song.sel] = m;
                     lt->p[P_LD_PIT] = lt->p[P_LD_FLT] = lt->p[P_LD_SHP] = lt->p[P_LD_AMP] = 0;
                     lt->p[P_LFADE] = 0;
-                    if (m == 1u) { lt->p[P_LRATE] = 78; lt->p[P_LWAVE] = 0; lt->p[P_LD_FLT] = 54; lt->p[P_LD_SHP] = 22; ui_message("LFO: ACID WOBBLE"); }
-                    else if (m == 2u) { lt->p[P_LRATE] = 54; lt->p[P_LWAVE] = 0; lt->p[P_LD_SHP] = 58; lt->p[P_LD_FLT] = 20; ui_message("LFO: TIMBRE MORPH"); }
-                    else if (m == 3u) { lt->p[P_LRATE] = 68; lt->p[P_LWAVE] = 0; lt->p[P_LFADE] = 36; lt->p[P_LD_PIT] = 18; ui_message("LFO: TAPE VIBRATO"); }
-                    else { ui_message("LFO: OFF"); }
+                    if (m == 1u) { lt->p[P_LRATE] = 78; lt->p[P_LWAVE] = 0; lt->p[P_LD_FLT] = 54; lt->p[P_LD_SHP] = 22; dr0go_modal_say("LFO QUICK", "ACID WOBBLE"); }
+                    else if (m == 2u) { lt->p[P_LRATE] = 54; lt->p[P_LWAVE] = 0; lt->p[P_LD_SHP] = 58; lt->p[P_LD_FLT] = 20; dr0go_modal_say("LFO QUICK", "TIMBRE MORPH"); }
+                    else if (m == 3u) { lt->p[P_LRATE] = 68; lt->p[P_LWAVE] = 0; lt->p[P_LFADE] = 36; lt->p[P_LD_PIT] = 18; dr0go_modal_say("LFO QUICK", "TAPE VIBRATO"); }
+                    else { dr0go_modal_say("LFO QUICK", "LFO: OFF"); }
                     ui.force = 1;
                     continue;
                 }
                 if (pb == B_ARP && glo && song.playing) {
-                    ui_message("FILL: RATCHET 3x");
+                    dr0go_modal_say("LIVE FILL", "RATCHET 3X");
                     continue;
                 }
                 if (pb == B_SEQ && glo && !ui.home && !ui.menu && !ui.confirm && cur_page()->graph == GR_ROLL) {
                     if (dr0go_page_loop_trk == (int8_t)song.sel) {
                         dr0go_page_loop_trk = -1;
-                        ui_message("PAGE LOOP: OFF");
+                        dr0go_modal_say("PAGE LOOP", "OFF");
                     } else if (TSEL->p[P_SLEN] > 16) {
                         char msg[20] = "PAGE LOOP: PG 1";
                         dr0go_page_loop_trk = (int8_t)song.sel;
@@ -2215,7 +2216,7 @@ static void ui_input(void)
     } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (roll_on() && !chain_busy() && !seq_counting()) {
-        if ((!song.playing && ((song.rec >> song.sel) & 1u)) || (song.playing && !live_rec_sel()))
+        if (!live_rec_sel())
             dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
         else
             dr0go_step_cmd_mask = (1u << 10);
@@ -2248,7 +2249,7 @@ static void ui_input(void)
                 for (k2 = 0; k2 < NTRK; k2++) if (!trk[k2].p[P_MUTE]) unmuted++;
                 if (unmuted == 1u && !trk[ti].p[P_MUTE]) {
                     for (k2 = 0; k2 < NTRK; k2++) trk[k2].p[P_MUTE] = 0;
-                    ui_message("UNSOLO ALL");
+                    dr0go_modal_say("MIXER", "UNSOLO ALL");
                 } else {
                     for (k2 = 0; k2 < NTRK; k2++) trk[k2].p[P_MUTE] = (int16_t)(k2 == ti ? 0 : 1);
                     memcpy(msg, "SOLO: TRK 1", 12u);
@@ -2298,7 +2299,7 @@ static void ui_input(void)
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
         static uint32_t play_cmd_prev = 0u;
         const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
-        uint32_t active_mask = song.playing ? PLAY_CMD_MASK : (1u << 10);
+        uint32_t active_mask = !live_rec_sel() ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
         play_cmd_prev = play_cmd_now;
@@ -2309,8 +2310,7 @@ static void ui_input(void)
             else if (play_cmd_edge & (1u << 8)) dr0go_cycle_len(TSEL);
             else if (play_cmd_edge & (1u << 10)) dr0go_apply_scale(TSEL, !(fm1_in.buttons & (1u << panel.btn[B_GLO])));
         }
-        if (dr0go_step_cmd_mask == (1u << 10))
-            notes &= ~(1u << 10);
+        notes &= ~active_mask;
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;
                                                          * unarmed keys only play */
             ui.entry_open = 0;

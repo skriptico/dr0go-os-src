@@ -1662,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.0.9: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.1.1: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1683,6 +1683,56 @@ static void dr0go_draw_seq_page_badge(void) {
     cv_begin(36, 14, T_BG);
     cv_text(2, 0, &AF_S, b, 0xFFFFu);
     cv_blit(176, 5);
+}
+
+static void dr0go_draw_modal(void)
+{
+    static uint8_t was_open = 0;
+    if (!dr0go_modal_t) {
+        if (was_open) {
+            was_open = 0;
+            ui.force = 1;
+            ui.graph_sig = 0;
+        }
+        return;
+    }
+    was_open = 1;
+    dr0go_modal_t--;
+
+    /* Riquadro modale centrale ad alto contrasto */
+    lcd_fill(12, 80, 216, 78, T_THEME);
+    lcd_fill(14, 82, 212, 74, 0x0000u);
+    lcd_fill(16, 84, 208, 70, 0x1082u);
+
+    /* Mini Cinghialino HD 48x30 campionato 2:1 dalla bitmap 96x60 */
+    {
+        const uint16_t PAL[4] = {0, 0x39E7u, 0x7BEFu, T_THEME};
+        uint32_t by, bx;
+        cv_begin(48, 30, 0x1082u);
+        for (by = 0; by < 30u; by++) {
+            uint32_t sy = by * 2u;
+            for (bx = 0; bx < 48u; bx++) {
+                uint32_t sx = bx * 2u;
+                uint8_t lvl = (DR0GO_BOAR_96x60_AA[sy][sx >> 2] >> (6u - 2u * (sx & 3u))) & 3u;
+                if (lvl)
+                    cv_px[by * 48u + bx] = PAL[lvl];
+            }
+        }
+        cv_blit(18, 104);
+    }
+
+    /* Titolo e sottotitolo ben leggibili a destra del Cinghialino */
+    if (dr0go_modal_b[0]) {
+        draw_text_box(76, 93, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
+        draw_text_box(76, 117, 142, &AF_M, dr0go_modal_b, T_THEME, 0);
+    } else {
+        draw_text_box(76, 105, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
+    }
+
+    /* Barra timer residuo in basso */
+    uint32_t bar_w = ((uint32_t)dr0go_modal_t * 204u) / 30u;
+    if (bar_w > 0)
+        lcd_fill(18, 149, bar_w, 2, T_THEME);
 }
 
 static void ui_draw(void)
@@ -1792,5 +1842,6 @@ static void ui_draw_page(uint32_t counting)
         for (uint32_t qi = 0; qi < NTRK; qi++) trk[qi].p[P_QUANT] = 0;
     }
     dr0go_draw_seq_page_badge();
+    dr0go_draw_modal();
     dr0go_draw_bw_glitch();
 }
