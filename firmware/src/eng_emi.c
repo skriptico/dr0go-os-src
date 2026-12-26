@@ -136,7 +136,7 @@ static void emi_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const v
         int32_t u = clamp(raw - fb, -32767, 32767);
         e->lp1[vi] += ((u - e->lp1[vi]) * cut) >> 15;
         e->lp2[vi] += ((e->lp1[vi] - e->lp2[vi]) * cut) >> 15;
-        out[i] = softclip((e->lp2[vi] * 6144) >> 12);
+        out[i] = softclip((e->lp2[vi] * 3200) >> 12);
     }
 }
 

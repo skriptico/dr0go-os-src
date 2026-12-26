@@ -73,7 +73,7 @@ static void pad_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const v
         p->lp1[vi] += ((inp - p->lp1[vi]) * mod_flt) >> 16;
         p->lp2[vi] += ((p->lp1[vi] - p->lp2[vi]) * mod_flt) >> 16;
 
-        int32_t sig = softclip(((p->lp2[vi] * warm) >> 12) * 8400 >> 12);
+        int32_t sig = softclip(((p->lp2[vi] * warm) >> 12) * 3400 >> 12);
         out[i] = mulq15(sig, sw);
 
         p->ph0[vi] += inc0;

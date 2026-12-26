@@ -22,7 +22,7 @@ static void clap_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
         int32_t b = (age < (uint32_t)nb * gap) ? clamp(32767 - (int32_t)((age % gap) * 52u), 0, 32767) : 0;
         int32_t s = mulq15(p->bp1 - p->bp2, clamp(mulq15(snap, b) + (p->env >> 1), 0, 32767));
         if (cr > 0) s = (s >> (cr + 4)) << (cr + 4);
-        out[i] = softclip(((s * drv) >> 12) * 14500 >> 12);
+        out[i] = softclip(((s * drv) >> 12) * 5600 >> 12);
     }
 }
 static const preset_t CLAP_PRESETS[] = {
@@ -57,7 +57,7 @@ static void hh_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         int32_t raw = mulq15(sq, met) + mulq15((int32_t)(h->rng>>16)-32768, nz);
         h->hp += ((raw - h->hp)*hpf)>>16;
         int32_t mod = (int32_t)(((h->ph[5]>>24)*(uint32_t)sh)>>1);
-        out[i] = softclip(((mulq15(raw - h->hp, clamp(e-mod,0,32767))*drv)>>12)*15000>>12);
+        out[i] = softclip(((mulq15(raw - h->hp, clamp(e-mod,0,32767))*drv)>>12)*6000>>12);
     }
 }
 static const preset_t HIHAT_PRESETS[] = {
@@ -117,7 +117,7 @@ static void chord_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         int32_t s_mx = (osc_sine(p->ph[vi][0]) + osc_sine(p->ph[vi][1]) + osc_sine(p->ph[vi][2]) + osc_sine(p->ph[vi][3])) >> 2;
         mx = mulq15(s_mx, 32767 - shp) + mulq15(mx, shp) + mulq15(osc_sine(p->ph[vi][0] >> 1), sub);
         p->lp[vi] += ((mx - p->lp[vi])*flt)>>16;
-        out[i] = softclip(((p->lp[vi]*drv)>>12)*7200>>12);
+        out[i] = softclip(((p->lp[vi]*drv)>>12)*3200>>12);
         p->ph[vi][0]+=i0; p->ph[vi][1]+=i1; p->ph[vi][2]+=i2; p->ph[vi][3]+=i3;
     }
 }

@@ -59,7 +59,7 @@ static void snare_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         int32_t clp  = mulq15(band_nz, mulq15(clap, (se >> 1) + (burst >> 1)));
 
         int32_t mix = shell + wire + clp;
-        out[i] = softclip((((mix * driv) >> 12) * 8192) >> 12);
+        out[i] = softclip((((mix * driv) >> 12) * 4600) >> 12);
         s->ph1[vi] += inc1;
         s->ph2[vi] += inc2;
     }

@@ -43,7 +43,7 @@ static void radio_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         int32_t raw = ssb + mulq15(crack, stat * 250);
         s->lp += ((raw - s->lp) * clamp(flt, 800, 30000)) >> 15;
         s->bp += ((s->lp - s->bp) * clamp(flt >> 1, 400, 16000)) >> 15;
-        out[i] = mulq15(softclip(((s->lp - (s->bp >> 1)) * driv) >> 11), e);
+        out[i] = mulq15(softclip(((s->lp - (s->bp >> 1)) * driv) >> 12), e);
         s->ph[vi] += inc;
         s->bfo_ph[vi] += bfo_inc + (stn_inc >> 6);
     }
