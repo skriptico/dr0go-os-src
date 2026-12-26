@@ -11,7 +11,7 @@ static void clap_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     int32_t pitch_sh = clamp((m->pitch16 + t->p[P_E7] * 12) - (60 << 4), -384, 384);
     int32_t bpf = clamp(3200 + t->p[P_E2] * 160 + pitch_sh * 14, 1500, 28000);
     int32_t dsh = 5 + ((127 - t->p[P_E3]) >> 4);
-    int32_t snap = t->p[P_E4] * 258, drv = 6144 + t->p[P_E5] * 220, cr = t->p[P_E6] >> 4;
+    int32_t snap = t->p[P_E4] * 258, drv = 2600 + t->p[P_E5] * 55, cr = t->p[P_E6] >> 4;
     if (!p->rng) p->rng = 0xC1A98089u;
     for (i = 0; i < n; i++) {
         uint32_t age = p->age++; int32_t e = p->env; e -= (e >> dsh) + 1;
@@ -108,7 +108,7 @@ static void chord_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     };
     uint32_t ci = ((uint32_t)t->p[P_E0] * 12u) >> 7;
     if (ci >= 12u) ci = 11u;
-    int32_t det=1 + (t->p[P_E1] >> 3), shp=t->p[P_E2]*258, sub=t->p[P_E3]*180, flt=3200+t->p[P_E4]*450, drv=4096+t->p[P_E5]*110;
+    int32_t det=1 + (t->p[P_E1] >> 3), shp=t->p[P_E2]*258, sub=t->p[P_E3]*160, flt=3200+t->p[P_E4]*450, drv=2200+t->p[P_E5]*36;
     int32_t bp = clamp(m->pitch16 + t->p[P_E7]*8, 24 << 4, 96 << 4);
     uint32_t i0=pitch_inc(bp+(CH[ci][0]<<4)), i1=pitch_inc(bp+(CH[ci][1]<<4)+det), i2=pitch_inc(bp+(CH[ci][2]<<4)-det), i3=pitch_inc(bp+(CH[ci][3]<<4)+(det>>1));
     for (i = 0; i < n; i++) {

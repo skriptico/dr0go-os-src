@@ -19,7 +19,7 @@ static void snare_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t snap  = t->p[P_E2] * 258;
     int32_t clap  = t->p[P_E3] * 258;
     int32_t dec_sh = 5 + ((127 - t->p[P_E4]) >> 4);
-    int32_t driv  = 4096 + t->p[P_E5] * 170;
+    int32_t driv  = 2400 + t->p[P_E5] * 48;
     int32_t sweep = t->p[P_E6] * 300;
     int32_t tune  = t->p[P_E7] * 8;
     int32_t base_p = clamp(((m->pitch16 + tune) << 4), 24 << 8, 96 << 8);

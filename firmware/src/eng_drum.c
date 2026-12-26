@@ -311,7 +311,7 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
             }
             s = (softclip(d) * mk) >> 15;
         }
-        out[i] += voice_amp(soft_knee(s + (s >> 2), 24000), m, i) << 1;
+        out[i] += voice_amp(soft_knee(s, 28000), m, i);
     }
 }
 
