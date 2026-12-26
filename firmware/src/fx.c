@@ -888,7 +888,7 @@ static const uint16_t ENG_VCOST[NENGINES] = {163, FELUCCA_FM4 ? 181 : 0, 162, 67
 #if FELUCCA_BIAS
                                              195,
 #endif
-                                             85,
+                                             85, 92,
 };
 #endif
 

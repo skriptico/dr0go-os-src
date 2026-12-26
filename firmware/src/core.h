@@ -39,7 +39,7 @@
 #if FELUCCA_BIAS && !FELUCCA_SLICE
 #error "FELUCCA_BIAS needs FELUCCA_SLICE"
 #endif
-#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS + 13)
+#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM + FELUCCA_BIAS + 14)
 #define ENGI_BIAS (13u + FELUCCA_SLICE + FELUCCA_ADPCM)
 #define ENGI_RUNGLER (ENGI_BIAS + 1u)
 #define ENGI_PUNCH (ENGI_BIAS + 2u)
@@ -54,6 +54,7 @@
 #define ENGI_RADIO (ENGI_BIAS + 11u)
 #define ENGI_PADD (ENGI_BIAS + 12u)
 #define ENGI_EMI (ENGI_BIAS + 13u)
+#define ENGI_KETCH (ENGI_BIAS + 14u)
 /* fine giunta giacomella*/
 
 
@@ -425,3 +426,10 @@ static volatile uint32_t fm1_ms;  /* milliseconds since boot (TIMER4-based, TIME
 /* boot-loop guard (main.c): two boots in a row that die in the first 30 s -> UBOOT */
 #define BOOTGUARD_MAGIC 0x42475244u
 struct { uint32_t magic, failed, pending; } bootguard __attribute__((section(".noinit")));
+
+/* DR0GO-OS: Turing Shift Register (Ornament & Crime Hemisphere style) per traccia */
+static uint16_t dr0go_turing_reg[NTRK] = {0xACE1u, 0xBEEFu, 0xCAFEu, 0x1337u};
+static uint8_t dr0go_turing_prob[NTRK] = {0, 0, 0, 0}; /* 0=OFF, 1=LOCK(0%), 2=25%, 3=50%, 4=100% */
+static uint8_t dr0go_turing_len[NTRK] = {16u, 16u, 16u, 16u};
+static uint8_t dr0go_turing_pos[NTRK] = {0, 0, 0, 0};
+static uint8_t dr0go_turing_last_note[NTRK] = {60u, 60u, 60u, 60u};

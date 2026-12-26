@@ -1021,6 +1021,50 @@ static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint
     const engine_t *e = ENGINES[eng_idx(t->eng_req)];
     uint32_t qseq = t->p[P_QUANT] >= QN_SEQ && !(e->keys && e->keys(t, 0) >= 0);
     int32_t qtrn = qseq && t->p[P_QUANT] == QN_SEQT ? t->p[P_TRANS] : 0;
+    uint32_t ti = trk_index(t);
+
+    /* Turing Shift Register (O&C Hemisphere) live override */
+    if (dr0go_turing_prob[ti] && !drum_track(t)) {
+        static const uint8_t PROB_T[5] = {0u, 0u, 32u, 64u, 128u};
+        static const uint8_t T_SCL[16][8] = {
+            {0, 2, 3, 5, 7, 8, 10, 7},
+            {0, 2, 4, 5, 7, 9, 11, 7}, {0, 2, 3, 5, 7, 8, 10, 7}, {0, 2, 3, 5, 7, 9, 10, 7},
+            {0, 2, 4, 5, 7, 9, 10, 7}, {0, 2, 4, 7, 9, 12, 14, 5}, {0, 3, 5, 7, 10, 12, 15, 5},
+            {0, 2, 3, 5, 7, 8, 11, 7}, {0, 1, 3, 5, 7, 8, 10, 7}, {0, 2, 4, 6, 7, 9, 11, 7},
+            {0, 1, 3, 5, 6, 8, 10, 7}, {0, 2, 3, 5, 7, 9, 11, 7}, {0, 3, 5, 6, 7, 10, 12, 6},
+            {0, 2, 4, 6, 8, 10, 12, 6}, {0, 1, 3, 4, 6, 7, 9, 8}, {0, 2, 3, 5, 6, 8, 9, 8},
+        };
+        uint32_t tlen = dr0go_turing_len[ti] ? dr0go_turing_len[ti] : 16u;
+        uint16_t reg = dr0go_turing_reg[ti];
+        if (!(skip & SEQ_REP)) {
+            uint32_t bit = (reg >> (tlen - 1u)) & 1u;
+            uint32_t pth = PROB_T[dr0go_turing_prob[ti] % 5u];
+            if (pth && ((rng() & 127u) < pth))
+                bit ^= 1u;
+            reg = (uint16_t)(((reg << 1) | bit) & 0xFFFFu);
+            dr0go_turing_reg[ti] = reg;
+            dr0go_turing_pos[ti] = (uint8_t)((dr0go_turing_pos[ti] + 1u) % tlen);
+        }
+        uint32_t val = reg & 0x1Fu;
+        uint32_t sc = (uint32_t)(t->p[P_SCALE] & 15);
+        uint32_t dn = T_SCL[sc][7];
+        int32_t root = 48 + (t->p[P_ROOT] % 12) + t->p[P_TRANS];
+        uint32_t deg = val % dn;
+        uint32_t oct = (val / dn) % 2u;
+        int32_t nt = clamp(root + (int32_t)(oct * 12u) + (int32_t)T_SCL[sc][deg], 24, 108);
+        dr0go_turing_last_note[ti] = (uint8_t)nt;
+        t->slide_glide = 0;
+        seq_release(t);
+        if ((reg & 0x8001u) != 0u) {
+            uint32_t tvel = ((reg >> 8) & 1u) ? 116u : 88u;
+            trk_note_on(t, (uint32_t)nt, tvel);
+            t->seq_notes[0] = (uint8_t)nt;
+            t->seq_n = 1;
+            t->seq_off = gate;
+        }
+        t->seq_hold = 0;
+        return;
+    }
     if (!(skip & SEQ_REP)) {
         t->rat_left = 0;
         if ((skip & SEQ_MISS) || (!(skip & SEQ_ROLLED) && seq_miss(t, s, idx))) {

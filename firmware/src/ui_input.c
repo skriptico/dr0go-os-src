@@ -1380,6 +1380,84 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
     ui.force = 1;
 }
 
+static void dr0go_turing_cycle_prob(track_t *t)
+{
+    static const char *const TPN[5] = {
+        "TURING: OFF", "LOCKED (0%)", "PROB: 25%", "PROB: 50%", "CHAOS (100%)"
+    };
+    uint32_t ti = trk_index(t);
+    dr0go_turing_prob[ti] = (uint8_t)((dr0go_turing_prob[ti] + 1u) % 5u);
+    dr0go_modal_say("SHIFT REG", TPN[dr0go_turing_prob[ti]]);
+    ui.force = 1;
+}
+
+static void dr0go_turing_len_or_mutate(track_t *t, int mutate_only)
+{
+    uint32_t ti = trk_index(t);
+    if (mutate_only) {
+        dr0go_turing_reg[ti] ^= (uint16_t)(0x5A3Cu ^ (fm1_ms & 0xFFFFu));
+        dr0go_modal_say("SHIFT REG", "MUTATED SEED");
+    } else {
+        static const uint8_t TLENS[5] = {16u, 8u, 12u, 5u, 7u};
+        uint32_t k, nxt = 0u;
+        for (k = 0; k < 5u; k++) if (TLENS[k] == dr0go_turing_len[ti]) { nxt = (k + 1u) % 5u; break; }
+        dr0go_turing_len[ti] = TLENS[nxt];
+        char msg[16] = "LEN: 16 STEPS";
+        uint8_t lv = dr0go_turing_len[ti];
+        msg[5] = lv >= 10u ? (char)('0' + lv / 10u) : ' ';
+        msg[6] = (char)('0' + lv % 10u);
+        dr0go_modal_say("SHIFT REG", msg);
+    }
+    ui.force = 1;
+}
+
+static void dr0go_turing_capture(track_t *t)
+{
+    static const uint8_t T_SCL[16][8] = {
+        {0, 2, 3, 5, 7, 8, 10, 7},
+        {0, 2, 4, 5, 7, 9, 11, 7}, {0, 2, 3, 5, 7, 8, 10, 7}, {0, 2, 3, 5, 7, 9, 10, 7},
+        {0, 2, 4, 5, 7, 9, 10, 7}, {0, 2, 4, 7, 9, 12, 14, 5}, {0, 3, 5, 7, 10, 12, 15, 5},
+        {0, 2, 3, 5, 7, 8, 11, 7}, {0, 1, 3, 5, 7, 8, 10, 7}, {0, 2, 4, 6, 7, 9, 11, 7},
+        {0, 1, 3, 5, 6, 8, 10, 7}, {0, 2, 3, 5, 7, 9, 11, 7}, {0, 3, 5, 6, 7, 10, 12, 6},
+        {0, 2, 4, 6, 8, 10, 12, 6}, {0, 1, 3, 4, 6, 7, 9, 8}, {0, 2, 3, 5, 6, 8, 9, 8},
+    };
+    uint32_t ti = trk_index(t);
+    uint32_t tlen = dr0go_turing_len[ti] ? dr0go_turing_len[ti] : 16u;
+    uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (plen > NSTEP) plen = NSTEP;
+    uint16_t reg = dr0go_turing_reg[ti];
+    uint32_t sc = (uint32_t)(t->p[P_SCALE] & 15);
+    uint32_t dn = T_SCL[sc][7];
+    int32_t root = 48 + (t->p[P_ROOT] % 12) + t->p[P_TRANS];
+
+    step_undo_take(t, 0);
+    for (uint32_t idx = 0; idx < plen; idx++) {
+        step_t *st = (step_t *)&seq_steps(t)[idx];
+        uint32_t bit = (reg >> (tlen - 1u)) & 1u;
+        reg = (uint16_t)(((reg << 1) | bit) & 0xFFFFu);
+        st->flags = 0;
+        st->hit = st->acc = 0;
+        if ((reg & 0x8001u) != 0u) {
+            uint32_t val = reg & 0x1Fu;
+            uint32_t deg = val % dn;
+            uint32_t oct = (val / dn) % 2u;
+            int32_t nt = clamp(root + (int32_t)(oct * 12u) + (int32_t)T_SCL[sc][deg], 24, 108);
+            st->time = ST_NOTE;
+            st->n = 1;
+            st->note[0] = (uint8_t)nt;
+            st->vel = ((reg >> 8) & 1u) ? 116u : 88u;
+            if (((reg >> 8) & 1u)) st->flags |= SF_ACCENT;
+        } else {
+            st->time = ST_REST;
+            st->n = 0;
+            st->vel = 0;
+        }
+    }
+    dr0go_turing_prob[ti] = 0u;
+    dr0go_modal_say("SHIFT REG", "CAPTURED!");
+    ui.force = 1;
+}
+
 static void dr0go_apply_scale(track_t *t, int cycle)
 {
     static const uint8_t SCL_DEG[16][8] = {
@@ -2221,7 +2299,7 @@ static void ui_input(void)
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (roll_on() && !chain_busy() && !seq_counting()) {
         if (!live_rec_sel())
-            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
+            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17);
         else
             dr0go_step_cmd_mask = (1u << 10);
     } else {
@@ -2302,7 +2380,7 @@ static void ui_input(void)
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
         static uint32_t play_cmd_prev = 0u;
-        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
+        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17);
         uint32_t active_mask = !((song.rec >> song.sel) & 1u) ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
@@ -2313,6 +2391,9 @@ static void ui_input(void)
             else if (play_cmd_edge & (1u << 5)) dr0go_pat_rotate(TSEL);
             else if (play_cmd_edge & (1u << 8)) dr0go_cycle_len(TSEL);
             else if (play_cmd_edge & (1u << 10)) dr0go_apply_scale(TSEL, !(fm1_in.buttons & (1u << panel.btn[B_GLO])));
+            else if (play_cmd_edge & (1u << 13)) dr0go_turing_cycle_prob(TSEL);
+            else if (play_cmd_edge & (1u << 15)) dr0go_turing_len_or_mutate(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
+            else if (play_cmd_edge & (1u << 17)) dr0go_turing_capture(TSEL);
         }
         notes &= ~active_mask;
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;
