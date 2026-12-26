@@ -2216,7 +2216,7 @@ static void ui_input(void)
     } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (roll_on() && !chain_busy() && !seq_counting()) {
-        if (!live_rec_sel())
+        if (!((song.rec >> song.sel) & 1u))
             dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
         else
             dr0go_step_cmd_mask = (1u << 10);
@@ -2299,7 +2299,7 @@ static void ui_input(void)
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
         static uint32_t play_cmd_prev = 0u;
         const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
-        uint32_t active_mask = !live_rec_sel() ? PLAY_CMD_MASK : (1u << 10);
+        uint32_t active_mask = !((song.rec >> song.sel) & 1u) ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
         play_cmd_prev = play_cmd_now;

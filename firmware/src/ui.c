@@ -461,7 +461,7 @@ static uint8_t dr0go_modal_t;
 
 static void dr0go_modal_show(const char *a, const char *b)
 {
-    if (!a || !a[0]) return;
+    if (!a || !a[0] || ((song.rec >> song.sel) & 1u)) return;
     if ((a[0] == 'M' && a[1] == 'O' && a[2] == 'D' && a[3] == 'W') ||
         (a[0] == 'V' && a[1] == 'E' && a[2] == 'L' && a[3] == ' '))
         return;
