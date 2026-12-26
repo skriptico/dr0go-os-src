@@ -26,10 +26,13 @@ Due oscillatori incrociati dentro uno shift-register a 8 bit con feedback XOR e 
 ---
 
 ## 2. Controlli Live & Effetti Su Misura
-* **Vinyl Pitch & Nudge (su `OCT-` / `OCT+`):**
-  * **Tap singolo:** `-1 BPM` / `+1 BPM` permanente.
-  * **Tieni premuto (> 180 ms):** `-4 BPM` / `+4 BPM` temporaneo stile tocco sul bordo del vinile (al rilascio torna al BPM originale).
-  * **`GLO` + `OCT-`/`OCT+`:** cambio ottava classico della tastiera.
+* **Controlli `OCT-` / `OCT+` Contestuali (`v3.1.8`):**
+  * **Da FERMO:** cambio ottava classico della tastiera (`OCT-` + `OCT+` insieme = reset ottava `0`).
+  * **In `PLAY` — Vinyl Pitch & Nudge:**
+    * **Tap singolo (`<= 180 ms`):** `-1 BPM` / `+1 BPM` permanente.
+    * **Tieni premuto (`> 180 ms`):** `-4 BPM` / `+4 BPM` temporaneo stile tocco sul bordo del vinile (al rilascio torna al BPM originale).
+    * **`GLO` + `OCT-`/`OCT+`:** cambio ottava classico anche durante `PLAY`.
+  * **Su Piano Roll / Patterns (o tenendo `ARP`):** Transpose (`±1` semitono, `±12` con `GLO`).
 * **Insert `COMB` (Risonatore Metallico):** `FX` -> `INSERT` -> gira il tipo fino in fondo dopo `RESO`/`FORM`.
 * **Tema `BLOOD`:** `MENU > DISPLAY > THEME > BLOOD`.
 * **Cancellare solo le automazioni (tenendo le note):** Apri `AUTO`, tieni premuto `AUTO` -> premi `CLEAR AUTO`.

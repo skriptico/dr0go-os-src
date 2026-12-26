@@ -47,7 +47,12 @@ Motori: 12 Motori Custom + 314 Preset Factory
 - [FX]: Click 1 [DIST, CHOR, DLY, REV] -> Click 2 SLICER -> Click 3/4 INSERT -> Click 5 DLY -> Click 6 REVERB -> Click 7 CHORUS.
 - [SCL]: Click 1 [ROOT, SCALE, QUANT, TRANS] -> Click 2 CHORD Memory On-Demand (ignorato su DRUM, CLAP, HIHAT, CHORD).
 - [EDIT]: Click 1 EDIT 1 -> Click 2 EDIT 2 -> Click 3/4/5 VOICE 1..3 (+ LANES 1/2 su DRUM).
-- [PLAY]: avvia/ferma | [REC]: arma rec (pallino rosso) | [REC]+[PLAY]: Step-Record | [OCT-/+]: ottava / conferma-annulla.
+- [PLAY]: avvia/ferma | [REC]: arma rec (pallino rosso) | [REC]+[PLAY]: Step-Record
+- [OCT-/+] (Contestuale v3.1.8):
+  * Da FERMO: cambio ottava tastiera (-3..+3); [OCT-]+[OCT+] reset ottava 0.
+  * In PLAY: Vinyl Pitch (tap <= 180ms: +-1 BPM) & Vinyl Nudge (hold > 180ms: +-4 BPM temporaneo stile dito sul vinile); [GLO]+[OCT-/+] cambia ottava anche in PLAY.
+  * Su Piano Roll / Patterns (o tenendo [ARP]): Transpose (+-1 semitono, +-12 con [GLO]).
+  * Nei Menu / Dialoghi: conferma ([OCT+]) / annulla-indietro ([OCT-]).
 
 ## 3. I 12 MOTORI DI SINTESI (314 PRESET FACTORY)
 1. BIAS (50) Acid/Hardtek | 2. RUNGLER (32) Chaos Shift-Reg | 3. PUNCH (32) FM Bass/Donk | 4. FERAL (32) Dual-Swarm | 5. ELDER (32) Evolving Pad | 6. TINY (24) 8-Bit/SID | 7. KICK (32) | 8. SNARE (32) | 9. CLAP (16 Mono +8dB) | 10. HIHAT (16 Mono +8dB, 909-style) | 11. CHORD (16, 12 accordi incl. Min6/Min9/Maj9/Add9) | 12. DRUM (16 Kit x 8 Corsie).
