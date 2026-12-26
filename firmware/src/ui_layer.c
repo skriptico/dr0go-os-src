@@ -329,7 +329,7 @@ static void layer_tap(uint32_t l)
     lys.nv.step_rec = step_record_mask;
     if (l == LAYER_REC) {                               /* REC: arms / disarms (no page); said nothing: no double tap */
         uint32_t idle = !song.playing && !seq_counting() && transport_req != 1u;
-        acted = !rec_tap();
+        acted = !rec_tap(); if (!song.playing) cursor_set(0);
         lys.nv.go = (uint8_t)(idle && transport_req == 1u);
     } else {
         acted = page_tap(LAYERS[l].btn);

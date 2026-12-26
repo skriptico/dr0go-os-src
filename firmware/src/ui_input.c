@@ -1953,8 +1953,10 @@ static void ui_input(void)
     if (rec == BT_TAP && !ui.menu && !ui.confirm && !name_on()) {   /* REC pressed in another layer (REC alone: */
         if (fm1_in.buttons & (1u << panel.btn[B_SEQ]))  /* its layer's tap); nothing in the menu, a dialog or NAME; */
             step_rec_toggle();                          /* SEQ held: STEP REC / LIVE REC (#256) */
-        else
+        else {
             rec_tap();
+            if (!song.playing) cursor_set(0);
+        }
     }
     if ((ui.menu || ui.confirm || name_on()) && ((pressed >> panel.btn[B_PLAY]) & 1u) &&
         (song.playing || chain_busy() || seq_counting()))
