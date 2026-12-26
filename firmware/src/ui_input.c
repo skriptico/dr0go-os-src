@@ -2218,7 +2218,7 @@ static void ui_input(void)
     } else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && (cur_page()->id[0] == P_AMODE || cur_page()->id[0] == P_AOCT)) {
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (roll_on() && !chain_busy() && !seq_counting()) {
-        if (!((song.rec >> song.sel) & 1u))
+        if (!live_rec_sel())
             dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10);
         else
             dr0go_step_cmd_mask = (1u << 10);

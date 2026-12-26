@@ -1662,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.1.4: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.1.5: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1700,12 +1700,10 @@ static void dr0go_draw_modal(void)
     }
     was_open = 1;
 
-    /* Riquadro modale centrale ad alto contrasto */
     lcd_fill(12, 80, 216, 78, T_THEME);
     lcd_fill(14, 82, 212, 74, 0x0000u);
     lcd_fill(16, 84, 208, 70, 0x1082u);
 
-    /* Mini Cinghialino HD 48x30 campionato 2:1 dalla bitmap 96x60 */
     {
         const uint16_t PAL[4] = {0, 0x39E7u, 0x7BEFu, T_THEME};
         uint32_t by, bx;
@@ -1722,7 +1720,6 @@ static void dr0go_draw_modal(void)
         cv_blit(18, 104);
     }
 
-    /* Titolo e sottotitolo ben leggibili a destra del Cinghialino */
     if (dr0go_modal_b[0]) {
         draw_text_box(76, 93, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
         draw_text_box(76, 117, 142, &AF_M, dr0go_modal_b, T_THEME, 0);
@@ -1730,7 +1727,6 @@ static void dr0go_draw_modal(void)
         draw_text_box(76, 105, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
     }
 
-    /* Barra timer residuo in basso */
     uint32_t bar_w = (rem * 204u) / 850u;
     if (bar_w > 0)
         lcd_fill(18, 149, bar_w, 2, T_THEME);
