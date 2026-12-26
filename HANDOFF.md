@@ -1,7 +1,20 @@
-- **Piano Roll Scale Spread (`D#4` / `GLO + D#4` — `v3.1.7`):** 5° tasto nero illuminato sul Piano Roll; cicla tutte le 15 scale + `CHR` rimappando non-distruttivamente i gradi melodici.
-- **Encoder Scattanti Turbo-Boost (`v3.1.7`):** accelerazione encoder attiva di default (`ACC_GAP=90`, `ACC_RATE=110`, cap `12x`).
-- **Motore DSP `EMI` (`eng_emi.c` — `v3.1.7`):** 15° motore polifonico ispirato a Émilie Gillet con 6 modelli (`AGNUS`, `VADUAL`, `WVSHP`, `FM2OP`, `SUPERS`, `STRING`) e 16 preset (inclusi `AGNUS DEI`, `BASIC DUB`, `DETROIT 9`, `WARM PAD`, `JUNO STRG`, `DUB CLOUD`, `RINGS PLK`, `UK BASS`).
-- **Granular Particle Echo `GRAIN` (`dr0go_ins.c` — `v3.1.7`):** nuovo effetto in `INSERT FX` (`[FX]` Click 3 -> `INSRT`, 1 per traccia) con doppio grano sfalsato su buffer da 2048 sample (`SIZE`, `PTCH` shimmer/reverse, `FDBK`).
-- **Prossimo Task (Santo Stefano):** Recuperare e liberare la piena funzionalità nativa di `OCT+` / `OCT-` (cambio ottava tastiera e navigazione pagine) evitando conflitti/blocchi con il Vinyl Sync.
-- **Modali Popup con Cinghialino HD (`ui.c` + `ui_draw.c` + `ui_input.c` — `v3.1.7-wip`):** riquadro modale centrale (bordo singolo `T_THEME`, Cinghialino HD `48x30` campionato 2:1 da `DR0GO_BOAR_96x60_AA`, titolo + sottotitolo con 10 px di aria dal musetto e barra countdown 30 frame) agganciato automaticamente a `ui_say(a, b)` (esclusi `MODW`/`VEL`) con auto-dismiss istantaneo quando si gira un encoder.
-- **Modali Selettive con Cinghialino (`dr0go_modal_say` — `v3.1.7`):** scolleGate da `ui_say()` globale (eliminando qualsiasi popup/loop automatico al boot su `RESTORED` o messaggi di sistema) e collegate esclusivamente alle azioni creative/live (`SCRAMBLE`, `EVOLVE`, `SCALE SPREAD`, `INVERT`, `REVERSE`, `SHIFT`, `303 ACC+SLIDE`, `MIDI CHORD`, `PAGE LOOP`, `LIVE FILL`, `LFO QUICK`, `MIXER MUTE/SOLO`).
+# Dr0go-OS — Handoff Operativo (`v3.1.7`)
+
+## Target & Architettura
+- **Hardware / SoC:** M-VAVE FM-1 (JieLi AC791N / `pi32v2`, fork di Felucca, output in `build/` -> `.bin` / `.fwsc`).
+- **Sorgenti:** `firmware/src/` (`ui_input.c`, `ui.c`, `ui_draw.c`, `ui_graph.c`, `seq.c`, `perform.c`, `dr0go_ins.c`, `eng_emi.c`, `dr0go_boar.h`).
+- **Build:** vedere `BUILDING.md` / `tools/` (toolchain JieLi in `~/.jieli/toolchain`, SDK in `~/fw-AC79_AIoT_SDK`).
+
+## Task Attivo (Santo Stefano)
+- **Fix `OCT+` / `OCT-` vs Vinyl Sync (`firmware/src/ui_input.c`):** recuperare e liberare la piena funzionalità nativa di `OCT+` / `OCT-` (cambio ottava tastiera e navigazione pagine) evitando conflitti/blocchi quando Vinyl Sync è attivo.
+
+## Vincoli Critici (Non Rompere)
+- **Modali Selettive (`dr0go_modal_say`):** lasciarle scollegate da `ui_say()` globale e agganciate **solo** alle 12 azioni creative/live (`SCRAMBLE`, `EVOLVE`, `SCALE SPREAD`, `INVERT`, `REVERSE`, `SHIFT`, `303 ACC+SLIDE`, `MIDI CHORD`, `PAGE LOOP`, `LIVE FILL`, `LFO QUICK`, `MIXER MUTE/SOLO`).
+- **Anti-loop Modali (`v3.1.7`):** mantenere il cooldown hardware `950ms` + debounce `play_cmd_prev`, il render single-shot della modale e la pausa di `draw_graph` (`ui_graph.c`) mentre la modale è visibile durante `PLAY`.
+- **Encoder:** mantenere turbo-boost attivo di default (`ACC_GAP=90`, `ACC_RATE=110`, cap `12x`).
+
+## Moduli Chiusi in `v3.1.7` (Dettagli in `CHANGELOG_v3.1.7.md`)
+- `eng_emi.c` (15° motore polifonico, 6 modelli, 16 preset)
+- `dr0go_ins.c` (`GRAIN` granular particle echo in `INSERT FX`)
+- Piano Roll Scale Spread (`D#4` / `GLO + D#4`, 15 scale + `CHR`)
+- Modali Cinghialino HD (`48x30` da `dr0go_boar.h`, auto-dismiss su encoder)
