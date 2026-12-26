@@ -1662,7 +1662,7 @@ static void style_apply(void)
 
 static void ui_draw_page(uint32_t counting);
 
-/* DR0GO-OS v3.1.6: Zero heavy SVG glitches for 100% tight UI responsiveness */
+/* DR0GO-OS v3.1.7: Zero heavy SVG glitches for 100% tight UI responsiveness */
 static void dr0go_draw_bw_glitch(void) { (void)dr0go_glitch_until; }
 
 
@@ -1699,6 +1699,8 @@ static void dr0go_draw_modal(void)
         return;
     }
     was_open = 1;
+    if (!dr0go_modal_dirty) return;
+    dr0go_modal_dirty = 0u;
 
     lcd_fill(12, 80, 216, 78, T_THEME);
     lcd_fill(14, 82, 212, 74, 0x0000u);
@@ -1727,9 +1729,6 @@ static void dr0go_draw_modal(void)
         draw_text_box(76, 105, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
     }
 
-    uint32_t bar_w = (rem * 204u) / 850u;
-    if (bar_w > 0)
-        lcd_fill(18, 149, bar_w, 2, T_THEME);
 }
 
 static void ui_draw(void)
@@ -1818,7 +1817,7 @@ static void ui_draw_page(uint32_t counting)
     felucca_dbg.stage = 4;
     draw_columns();
     felucca_dbg.stage = 5;
-    draw_graph();
+    if (!(dr0go_modal_until > fm1_ms)) draw_graph();
     if (ui.msg_t && !--ui.msg_t && ui.msg2[0]) {     /* the second message (ui_notices) */
         str_cpy(ui.msg, ui.msg2, sizeof ui.msg);
         ui.msg2[0] = 0;
