@@ -1978,25 +1978,52 @@ static uint32_t btn_hold(uint32_t *t0, uint32_t label, uint32_t now, int hold_ok
 }
 
 /* the quick layers: ui_layer.c (included after this file) */
+static int8_t dr0go_drum_sel_lane[NTRK] = {0, 0, 0, 0};
+
+static void dr0go_drum_track_last_key(void)
+{
+    static const uint8_t K2L[27] = {
+        0, 0, 1, 1, 2, 2, 3, 4, 3, 5, 4, 6, 7,
+        5, 0, 6, 1, 7, 2, 3, 3, 4, 4, 5, 5, 6, 7
+    };
+    if (!drum_track(TSEL) || !fm1_in.notes) return;
+    uint32_t ti = trk_index(TSEL);
+    for (uint32_t i = 0; i < 27u; i++) {
+        if ((fm1_in.notes >> i) & 1u) {
+            dr0go_drum_sel_lane[ti] = (int8_t)K2L[i];
+            break;
+        }
+    }
+}
+
 static int dr0go_drum_pad_hold_knob(uint32_t k, int32_t delta)
 {
-    static const uint8_t LANE_KEY[8] = {7u, 9u, 11u, 12u, 14u, 16u, 17u, 19u};
-    static const char *const LANE_NAME[8] = {
-        "KICK ", "SNARE ", "CLAP ", "HATCL ", "HATOP ", "TOM ", "RIM ", "BELL "
+    static const uint8_t K2L[27] = {
+        0, 0, 1, 1, 2, 2, 3, 4, 3, 5, 4, 6, 7,
+        5, 0, 6, 1, 7, 2, 3, 3, 4, 4, 5, 5, 6, 7
+    };
+    static const char *const LANE_TITLE[8] = {
+        "DRUM KICK", "DRUM SNARE", "DRUM CLAP", "DRUM HATCL",
+        "DRUM HATOP", "DRUM TOM", "DRUM RIM", "DRUM BELL"
     };
     if (!drum_track(TSEL) || lock_held() || ui.menu || ui.confirm) return 0;
     uint32_t keys = fm1_in.notes;
+    uint32_t ti = trk_index(TSEL);
     int lane = -1;
-    for (uint32_t i = 0; i < 8u; i++) {
-        if ((keys >> LANE_KEY[i]) & 1u) { lane = (int)i; break; }
+    for (uint32_t i = 0; i < 27u; i++) {
+        if ((keys >> i) & 1u) { lane = (int)K2L[i]; dr0go_drum_sel_lane[ti] = (int8_t)lane; break; }
+    }
+    /* Anche a dito alzato se siamo nella pagina EDIT 1 (e non in LANES/LANES 2)! */
+    if (lane < 0 && !ui.home && cur_page()->fam == FAM_EDIT &&
+        !(cur_page()->id[0] >= P_LN0 && cur_page()->id[0] <= P_LN7)) {
+        lane = dr0go_drum_sel_lane[ti] & 7;
     }
     if (lane < 0) return 0;
-    uint32_t ti = trk_index(TSEL);
     char buf[16];
     int32_t nv = 0;
     const char *lbl = "VOL: ";
     if (k == 0u) {
-        nv = clamp((int32_t)TSEL->p[P_LN0 + lane] + delta * 2, 0, 127);
+        nv = clamp((int32_t)TSEL->p[P_LN0 + lane] + delta * 4, 0, 127);
         TSEL->p[P_LN0 + lane] = (int16_t)nv;
         lbl = "VOL: ";
     } else if (k == 1u) {
@@ -2022,7 +2049,10 @@ static int dr0go_drum_pad_hold_knob(uint32_t k, int32_t delta)
         buf[p++] = (char)('0' + mag % 10u);
         buf[p] = 0;
     }
-    ui_say(LANE_NAME[lane], buf);
+    str_cpy(dr0go_modal_a, LANE_TITLE[lane], sizeof dr0go_modal_a);
+    str_cpy(dr0go_modal_b, buf, sizeof dr0go_modal_b);
+    dr0go_modal_until = fm1_ms + 900u;
+    dr0go_modal_dirty = 1u;
     ui.force = 1;
     return 1;
 }
@@ -2284,6 +2314,7 @@ static void ui_input(void)
     lytap = layer_gesture(now, combo);
     layer_show();
     layer_keys(lkeys);
+    dr0go_drum_track_last_key();
     for (k = 0; k < 4u; k++)
         if (ks[k]) {
             if (dr0go_modal_until) { dr0go_modal_until = 0u; ui.force = 1; ui.graph_sig = 0; }
