@@ -1706,7 +1706,8 @@ static void dr0go_draw_modal(void)
     if (dr0go_modal_a[0] == 'S' && dr0go_modal_a[1] == 'H') acc_col = 0x07FFu;
     else if (dr0go_modal_a[0] == 'C' && dr0go_modal_a[1] == 'I') acc_col = 0xFD20u;
     else if (dr0go_modal_a[0] == 'L' || dr0go_modal_a[0] == '3') acc_col = 0x07E0u;
-    else if (dr0go_modal_a[0] == 'P' || dr0go_modal_a[0] == 'M') acc_col = 0xF81Fu;
+    else if (dr0go_modal_a[0] == 'M' && dr0go_modal_a[1] == 'A') acc_col = 0xFD20u;
+    else if (dr0go_modal_a[0] == 'P' || dr0go_modal_a[0] == 'M') acc_col = 0x07F5u;
 
     lcd_fill(10, 118, 220, 74, acc_col);
     lcd_fill(13, 121, 214, 68, 0x0000u);
@@ -1738,10 +1739,11 @@ static void dr0go_draw_modal(void)
     }
     lcd_fill(74, 147, 144, 2, acc_col);
     if (dr0go_modal_b[0]) {
-        int32_t bw = text_w(&AF_M, dr0go_modal_b);
+        const aafont_t *bf = str_len(dr0go_modal_b) > 10u ? &AF_S : &AF_M;
+        int32_t bw = text_w(bf, dr0go_modal_b);
         int32_t bx = bw < 144 ? (144 - bw) / 2 : 0;
         cv_begin(144, 18, 0x0000u);
-        cv_text(bx, 1, &AF_M, dr0go_modal_b, swap16(acc_col));
+        cv_text(bx, bf == &AF_S ? 3 : 1, bf, dr0go_modal_b, swap16(0xFFE0u));
         cv_blit(74, 153);
         lcd_sync();
     }

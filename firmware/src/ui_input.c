@@ -1380,6 +1380,202 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
     ui.force = 1;
 }
 
+static uint8_t dr0go_markov_style[NTRK] = {0, 0, 0, 0};
+
+static void dr0go_markov_response(track_t *t, int same_style)
+{
+    static const char *const M_STYLES[4] = {
+        "BACH", "SATIE", "APHEX", "DUB ECHO"
+    };
+    static const uint8_t T_SCL[16][13] = {
+        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12},
+        {0, 2, 4, 5, 7, 9, 11, 0, 0, 0, 0, 0, 7},
+        {0, 2, 3, 5, 7, 8, 10, 0, 0, 0, 0, 0, 7},
+        {0, 2, 3, 5, 7, 9, 10, 0, 0, 0, 0, 0, 7},
+        {0, 1, 3, 5, 7, 8, 10, 0, 0, 0, 0, 0, 7},
+        {0, 2, 4, 5, 7, 9, 10, 0, 0, 0, 0, 0, 7},
+        {0, 2, 4, 7, 9, 0, 0, 0, 0, 0, 0, 0, 5},
+        {0, 3, 5, 7, 10, 0, 0, 0, 0, 0, 0, 0, 5},
+        {0, 2, 3, 5, 7, 8, 11, 0, 0, 0, 0, 0, 7},
+        {0, 1, 4, 5, 7, 8, 11, 0, 0, 0, 0, 0, 7},
+        {0, 2, 3, 7, 8, 0, 0, 0, 0, 0, 0, 0, 5},
+        {0, 2, 4, 6, 7, 9, 11, 0, 0, 0, 0, 0, 7},
+        {0, 1, 3, 5, 6, 8, 10, 0, 0, 0, 0, 0, 7},
+        {0, 3, 5, 6, 7, 10, 0, 0, 0, 0, 0, 0, 6},
+        {0, 2, 4, 6, 8, 10, 0, 0, 0, 0, 0, 0, 6},
+        {0, 3, 6, 9, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    };
+    uint32_t ti = trk_index(t);
+    if (!same_style)
+        dr0go_markov_style[ti] = (uint8_t)((dr0go_markov_style[ti] + 1u) % 4u);
+    uint32_t st_id = dr0go_markov_style[ti] % 4u;
+
+    uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (plen < 4u) plen = 4u;
+    if (plen > NSTEP) plen = NSTEP;
+    step_undo_take(t, 0);
+
+    if (drum_track(t)) {
+        uint32_t last_d = 0u;
+        for (uint32_t i = 0; i < plen; i++) if (seq_steps(t)[i].hit) last_d = i + 1u;
+        uint32_t seed_len = last_d == 0u ? 8u : (last_d <= 8u ? 8u : (last_d <= 16u ? 16u : (plen >> 1)));
+        if (seed_len >= plen) seed_len = plen >> 1;
+        for (uint32_t pos = seed_len; pos < plen; pos++) {
+            uint32_t src_i = pos % seed_len;
+            step_t *dst = (step_t *)&seq_steps(t)[pos];
+            *dst = seq_steps(t)[src_i];
+            if ((pos % 8u) >= 6u) {
+                uint8_t fill_lane = (uint8_t)(1u + ((rng() + pos + st_id) % 5u));
+                dst->hit |= (uint8_t)(1u << fill_lane);
+                if ((pos & 1u) == 0u) dst->acc |= (uint8_t)(1u << fill_lane);
+                if (st_id == 2u || pos + 1u == plen) dst->flags |= SF_RATCH;
+            }
+        }
+        dr0go_modal_say("MARKOV", M_STYLES[st_id]);
+        ui.force = 1;
+        return;
+    }
+
+    uint32_t sc = (uint32_t)(t->p[P_SCALE] & 15);
+    uint32_t dn = T_SCL[sc][12];
+    int32_t root = 48 + (t->p[P_ROOT] % 12) + t->p[P_TRANS];
+
+    /* Trova dove finisce la proposta iniziale (4, 8 o 16 step; se gia piena usa la prima meta) */
+    uint32_t last_n = 0u;
+    for (uint32_t i = 0; i < plen; i++) {
+        const step_t *st = &seq_steps(t)[i];
+        if (st->time == ST_NOTE && st->n > 0u) last_n = i + 1u;
+    }
+    uint32_t call_len;
+    if (last_n == 0u) call_len = 8u;
+    else if (last_n <= 8u) call_len = 8u;
+    else if (last_n <= 16u && plen > 16u) call_len = 16u;
+    else call_len = plen >> 1;
+    if (call_len >= plen) call_len = plen >> 1;
+
+    int32_t call_deg[32];
+    uint8_t call_on[32];
+    uint32_t active_cnt = 0u;
+    int32_t prev_deg = 0;
+
+    for (uint32_t i = 0; i < call_len && i < 32u; i++) {
+        const step_t *st = &seq_steps(t)[i];
+        if (st->time == ST_NOTE && st->n > 0u) {
+            int32_t rel = (int32_t)st->note[0] - root;
+            int32_t oct = rel / 12;
+            int32_t rem = ((rel % 12) + 12) % 12;
+            uint32_t best = 0u;
+            int32_t bd = 99;
+            for (uint32_t d = 0; d < dn; d++) {
+                int32_t diff = (int32_t)T_SCL[sc][d] - rem;
+                if (diff < 0) diff = -diff;
+                if (diff < bd) { bd = diff; best = d; }
+            }
+            call_deg[i] = oct * (int32_t)dn + (int32_t)best;
+            call_on[i] = 1u;
+            prev_deg = call_deg[i];
+            active_cnt++;
+        } else {
+            call_deg[i] = prev_deg;
+            call_on[i] = 0u;
+        }
+    }
+
+    if (!active_cnt) {
+        for (uint32_t i = 0; i < call_len && i < 32u; i++) {
+            step_t *st = (step_t *)&seq_steps(t)[i];
+            st->flags = 0; st->hit = st->acc = 0; st->probability = 0u;
+            if ((i % 2u) == 0u || (rng() & 3u) == 0u) {
+                int32_t deg = (int32_t)((i == 0u) ? 0 : (rng() % dn));
+                call_deg[i] = deg; call_on[i] = 1u;
+                st->time = ST_NOTE; st->n = 1;
+                st->note[0] = (uint8_t)clamp(root + (int32_t)T_SCL[sc][(uint32_t)deg], 24, 108);
+                st->vel = (i % 4u == 0u) ? 112u : 88u;
+            } else {
+                call_on[i] = 0u; st->time = ST_REST; st->n = 0; st->vel = 0;
+            }
+        }
+    }
+
+    static const int8_t MK_TBL[4][8] = {
+        {-2, -1, 1, 2, 3, -3, 4, 0},     /* 0: BACH */
+        {-3, 2, 4, -2, 5, -4, 3, -1},    /* 1: SATIE */
+        {-7, 7, -5, 5, 3, -4, 8, -2},    /* 2: APHEX */
+        {0, 0, 4, -3, 0, 2, 0, -4}       /* 3: DUB ECHO */
+    };
+    int32_t cur_deg = call_deg[(call_len - 1u) % 32u];
+
+    /* Riempie TUTTO il pattern da call_len fino in fondo a plen (16, 32, 48 o 64!) */
+    for (uint32_t pos = call_len; pos < plen; pos++) {
+        uint32_t i = pos % call_len;
+        step_t *dst = (step_t *)&seq_steps(t)[pos];
+        const step_t *src = &seq_steps(t)[i];
+        dst->flags = 0; dst->hit = dst->acc = 0; dst->probability = 0u;
+        int32_t motion = (i > 0u && i < 32u) ? (call_deg[i] - call_deg[i - 1u]) : 0;
+        int32_t step_mv = MK_TBL[st_id][rng() & 7u];
+        if (st_id == 0u) {
+            if (motion > 0 && step_mv > 0) step_mv = -step_mv;
+            else if (motion < 0 && step_mv < 0) step_mv = -step_mv;
+        }
+        cur_deg = clamp(cur_deg + step_mv, -(int32_t)dn, (int32_t)(dn * 2u - 1u));
+        if ((st_id == 0u || st_id == 3u) && (pos + 1u == plen)) cur_deg = 0;
+
+        uint8_t trig = call_on[i % 32u];
+        if (st_id == 0u && trig && (rng() & 7u) == 0u) trig = 0u; /* Bach: piccolo respiro ogni tanto */
+        else if (st_id == 1u) trig = ((pos % 8u == 0u) || (pos % 8u == 4u) || (pos % 8u == 6u)) ? 1u : 0u; /* Satie: minima + due semiminime */
+        else if (st_id == 2u) { if ((rng() & 3u) == 0u) trig ^= 1u; } /* Aphex: sincopi e rotture */
+        else if (st_id == 3u) trig = ((pos % 8u == 2u) || (pos % 8u == 7u)) ? 1u : 0u; /* Dub Echo: levare ampio */
+
+        if (trig) {
+            int32_t oct = cur_deg >= 0 ? (cur_deg / (int32_t)dn) : ((cur_deg - (int32_t)dn + 1) / (int32_t)dn);
+            uint32_t d = (uint32_t)(((cur_deg % (int32_t)dn) + (int32_t)dn) % (int32_t)dn);
+            int32_t nt = clamp(root + oct * 12 + (int32_t)T_SCL[sc][d], 24, 108);
+            dst->time = ST_NOTE; dst->n = 1;
+            dst->note[0] = (uint8_t)nt;
+            dst->vel = (st_id == 1u) ? 78u : (src->vel ? src->vel : 96u);
+            if (st_id == 2u && (rng() & 3u) == 0u) dst->flags |= SF_RATCH;
+            if ((st_id == 2u || pos + 1u == plen) && (rng() & 3u) == 0u) dst->flags |= SF_SLIDE;
+            if (st_id == 3u) { dst->flags |= SF_ACCENT; dst->probability = 70u; }
+            else if ((pos % 4u) == 0u) dst->flags |= SF_ACCENT;
+        } else if (st_id == 1u && ((pos % 8u) < 6u) && ((pos % 8u) != 0u) && ((pos % 8u) != 4u)) {
+            dst->time = ST_TIE; dst->n = 0; dst->vel = 0;
+        } else {
+            dst->time = ST_REST; dst->n = 0; dst->vel = 0;
+        }
+    }
+    dr0go_modal_say("MARKOV", M_STYLES[st_id]);
+    ui.force = 1;
+}
+
+static void dr0go_genie_sparkle(track_t *t)
+{
+    uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (plen > NSTEP) plen = NSTEP;
+    step_undo_take(t, 0);
+    for (uint32_t i = 0; i < plen; i++) {
+        step_t *st = (step_t *)&seq_steps(t)[i];
+        int active = drum_track(t) ? (st->hit != 0u) : (st->time == ST_NOTE && st->n > 0u);
+        if (!active) continue;
+        st->flags &= (uint8_t)~(SF_RATCH | SF_ACCENT);
+        st->probability = 0u;
+        uint32_t r = rng() & 15u;
+        if (r < 3u) {
+            st->flags |= SF_RATCH;
+            st->vel = 114u;
+        } else if (r < 7u) {
+            st->flags |= SF_ACCENT;
+            st->vel = 122u;
+        } else if (r < 11u && (i % 4u) != 0u) {
+            st->probability = (uint8_t)(55u + (rng() % 26u)); /* 55%..80% */
+            st->vel = 84u;
+        } else {
+            st->vel = 96u;
+        }
+    }
+    dr0go_modal_say("SEQUENCE GENIE", "RATCHET + PROB");
+    ui.force = 1;
+}
+
 static void dr0go_turing_scale_or_root(track_t *t, int root_mode)
 {
     static const char *const S_NAMES[16] = {
@@ -2332,7 +2528,7 @@ static void ui_input(void)
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (roll_on() && !chain_busy() && !seq_counting()) {
         if (!live_rec_sel())
-            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20);
+            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20) | (1u << 22) | (1u << 25);
         else
             dr0go_step_cmd_mask = (1u << 10);
     } else {
@@ -2413,7 +2609,7 @@ static void ui_input(void)
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
         static uint32_t play_cmd_prev = 0u;
-        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20);
+        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20) | (1u << 22) | (1u << 25);
         uint32_t active_mask = !((song.rec >> song.sel) & 1u) ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
@@ -2428,6 +2624,8 @@ static void ui_input(void)
             else if (play_cmd_edge & (1u << 15)) dr0go_turing_len_or_mutate(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
             else if (play_cmd_edge & (1u << 17)) dr0go_turing_scale_or_root(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
             else if (play_cmd_edge & (1u << 20)) dr0go_turing_capture(TSEL);
+            else if (play_cmd_edge & (1u << 22)) dr0go_markov_response(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
+            else if (play_cmd_edge & (1u << 25)) dr0go_genie_sparkle(TSEL);
         }
         notes &= ~active_mask;
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;
