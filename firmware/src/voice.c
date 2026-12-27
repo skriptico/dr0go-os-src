@@ -617,7 +617,7 @@ static int32_t env_tick(track_t *t, voice_t *v)
     int32_t sus = (int32_t)p[P_SUS] << 17;              /* Q24 */
     switch (v->stage) {
     case 1:
-        v->env += (int32_t)T_ESYNC(t)[0];                  /* ATK's step (esync_coef: the table's, or ENV SYNC's) */
+        { uint32_t ast = T_ESYNC(t)[0]; if (ast > (1u << 22)) ast = (1u << 22); v->env += (int32_t)ast; }
         if (v->env >= (1 << 24)) {
             v->env = 1 << 24;
             v->stage = 2;

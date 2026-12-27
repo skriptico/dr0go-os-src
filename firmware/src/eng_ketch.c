@@ -11,7 +11,7 @@ typedef struct {
 static void ketch_note_on(track_t *t, voice_t *v) {
     ketch_part_t *k = (ketch_part_t *)ENG_MEM((uint32_t)(t - trk) % NPART);
     uint32_t vi = (uint32_t)(v - t->v) % NVOICE;
-    if (!(v->active && v->stage != 0 && v->env_out > 128)) {
+    if (!(v->active && v->stage != 0)) {
         uint32_t seed = (vi + 1u) * 0x27D4EB2Du ^ fm1_ms;
         k->ph[vi][0] = seed;
         k->ph[vi][1] = seed + 0x33333333u;

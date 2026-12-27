@@ -279,11 +279,13 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
         n = CTL;
     r = L->role;
     dv_default(&k, r);                                   /* the knobs move every lane from its design (64) */
-    k.decay = (uint8_t)clamp(k.decay + p[P_E3] - 64, 0, 127);
-    k.tone = (uint8_t)clamp(k.tone + p[P_E2] - 64, 0, 127);
+    uint32_t ti_d = (uint32_t)(t - trk) % NTRK;
+    uint32_t li_d = (uint32_t)v->s[0] & (DV_NLANE - 1u);
+    k.decay = (uint8_t)clamp(k.decay + p[P_E3] - 64 + dr0go_dlane_dec[ti_d][li_d], 0, 127);
+    k.tone = (uint8_t)clamp(k.tone + p[P_E2] - 64 + dr0go_dlane_tone[ti_d][li_d], 0, 127);
     k.extra = (uint8_t)clamp(k.extra + p[P_E4] - 64, 0, 127);
     k.accent = (uint8_t)clamp(acc >> 9, 0, 127);         /* (Q16 -> 0..127) */
-    k.tune = (int16_t)(L->st * 16 + (p[P_E1] - 64) * 3);   /* +-12 semitones */
+    k.tune = (int16_t)(L->st * 16 + (p[P_E1] - 64) * 3 + dr0go_dlane_tune[ti_d][li_d] * 16);
     if (((const uint32_t *)&k)[0] != ((const uint32_t *)&L->key)[0] ||
         ((const uint32_t *)&k)[1] != ((const uint32_t *)&L->key)[1]) {
         dv_setup(&L->c, &k);                             /* (a parameter moved) */

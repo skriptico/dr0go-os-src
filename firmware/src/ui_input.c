@@ -1978,6 +1978,55 @@ static uint32_t btn_hold(uint32_t *t0, uint32_t label, uint32_t now, int hold_ok
 }
 
 /* the quick layers: ui_layer.c (included after this file) */
+static int dr0go_drum_pad_hold_knob(uint32_t k, int32_t delta)
+{
+    static const uint8_t LANE_KEY[8] = {7u, 9u, 11u, 12u, 14u, 16u, 17u, 19u};
+    static const char *const LANE_NAME[8] = {
+        "KICK ", "SNARE ", "CLAP ", "HATCL ", "HATOP ", "TOM ", "RIM ", "BELL "
+    };
+    if (!drum_track(TSEL) || lock_held() || ui.menu || ui.confirm) return 0;
+    uint32_t keys = fm1_in.notes;
+    int lane = -1;
+    for (uint32_t i = 0; i < 8u; i++) {
+        if ((keys >> LANE_KEY[i]) & 1u) { lane = (int)i; break; }
+    }
+    if (lane < 0) return 0;
+    uint32_t ti = trk_index(TSEL);
+    char buf[16];
+    int32_t nv = 0;
+    const char *lbl = "VOL: ";
+    if (k == 0u) {
+        nv = clamp((int32_t)TSEL->p[P_LN0 + lane] + delta * 2, 0, 127);
+        TSEL->p[P_LN0 + lane] = (int16_t)nv;
+        lbl = "VOL: ";
+    } else if (k == 1u) {
+        nv = clamp((int32_t)dr0go_dlane_tune[ti][lane] + delta, -24, 24);
+        dr0go_dlane_tune[ti][lane] = (int8_t)nv;
+        lbl = "TUNE: ";
+    } else if (k == 2u) {
+        nv = clamp((int32_t)dr0go_dlane_dec[ti][lane] + delta * 2, -64, 63);
+        dr0go_dlane_dec[ti][lane] = (int8_t)nv;
+        lbl = "DECY: ";
+    } else {
+        nv = clamp((int32_t)dr0go_dlane_tone[ti][lane] + delta * 2, -64, 63);
+        dr0go_dlane_tone[ti][lane] = (int8_t)nv;
+        lbl = "TONE: ";
+    }
+    {
+        uint32_t p = 0u, mag;
+        while (lbl[p]) { buf[p] = lbl[p]; p++; }
+        if (k > 0u) buf[p++] = nv < 0 ? '-' : '+';
+        mag = (uint32_t)(nv < 0 ? -nv : nv);
+        if (mag >= 100u) buf[p++] = (char)('0' + mag / 100u);
+        if (mag >= 10u) buf[p++] = (char)('0' + (mag / 10u) % 10u);
+        buf[p++] = (char)('0' + mag % 10u);
+        buf[p] = 0;
+    }
+    ui_say(LANE_NAME[lane], buf);
+    ui.force = 1;
+    return 1;
+}
+
 static void layer_masks(void);
 static void layer_arm(uint32_t pressed, uint32_t now);
 static uint32_t layer_held(void);
@@ -2238,7 +2287,8 @@ static void ui_input(void)
     for (k = 0; k < 4u; k++)
         if (ks[k]) {
             if (dr0go_modal_until) { dr0go_modal_until = 0u; ui.force = 1; ui.graph_sig = 0; }
-            layer_knob(k, ks[k]);
+            if (!dr0go_drum_pad_hold_knob(k, ks[k]))
+                layer_knob(k, ks[k]);
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;
         }

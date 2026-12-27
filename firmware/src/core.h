@@ -433,3 +433,8 @@ static uint8_t dr0go_turing_prob[NTRK] = {0, 0, 0, 0};
 static uint8_t dr0go_turing_len[NTRK] = {16u, 16u, 16u, 16u};
 static uint8_t dr0go_turing_pos[NTRK] = {0, 0, 0, 0};
 static uint8_t dr0go_turing_last_note[NTRK] = {60u, 60u, 60u, 60u};
+
+/* DR0GO-OS: Per-Lane Drum Channel Strip (Model:Cycles Pad-Hold) */
+static int8_t dr0go_dlane_tune[NTRK][8];
+static int8_t dr0go_dlane_dec[NTRK][8];
+static int8_t dr0go_dlane_tone[NTRK][8];

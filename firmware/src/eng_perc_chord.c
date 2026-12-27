@@ -87,7 +87,7 @@ typedef struct { uint32_t ph[NVOICE][4]; int32_t lp[NVOICE]; } chord_part_t;
 static void chord_note_on(track_t *t, voice_t *v) {
     chord_part_t *p = (chord_part_t *)ENG_MEM((uint32_t)(t - trk) % NPART);
     uint32_t vi = (uint32_t)(v - t->v) % NVOICE;
-    if (!(v->active && v->stage != 0 && v->env_out > 128)) { p->ph[vi][0]=0; p->ph[vi][1]=0x33333333u; p->ph[vi][2]=0x77777777u; p->ph[vi][3]=0xBBBBBBBBu; }
+    if (!(v->active && v->stage != 0)) { p->ph[vi][0]=0; p->ph[vi][1]=0x33333333u; p->ph[vi][2]=0x77777777u; p->ph[vi][3]=0xBBBBBBBBu; }
 }
 static void chord_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m) {
     chord_part_t *p = (chord_part_t *)ENG_MEM((uint32_t)(t - trk) % NPART);
