@@ -1706,16 +1706,15 @@ static void dr0go_draw_modal(void)
     if (dr0go_modal_a[0] == 'S' && dr0go_modal_a[1] == 'H') acc_col = 0x07FFu;
     else if (dr0go_modal_a[0] == 'C' && dr0go_modal_a[1] == 'I') acc_col = 0xFD20u;
     else if (dr0go_modal_a[0] == 'L' || dr0go_modal_a[0] == '3') acc_col = 0x07E0u;
+    else if (dr0go_modal_a[0] == 'P' || dr0go_modal_a[0] == 'M') acc_col = 0xF81Fu;
 
-    lcd_fill(10, 76, 220, 86, acc_col);
-    lcd_fill(12, 78, 216, 82, 0x0841u);
-    lcd_fill(14, 80, 212, 78, 0x18E3u);
-    lcd_fill(14, 80, 212, 22, acc_col);
+    lcd_fill(10, 118, 220, 74, acc_col);
+    lcd_fill(13, 121, 214, 68, 0x0000u);
 
     {
-        const uint16_t PAL[4] = {0, 0x4A69u, 0x9CD3u, acc_col};
+        const uint16_t PAL[4] = {0, 0x4A69u, 0xAD55u, 0xFFFFu};
         uint32_t by, bx;
-        cv_begin(48, 30, 0x18E3u);
+        cv_begin(48, 30, 0x0000u);
         for (by = 0; by < 30u; by++) {
             uint32_t sy = by * 2u;
             for (bx = 0; bx < 48u; bx++) {
@@ -1725,12 +1724,26 @@ static void dr0go_draw_modal(void)
                     cv_px[by * 48u + bx] = PAL[lvl];
             }
         }
-        cv_blit(18, 114);
+        cv_blit(18, 140);
+        lcd_sync();
     }
 
-    draw_text_box(18, 83, 204, &AF_M, dr0go_modal_a, 0x0000u, 0);
+    {
+        int32_t tw = text_w(&AF_M, dr0go_modal_a);
+        int32_t tx = tw < 144 ? (144 - tw) / 2 : 0;
+        cv_begin(144, 18, 0x0000u);
+        cv_text(tx, 1, &AF_M, dr0go_modal_a, 0xFFFFu);
+        cv_blit(74, 126);
+        lcd_sync();
+    }
+    lcd_fill(74, 147, 144, 2, acc_col);
     if (dr0go_modal_b[0]) {
-        draw_text_box(74, 118, 146, &AF_M, dr0go_modal_b, 0xFFFFu, 0);
+        int32_t bw = text_w(&AF_M, dr0go_modal_b);
+        int32_t bx = bw < 144 ? (144 - bw) / 2 : 0;
+        cv_begin(144, 18, 0x0000u);
+        cv_text(bx, 1, &AF_M, dr0go_modal_b, swap16(acc_col));
+        cv_blit(74, 153);
+        lcd_sync();
     }
 }
 
@@ -1818,9 +1831,11 @@ static void ui_draw_page(uint32_t counting)
     felucca_dbg.stage = 3;
     draw_head();
     felucca_dbg.stage = 4;
-    draw_columns();
-    felucca_dbg.stage = 5;
-    if (!(dr0go_modal_until > fm1_ms)) draw_graph();
+    if (!(dr0go_modal_until > fm1_ms)) {
+        draw_columns();
+        felucca_dbg.stage = 5;
+        draw_graph();
+    }
     if (ui.msg_t && !--ui.msg_t && ui.msg2[0]) {     /* the second message (ui_notices) */
         str_cpy(ui.msg, ui.msg2, sizeof ui.msg);
         ui.msg2[0] = 0;
@@ -1841,6 +1856,6 @@ static void ui_draw_page(uint32_t counting)
         for (uint32_t qi = 0; qi < NTRK; qi++) trk[qi].p[P_QUANT] = 0;
     }
     dr0go_draw_seq_page_badge();
-    dr0go_draw_modal();
     dr0go_draw_bw_glitch();
+    dr0go_draw_modal();
 }

@@ -1380,6 +1380,27 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
     ui.force = 1;
 }
 
+static void dr0go_turing_scale_or_root(track_t *t, int root_mode)
+{
+    static const char *const S_NAMES[16] = {
+        "CHROMATIC", "MAJOR", "NAT MINOR", "DORIAN", "MIXOLYDIAN",
+        "PENT MAJOR", "PENT MINOR", "HARM MINOR", "PHRYGIAN", "LYDIAN",
+        "LOCRIAN", "MEL MINOR", "BLUES", "WHOLE TONE", "DIMINISHED", "OCTATONIC"
+    };
+    static const char *const R_NAMES[12] = {
+        "ROOT: C", "ROOT: C#", "ROOT: D", "ROOT: D#", "ROOT: E", "ROOT: F",
+        "ROOT: F#", "ROOT: G", "ROOT: G#", "ROOT: A", "ROOT: A#", "ROOT: B"
+    };
+    if (root_mode) {
+        t->p[P_ROOT] = (int16_t)((t->p[P_ROOT] + 1) % 12);
+        dr0go_modal_say("SHIFT SCALE", R_NAMES[t->p[P_ROOT] % 12]);
+    } else {
+        t->p[P_SCALE] = (int16_t)((t->p[P_SCALE] + 1) % 16);
+        dr0go_modal_say("SHIFT SCALE", S_NAMES[t->p[P_SCALE] % 16]);
+    }
+    ui.force = 1;
+}
+
 static void dr0go_turing_cycle_prob(track_t *t)
 {
     static const char *const TPN[6] = {
@@ -2301,7 +2322,7 @@ static void ui_input(void)
         dr0go_step_cmd_mask = (1u << 0) | (1u << 2) | (1u << 4) | (1u << 6) | (1u << 7) | (1u << 9) | (1u << 11) | (1u << 12) | (1u << 1);
     } else if (roll_on() && !chain_busy() && !seq_counting()) {
         if (!live_rec_sel())
-            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17);
+            dr0go_step_cmd_mask = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20);
         else
             dr0go_step_cmd_mask = (1u << 10);
     } else {
@@ -2382,7 +2403,7 @@ static void ui_input(void)
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
         static uint32_t play_cmd_prev = 0u;
-        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17);
+        const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20);
         uint32_t active_mask = !((song.rec >> song.sel) & 1u) ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
         uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
@@ -2395,7 +2416,8 @@ static void ui_input(void)
             else if (play_cmd_edge & (1u << 10)) dr0go_apply_scale(TSEL, !(fm1_in.buttons & (1u << panel.btn[B_GLO])));
             else if (play_cmd_edge & (1u << 13)) dr0go_turing_cycle_prob(TSEL);
             else if (play_cmd_edge & (1u << 15)) dr0go_turing_len_or_mutate(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
-            else if (play_cmd_edge & (1u << 17)) dr0go_turing_capture(TSEL);
+            else if (play_cmd_edge & (1u << 17)) dr0go_turing_scale_or_root(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
+            else if (play_cmd_edge & (1u << 20)) dr0go_turing_capture(TSEL);
         }
         notes &= ~active_mask;
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;

@@ -4,23 +4,24 @@ static const char *const N_KETCH_MODE[] = {"DREAM", "SWIRL", "GLASS", "AETHER"};
 typedef struct {
     uint32_t ph[NVOICE][5];
     uint32_t ph_sub[NVOICE];
-    int32_t swell[NVOICE], declick[NVOICE], lp1[NVOICE], lp2[NVOICE];
+    int32_t swell[NVOICE], lp1[NVOICE], lp2[NVOICE];
     uint32_t drift_ph[NVOICE];
 } ketch_part_t;
 
 static void ketch_note_on(track_t *t, voice_t *v) {
     ketch_part_t *k = (ketch_part_t *)ENG_MEM((uint32_t)(t - trk) % NPART);
     uint32_t vi = (uint32_t)(v - t->v) % NVOICE;
-    uint32_t seed = (vi + 1u) * 0x27D4EB2Du ^ fm1_ms;
-    k->ph[vi][0] = seed;
-    k->ph[vi][1] = seed + 0x33333333u;
-    k->ph[vi][2] = seed + 0x66666666u;
-    k->ph[vi][3] = seed + 0x99999999u;
-    k->ph[vi][4] = seed + 0xCCCCCCCCu;
-    k->ph_sub[vi] = seed >> 1;
-    k->drift_ph[vi] = vi * 0x40000000u;
-    k->swell[vi] = (t->p[P_E6] > 6) ? 0 : 32767;
-    k->declick[vi] = 0;
+    if (!(v->active && v->stage != 0 && v->env_out > 128)) {
+        uint32_t seed = (vi + 1u) * 0x27D4EB2Du ^ fm1_ms;
+        k->ph[vi][0] = seed;
+        k->ph[vi][1] = seed + 0x33333333u;
+        k->ph[vi][2] = seed + 0x66666666u;
+        k->ph[vi][3] = seed + 0x99999999u;
+        k->ph[vi][4] = seed + 0xCCCCCCCCu;
+        k->ph_sub[vi] = seed >> 1;
+        k->drift_ph[vi] = vi * 0x40000000u;
+        k->swell[vi] = (t->p[P_E6] > 6) ? 0 : 32767;
+    }
 }
 
 static void ketch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m) {
@@ -74,7 +75,6 @@ static void ketch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
             k->swell[vi] += sw_step;
             if (k->swell[vi] > 32767) k->swell[vi] = 32767;
         }
-        if (k->declick[vi] < 32767) { k->declick[vi] += 280; if (k->declick[vi] > 32767) k->declick[vi] = 32767; }
         int32_t sw2 = mulq15(k->swell[vi], k->swell[vi]);
         int32_t sw_q15 = mulq15(sw2, k->swell[vi]);
 
@@ -110,7 +110,7 @@ static void ketch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         k->lp1[vi] += ((u - k->lp1[vi]) * cut) >> 15;
         k->lp2[vi] += ((k->lp1[vi] - k->lp2[vi]) * cut) >> 15;
 
-        out[i] = mulq15(mulq15(k->lp2[vi], sw_q15), k->declick[vi]) >> 1;
+        out[i] = mulq15(k->lp2[vi], sw_q15) >> 1;
     }
 }
 

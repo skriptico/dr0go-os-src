@@ -19,7 +19,7 @@
 - **Canvas GFX (`gfx.c`):** `cv_px` ha max `2880` pixel (`CV_MAX`), usare sempre canvas `<= 140x18` (`2520 px`) con `lcd_sync()` dopo ogni `cv_blit()`.
 - **Tastiera Fisica FM-1 (`F3 .. G5`, 27 tasti):** `bit 0 = F3` .. `bit 26 = G5`.
   - 5 tasti neri bassi: `1(F#3)=Reverse`, `3(G#3)=Invert`, `5(A#3)=Shift`, `8(C#4)=CycleLen`, `10(D#4)=ScaleSpread`.
-  - 4 tasti neri alti attivi (Turing Shift Register 64-bit): `13(F#4)=Prob (0/25/50/100/SuperFreedom)`, `15(G#4)=Len (16/32/64/8/12/5/7)/Mutate`, `17(A#4)=Capture`, `20(C#5)=Live Scale/Root`.
+  - 4 tasti neri alti attivi (Turing Shift Register 64-bit): `13(F#4)=Prob (0/25/50/100/SuperFreedom)`, `15(G#4)=Len (16/32/64/8/12/5/7)/Mutate`, `17(A#4)=Live Scale/Root`, `20(C#5)=Capture`.
   - `NENG_SHOWN` deve restare `<= 14` (`ly_init_fits` in `ui_layer.c`).
 
 ## Moduli Chiusi
