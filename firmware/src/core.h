@@ -427,9 +427,9 @@ static volatile uint32_t fm1_ms;  /* milliseconds since boot (TIMER4-based, TIME
 #define BOOTGUARD_MAGIC 0x42475244u
 struct { uint32_t magic, failed, pending; } bootguard __attribute__((section(".noinit")));
 
-/* DR0GO-OS: Turing Shift Register (Ornament & Crime Hemisphere style) per traccia */
-static uint16_t dr0go_turing_reg[NTRK] = {0xACE1u, 0xBEEFu, 0xCAFEu, 0x1337u};
-static uint8_t dr0go_turing_prob[NTRK] = {0, 0, 0, 0}; /* 0=OFF, 1=LOCK(0%), 2=25%, 3=50%, 4=100% */
+/* DR0GO-OS: Turing Shift Register 64-bit (O&C Hemisphere + Super Freedom) */
+static uint64_t dr0go_turing_reg[NTRK] = {0xACE1BEEFCAFE1337ULL, 0x123456789ABCDEF0ULL, 0xCAFEBABEDEADBEEFULL, 0x133742069ACE1F00ULL};
+static uint8_t dr0go_turing_prob[NTRK] = {0, 0, 0, 0};
 static uint8_t dr0go_turing_len[NTRK] = {16u, 16u, 16u, 16u};
 static uint8_t dr0go_turing_pos[NTRK] = {0, 0, 0, 0};
 static uint8_t dr0go_turing_last_note[NTRK] = {60u, 60u, 60u, 60u};

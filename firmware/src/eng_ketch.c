@@ -4,7 +4,7 @@ static const char *const N_KETCH_MODE[] = {"DREAM", "SWIRL", "GLASS", "AETHER"};
 typedef struct {
     uint32_t ph[NVOICE][5];
     uint32_t ph_sub[NVOICE];
-    int32_t swell[NVOICE], lp1[NVOICE], lp2[NVOICE];
+    int32_t swell[NVOICE], declick[NVOICE], lp1[NVOICE], lp2[NVOICE];
     uint32_t drift_ph[NVOICE];
 } ketch_part_t;
 
@@ -20,8 +20,7 @@ static void ketch_note_on(track_t *t, voice_t *v) {
     k->ph_sub[vi] = seed >> 1;
     k->drift_ph[vi] = vi * 0x40000000u;
     k->swell[vi] = (t->p[P_E6] > 6) ? 0 : 32767;
-    k->lp1[vi] = 0;
-    k->lp2[vi] = 0;
+    k->declick[vi] = 0;
 }
 
 static void ketch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m) {
@@ -75,6 +74,7 @@ static void ketch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
             k->swell[vi] += sw_step;
             if (k->swell[vi] > 32767) k->swell[vi] = 32767;
         }
+        if (k->declick[vi] < 32767) { k->declick[vi] += 280; if (k->declick[vi] > 32767) k->declick[vi] = 32767; }
         int32_t sw2 = mulq15(k->swell[vi], k->swell[vi]);
         int32_t sw_q15 = mulq15(sw2, k->swell[vi]);
 
@@ -102,14 +102,15 @@ static void ketch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         int32_t sub = mulq15(ssub >> 1, sub_amt);
         int32_t raw = body + upper + sub;
 
-        int32_t mod_cut = base_cut + ((sw_q15 * (1800 + flow * 32)) >> 15) + ((lfo * flow * 12) >> 15);
+        int32_t ev_q15 = m->amp1 >> 1;
+        int32_t mod_cut = base_cut + ((sw_q15 * (1600 + flow * 28)) >> 15) + ((ev_q15 * (1200 + flow * 24)) >> 15) + ((lfo * flow * 12) >> 15);
         int32_t cut = clamp(mod_cut, 420, 18500);
         int32_t fb = (k->lp2[vi] * q_fb) >> 12;
         int32_t u = clamp(raw - fb, -32767, 32767);
         k->lp1[vi] += ((u - k->lp1[vi]) * cut) >> 15;
         k->lp2[vi] += ((k->lp1[vi] - k->lp2[vi]) * cut) >> 15;
 
-        out[i] = mulq15(k->lp2[vi], sw_q15) >> 1;
+        out[i] = mulq15(mulq15(k->lp2[vi], sw_q15), k->declick[vi]) >> 1;
     }
 }
 

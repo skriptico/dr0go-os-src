@@ -1702,14 +1702,20 @@ static void dr0go_draw_modal(void)
     if (!dr0go_modal_dirty) return;
     dr0go_modal_dirty = 0u;
 
-    lcd_fill(12, 80, 216, 78, T_THEME);
-    lcd_fill(14, 82, 212, 74, 0x0000u);
-    lcd_fill(16, 84, 208, 70, 0x1082u);
+    uint16_t acc_col = T_THEME;
+    if (dr0go_modal_a[0] == 'S' && dr0go_modal_a[1] == 'H') acc_col = 0x07FFu;
+    else if (dr0go_modal_a[0] == 'C' && dr0go_modal_a[1] == 'I') acc_col = 0xFD20u;
+    else if (dr0go_modal_a[0] == 'L' || dr0go_modal_a[0] == '3') acc_col = 0x07E0u;
+
+    lcd_fill(10, 76, 220, 86, acc_col);
+    lcd_fill(12, 78, 216, 82, 0x0841u);
+    lcd_fill(14, 80, 212, 78, 0x18E3u);
+    lcd_fill(14, 80, 212, 22, acc_col);
 
     {
-        const uint16_t PAL[4] = {0, 0x39E7u, 0x7BEFu, T_THEME};
+        const uint16_t PAL[4] = {0, 0x4A69u, 0x9CD3u, acc_col};
         uint32_t by, bx;
-        cv_begin(48, 30, 0x1082u);
+        cv_begin(48, 30, 0x18E3u);
         for (by = 0; by < 30u; by++) {
             uint32_t sy = by * 2u;
             for (bx = 0; bx < 48u; bx++) {
@@ -1719,16 +1725,13 @@ static void dr0go_draw_modal(void)
                     cv_px[by * 48u + bx] = PAL[lvl];
             }
         }
-        cv_blit(18, 104);
+        cv_blit(18, 114);
     }
 
+    draw_text_box(18, 83, 204, &AF_M, dr0go_modal_a, 0x0000u, 0);
     if (dr0go_modal_b[0]) {
-        draw_text_box(76, 93, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
-        draw_text_box(76, 117, 142, &AF_M, dr0go_modal_b, T_THEME, 0);
-    } else {
-        draw_text_box(76, 105, 142, &AF_M, dr0go_modal_a, 0xFFFFu, 0);
+        draw_text_box(74, 118, 146, &AF_M, dr0go_modal_b, 0xFFFFu, 0);
     }
-
 }
 
 static void ui_draw(void)

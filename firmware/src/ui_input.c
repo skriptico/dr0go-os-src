@@ -1382,11 +1382,11 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
 
 static void dr0go_turing_cycle_prob(track_t *t)
 {
-    static const char *const TPN[5] = {
-        "TURING: OFF", "LOCKED (0%)", "PROB: 25%", "PROB: 50%", "CHAOS (100%)"
+    static const char *const TPN[6] = {
+        "TURING: OFF", "LOCKED (0%)", "PROB: 25%", "PROB: 50%", "CHAOS (100%)", "SUPER FREEDOM"
     };
     uint32_t ti = trk_index(t);
-    dr0go_turing_prob[ti] = (uint8_t)((dr0go_turing_prob[ti] + 1u) % 5u);
+    dr0go_turing_prob[ti] = (uint8_t)((dr0go_turing_prob[ti] + 1u) % 6u);
     dr0go_modal_say("SHIFT REG", TPN[dr0go_turing_prob[ti]]);
     ui.force = 1;
 }
@@ -1395,12 +1395,12 @@ static void dr0go_turing_len_or_mutate(track_t *t, int mutate_only)
 {
     uint32_t ti = trk_index(t);
     if (mutate_only) {
-        dr0go_turing_reg[ti] ^= (uint16_t)(0x5A3Cu ^ (fm1_ms & 0xFFFFu));
+        dr0go_turing_reg[ti] ^= ((uint64_t)rng() << 32) | (uint64_t)(0x5A3Cu ^ (fm1_ms & 0xFFFFu));
         dr0go_modal_say("SHIFT REG", "MUTATED SEED");
     } else {
-        static const uint8_t TLENS[5] = {16u, 8u, 12u, 5u, 7u};
+        static const uint8_t TLENS[7] = {16u, 32u, 64u, 8u, 12u, 5u, 7u};
         uint32_t k, nxt = 0u;
-        for (k = 0; k < 5u; k++) if (TLENS[k] == dr0go_turing_len[ti]) { nxt = (k + 1u) % 5u; break; }
+        for (k = 0; k < 7u; k++) if (TLENS[k] == dr0go_turing_len[ti]) { nxt = (k + 1u) % 7u; break; }
         dr0go_turing_len[ti] = TLENS[nxt];
         char msg[16] = "LEN: 16 STEPS";
         uint8_t lv = dr0go_turing_len[ti];
@@ -1423,9 +1423,11 @@ static void dr0go_turing_capture(track_t *t)
     };
     uint32_t ti = trk_index(t);
     uint32_t tlen = dr0go_turing_len[ti] ? dr0go_turing_len[ti] : 16u;
-    uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (tlen > 64u) tlen = 64u;
+    uint32_t plen = tlen > 16u ? tlen : (t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u);
     if (plen > NSTEP) plen = NSTEP;
-    uint16_t reg = dr0go_turing_reg[ti];
+    t->p[P_SLEN] = (int16_t)plen;
+    uint64_t reg = dr0go_turing_reg[ti];
     uint32_t sc = (uint32_t)(t->p[P_SCALE] & 15);
     uint32_t dn = T_SCL[sc][7];
     int32_t root = 48 + (t->p[P_ROOT] % 12) + t->p[P_TRANS];
@@ -1433,20 +1435,20 @@ static void dr0go_turing_capture(track_t *t)
     step_undo_take(t, 0);
     for (uint32_t idx = 0; idx < plen; idx++) {
         step_t *st = (step_t *)&seq_steps(t)[idx];
-        uint32_t bit = (reg >> (tlen - 1u)) & 1u;
-        reg = (uint16_t)(((reg << 1) | bit) & 0xFFFFu);
+        uint64_t bit = (reg >> (tlen - 1u)) & 1ULL;
+        reg = (reg << 1) | bit;
         st->flags = 0;
         st->hit = st->acc = 0;
-        if ((reg & 0x8001u) != 0u) {
-            uint32_t val = reg & 0x1Fu;
+        if (((reg >> 15) & 1ULL) || (reg & 1ULL)) {
+            uint32_t val = (uint32_t)(reg & 0x1Fu);
             uint32_t deg = val % dn;
             uint32_t oct = (val / dn) % 2u;
             int32_t nt = clamp(root + (int32_t)(oct * 12u) + (int32_t)T_SCL[sc][deg], 24, 108);
             st->time = ST_NOTE;
             st->n = 1;
             st->note[0] = (uint8_t)nt;
-            st->vel = ((reg >> 8) & 1u) ? 116u : 88u;
-            if (((reg >> 8) & 1u)) st->flags |= SF_ACCENT;
+            st->vel = ((reg >> 8) & 1ULL) ? 116u : 88u;
+            if (((reg >> 8) & 1ULL)) st->flags |= SF_ACCENT;
         } else {
             st->time = ST_REST;
             st->n = 0;
