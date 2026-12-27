@@ -1383,9 +1383,9 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
 static void dr0go_turing_scale_or_root(track_t *t, int root_mode)
 {
     static const char *const S_NAMES[16] = {
-        "CHROMATIC", "MAJOR", "NAT MINOR", "DORIAN", "MIXOLYDIAN",
-        "PENT MAJOR", "PENT MINOR", "HARM MINOR", "PHRYGIAN", "LYDIAN",
-        "LOCRIAN", "MEL MINOR", "BLUES", "WHOLE TONE", "DIMINISHED", "OCTATONIC"
+        "CHROMATIC", "MAJOR", "NAT MINOR", "DORIAN", "PHRYGIAN", "MIXOLYDIAN",
+        "PENT MAJOR", "PENT MINOR", "HARM MINOR", "HIJAZ", "HIRAJOSHI",
+        "LYDIAN", "LOCRIAN", "BLUES", "WHOLE TONE", "DIMINISHED"
     };
     static const char *const R_NAMES[12] = {
         "ROOT: C", "ROOT: C#", "ROOT: D", "ROOT: D#", "ROOT: E", "ROOT: F",
@@ -1434,13 +1434,23 @@ static void dr0go_turing_len_or_mutate(track_t *t, int mutate_only)
 
 static void dr0go_turing_capture(track_t *t)
 {
-    static const uint8_t T_SCL[16][8] = {
-        {0, 2, 3, 5, 7, 8, 10, 7},
-        {0, 2, 4, 5, 7, 9, 11, 7}, {0, 2, 3, 5, 7, 8, 10, 7}, {0, 2, 3, 5, 7, 9, 10, 7},
-        {0, 2, 4, 5, 7, 9, 10, 7}, {0, 2, 4, 7, 9, 12, 14, 5}, {0, 3, 5, 7, 10, 12, 15, 5},
-        {0, 2, 3, 5, 7, 8, 11, 7}, {0, 1, 3, 5, 7, 8, 10, 7}, {0, 2, 4, 6, 7, 9, 11, 7},
-        {0, 1, 3, 5, 6, 8, 10, 7}, {0, 2, 3, 5, 7, 9, 11, 7}, {0, 3, 5, 6, 7, 10, 12, 6},
-        {0, 2, 4, 6, 8, 10, 12, 6}, {0, 1, 3, 4, 6, 7, 9, 8}, {0, 2, 3, 5, 6, 8, 9, 8},
+    static const uint8_t T_SCL[16][13] = {
+        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12},
+        {0, 2, 4, 5, 7, 9, 11, 0, 0, 0, 0, 0, 7},
+        {0, 2, 3, 5, 7, 8, 10, 0, 0, 0, 0, 0, 7},
+        {0, 2, 3, 5, 7, 9, 10, 0, 0, 0, 0, 0, 7},
+        {0, 1, 3, 5, 7, 8, 10, 0, 0, 0, 0, 0, 7},
+        {0, 2, 4, 5, 7, 9, 10, 0, 0, 0, 0, 0, 7},
+        {0, 2, 4, 7, 9, 0, 0, 0, 0, 0, 0, 0, 5},
+        {0, 3, 5, 7, 10, 0, 0, 0, 0, 0, 0, 0, 5},
+        {0, 2, 3, 5, 7, 8, 11, 0, 0, 0, 0, 0, 7},
+        {0, 1, 4, 5, 7, 8, 11, 0, 0, 0, 0, 0, 7},
+        {0, 2, 3, 7, 8, 0, 0, 0, 0, 0, 0, 0, 5},
+        {0, 2, 4, 6, 7, 9, 11, 0, 0, 0, 0, 0, 7},
+        {0, 1, 3, 5, 6, 8, 10, 0, 0, 0, 0, 0, 7},
+        {0, 3, 5, 6, 7, 10, 0, 0, 0, 0, 0, 0, 6},
+        {0, 2, 4, 6, 8, 10, 0, 0, 0, 0, 0, 0, 6},
+        {0, 3, 6, 9, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     };
     uint32_t ti = trk_index(t);
     uint32_t tlen = dr0go_turing_len[ti] ? dr0go_turing_len[ti] : 16u;
@@ -1450,7 +1460,7 @@ static void dr0go_turing_capture(track_t *t)
     t->p[P_SLEN] = (int16_t)plen;
     uint64_t reg = dr0go_turing_reg[ti];
     uint32_t sc = (uint32_t)(t->p[P_SCALE] & 15);
-    uint32_t dn = T_SCL[sc][7];
+    uint32_t dn = T_SCL[sc][12];
     int32_t root = 48 + (t->p[P_ROOT] % 12) + t->p[P_TRANS];
 
     step_undo_take(t, 0);
