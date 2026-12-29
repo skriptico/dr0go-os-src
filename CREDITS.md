@@ -36,12 +36,18 @@ thanks the work below; each keeps its own licence (see [LICENSE](LICENSE), [LICE
   (external MIDI-clock sequencer and ARP phase drift fix, #269; TRS MIDI clock timestamping under CC load, #258;
   STEP REC during playback, #256)
 
-## Dr0go-OS v2.0 CIGNALE EDITION — Credits & Inspirations
-- **Core Team:** Fatto da **Gemini** nella parte del *Genio*, e da **Giacomo** (`scriptico@gmail.com` / `@skriptico`) nella parte del *maggiordomo (butler)*.
+## DR0GO-OS (`v3.5.0`) — Credits, Licences & Inspirations
+- **Core Development & DSP Architecture:** **Gemini** (AI DSP/Firmware Engineering) & **Giacomo** (`scriptico@gmail.com` / [@skriptico](https://github.com)) — Project Direction, Sound Design, Preset Curation & Hardware Testing.
+- **Repositories & Online Manual:**
+  - Source Code (`GPL-3.0-only`): [https://github.com](https://github.com)
+  - Web Emulator, Web USB Flasher & Official Manual: [skriptico.github.io/dr0go-os](https://github.io)
 - **Upstream Firmware & Base Engines (`BIAS`, `DRUM`):** [Leo Kuroshita / Hügelton Instruments](https://github.com) (`Felucca`, `GPL-3.0-only`).
-- **Custom Engines Inspirations ("I pischelli della sintesi"):**
-  - **`RUNGLER`:** ispirato al *Benjolin* e al circuito Rungler di **Rob Hordijk**.
-  - **`PUNCH` & `KICK`:** ispirati alle macchine percussive analogiche **Roland TR-808 / TR-909** e alle drum-synth open-source di **Émilie Gillet (Mutable Instruments)**.
-  - **`FERAL`:** ispirato al wavefolding West Coast e al cross-feedback stile **Buchla / Make Noise (Tony Rolando & Alessandro Cortini)**.
-  - **`ELDER`:** ispirato alla sintesi additiva spettrale e ai risonatori stile **Émilie Gillet (Mutable Instruments)**.
-  - **`TINY`:** ispirato ai chip sonori 8-bit (**SID**, **Game Boy DMG**) e ai micro-generatore stile **Hügelton Pocket Eight / P.O.S.G.**
+- **Custom Engines & DSP Inspirations:**
+  - **`RUNGLER`:** inspired by the *Benjolin* and Rungler shift-register circuit by **Rob Hordijk**.
+  - **`PUNCH` & `KICK`:** inspired by classic analog drum machines (**Roland TR-808 / TR-909**) and open-source drum synthesis by **Émilie Gillet (Mutable Instruments)**.
+  - **`FERAL`:** inspired by West Coast wavefolding and cross-feedback synthesis (**Buchla / Make Noise — Tony Rolando & Alessandro Cortini**).
+  - **`ELDER`:** inspired by spectral additive and modal resonator synthesis (**Émilie Gillet / Mutable Instruments**).
+  - **`TINY`:** inspired by 8-bit sound chips (**MOS SID**, **Game Boy DMG**) and handheld micro-synths (**Hügelton Pocket Eight / P.O.S.G.**).
+  - **`KETCH` & `EMI`:** inspired by physical-modeling plucked string / Karplus-Strong resonators and warm ensemble string synthesizers.
+  - **`FRZRV` (Insert FX #18):** 4x4 Hadamard Feedback Delay Network (FDN) Cathedral & Auto-Retrigger Lossless Infinite Freeze Reverb.
+- **Mascot Artwork (`wild-boar.png` / `dr0go_boar.h`):** Public Domain **CC0 1.0** vector silhouette (`SVGrepo` / `Openclipart`), quantized to 2-bit anti-aliased bitmap under `CC0 / GPL-3.0-only`.

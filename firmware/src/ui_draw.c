@@ -1687,31 +1687,25 @@ static void dr0go_draw_seq_page_badge(void) {
 
 static void dr0go_draw_modal(void)
 {
-    static uint8_t was_open = 0;
-    uint32_t rem = (dr0go_modal_until > fm1_ms) ? (dr0go_modal_until - fm1_ms) : 0u;
-    if (!rem || rem > 1200u) {
+    if (!dr0go_modal_until) return;
+    if (fm1_ms >= dr0go_modal_until) {
         dr0go_modal_until = 0u;
-        if (was_open) {
-            was_open = 0;
-            ui.force = 1;
-            ui.graph_sig = 0;
-        }
+        ui.force = 1;
+        ui.graph_sig = 0;
         return;
     }
-    was_open = 1;
-    if (!dr0go_modal_dirty) return;
-    dr0go_modal_dirty = 0u;
-
     uint16_t acc_col = T_THEME;
-    if (dr0go_modal_a[0] == 'S' && dr0go_modal_a[1] == 'H') acc_col = 0x07FFu;
-    else if (dr0go_modal_a[0] == 'C' && dr0go_modal_a[1] == 'I') acc_col = 0xFD20u;
-    else if (dr0go_modal_a[0] == 'L' || dr0go_modal_a[0] == '3') acc_col = 0x07E0u;
-    else if (dr0go_modal_a[0] == 'M' && dr0go_modal_a[1] == 'A') acc_col = 0xFD20u;
-    else if (dr0go_modal_a[0] == 'P' || dr0go_modal_a[0] == 'M') acc_col = 0x07F5u;
+    if (dr0go_modal_a[0] == 'S' && dr0go_modal_a[1] == 'H') acc_col = 0x07FFu;      /* Ciano Neon */
+    else if (dr0go_modal_a[0] == 'C' && dr0go_modal_a[1] == 'I') acc_col = 0xFD20u; /* Arancio Rave */
+    else if (dr0go_modal_a[0] == 'M' && dr0go_modal_a[1] == 'A') acc_col = 0xFD20u; /* Arancio Markov */
+    else if (dr0go_modal_a[0] == 'L' || dr0go_modal_a[0] == '3') acc_col = 0x07E0u; /* Verde Acid */
+    else if (dr0go_modal_a[0] == 'P' || dr0go_modal_a[0] == 'M' || dr0go_modal_a[0] == 'D') acc_col = 0x07F5u; /* Turchese */
 
-    lcd_fill(10, 118, 220, 74, acc_col);
-    lcd_fill(13, 121, 214, 68, 0x0000u);
+    /* Border pulito boutique */
+    lcd_fill(8, 114, 224, 82, acc_col);
+    lcd_fill(11, 117, 218, 76, 0x0000u);
 
+    /* Cinghialino CC0 anti-aliased */
     {
         const uint16_t PAL[4] = {0, 0x4A69u, 0xAD55u, 0xFFFFu};
         uint32_t by, bx;
@@ -1725,26 +1719,40 @@ static void dr0go_draw_modal(void)
                     cv_px[by * 48u + bx] = PAL[lvl];
             }
         }
-        cv_blit(18, 140);
+        cv_blit(18, 138);
         lcd_sync();
     }
 
+    /* Titolo: font grande &AF_L (28px, gia in ROM!) se <= 7 char, altrimenti &AF_M */
     {
-        int32_t tw = text_w(&AF_M, dr0go_modal_a);
+        uint32_t alen = str_len(dr0go_modal_a);
+        const aafont_t *tf = (alen <= 7u && text_w(&AF_L, dr0go_modal_a) <= 142) ? &AF_L : &AF_M;
+        int32_t tw = text_w(tf, dr0go_modal_a);
         int32_t tx = tw < 144 ? (144 - tw) / 2 : 0;
-        cv_begin(144, 18, 0x0000u);
-        cv_text(tx, 1, &AF_M, dr0go_modal_a, 0xFFFFu);
-        cv_blit(74, 126);
+        uint32_t ch = (tf == &AF_L) ? 28u : 18u;
+        cv_begin(144, ch, 0x0000u);
+        cv_text(tx, tf == &AF_L ? -3 : 1, tf, dr0go_modal_a, 0xFFFFu);
+        cv_blit(74, tf == &AF_L ? 121 : 124);
         lcd_sync();
     }
-    lcd_fill(74, 147, 144, 2, acc_col);
+
+    /* Linea separatrice + barra animata countdown */
+    {
+        uint32_t rem = dr0go_modal_until - fm1_ms;
+        uint32_t bw_bar = rem >= 850u ? 144u : (rem * 144u) / 850u;
+        lcd_fill(74, 151, 144, 1, 0x4208u);
+        if (bw_bar > 0u)
+            lcd_fill(74, 150, bw_bar, 2, acc_col);
+    }
+
+    /* Sottotitolo azione brillante */
     if (dr0go_modal_b[0]) {
         const aafont_t *bf = str_len(dr0go_modal_b) > 10u ? &AF_S : &AF_M;
         int32_t bw = text_w(bf, dr0go_modal_b);
         int32_t bx = bw < 144 ? (144 - bw) / 2 : 0;
         cv_begin(144, 18, 0x0000u);
         cv_text(bx, bf == &AF_S ? 3 : 1, bf, dr0go_modal_b, swap16(0xFFE0u));
-        cv_blit(74, 153);
+        cv_blit(74, 157);
         lcd_sync();
     }
 }

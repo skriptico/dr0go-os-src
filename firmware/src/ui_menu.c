@@ -36,11 +36,11 @@ static void draw_about_qr(int32_t x, int32_t y)
 enum { MC_TEXT, MC_TITLE, MC_URL };
 typedef struct { const char *text; uint8_t kind; } menu_credit_t;
 static const menu_credit_t MENU_CREDITS[] = {
-    {"DR0GO-OS (v3.2.0)", MC_TITLE},
+    {"DR0GO-OS (v3.5.0)", MC_TITLE},
     {"Giacomo (skriptico@gmail.com) & Gemini", MC_TEXT},
-    {"KETCH, EMI, 4-Grain FX, Turing SR, Vinyl Sync & Cinghialino UI / GPL-3.0", MC_TEXT},
-    {"https://github.com", MC_URL},
-    {"https://github.io", MC_URL},
+    {"KETCH, EMI, GRAIN & FRZRV FX, Turing SR, Markov, Drum Row Rnd & Cinghialino UI / GPL-3.0", MC_TEXT},
+    {"https://github.comskriptico/dr0go-os-src", MC_URL},
+    {"skriptico.github.io/dr0go-os", MC_URL},
     {"", MC_TEXT},
     {"H\xFCgelton Instruments", MC_TITLE},  /* Felucca's own: above; these are ours too */
     {"Leo Kuroshita", MC_TEXT},
@@ -139,22 +139,14 @@ static int32_t menu_document(int32_t y, int draw)
         cv_text(6, y + 158, &AF_S, "H\xFCgelton Instruments", T_TEXT);
         draw_about_qr(158, y + 122);
     }
-    y = menu_text("CREDITS", y + 198, T_THEME, draw) + 8;
+    y += 206;
     for (i = 0; i < NELEM(MENU_CREDITS); i++) {
-        const menu_credit_t *c = &MENU_CREDITS[i];
-        const char *text = c->text;
-        /* Display host/path once; the full source URL stays in the flash table. */
-        if (c->kind == MC_URL && str_len(text) >= 8u && !memcmp(text, "https://", 8))
-            text += 8;
-        if (!text[0]) y += 8;
-        else y = menu_text(text, y, c->kind == MC_TITLE ? T_THEME : c->kind == MC_URL ? T_MID : T_TEXT, draw);
+        uint16_t col = MENU_CREDITS[i].kind == MC_TITLE ? T_THEME : MENU_CREDITS[i].kind == MC_URL ? T_THEME : T_TEXT;
+        if (!MENU_CREDITS[i].text[0]) { y += 6; continue; }
+        y = menu_text(MENU_CREDITS[i].text, y + (MENU_CREDITS[i].kind == MC_TITLE ? 4 : 0), col, draw);
     }
-    y = menu_text("LICENSES + SOURCE", y + 12, T_THEME, draw);
-    y = menu_text("Felucca: GPL-3.0-only; Felucca-Engines MIT; felucca-bsp MPL-2.0; the Sample Pack CC0", y, T_TEXT, draw);
-    y = menu_text("Fonts and icons: their licences travel with the source and the release files.", y, T_TEXT, draw);
-    y = menu_text("NO WARRANTY", y, T_TEXT, draw);
-    y = menu_text("Full notices in source:", y + 8, T_TEXT, draw);
-    y = menu_text("github.com/hugelton/Felucca", y, T_MID, draw);
+    y = menu_text("LICENSES: GPL-3.0-only / MIT / MPL-2.0 / CC0", y + 8, T_MID, draw);
+    y = menu_text("NO WARRANTY - Open Source Free Software", y + 2, T_MID, draw);
     return y + 4;
 }
 static int32_t menu_scroll_max(void)

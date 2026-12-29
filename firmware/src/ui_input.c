@@ -458,6 +458,13 @@ static void ui_leds(void)
     led_put(nb, panel.btn[B_OCTUP], (int)(k & OCT_BREATH));
     led_put(nb, panel.btn[B_OCTDN], (k & OCT_BREATH_DN) != 0u);
     c = key_leds(&br);
+    if (song.playing && !ui.home && !ui.menu && !ui.confirm && !ui.layer &&
+        cur_page()->graph == GR_ROLL && drum_track(TSEL)) {
+        uint32_t held_dr = fm1_in.notes & ~dr0go_step_cmd_mask;
+        br |= (1u << 22) | (1u << 25);
+        if (held_dr)
+            c |= held_dr | (1u << 22) | (1u << 25);
+    }
     g = !keys_map ? 0u : grid_on() && !ui.layer && !name_on() ? grid_glow() : 0u;   /* (key_leds: the grid's map) */
     beat = g ? grid_beats() & ~c : 0u;                  /* (the grid's empty beat starts: brighter than the glow) */
     sc = keys_map ? 0u : scale_leds(&sr);               /* SCALE LEDS: the scale's keys glow, the root's brighter */
@@ -729,13 +736,23 @@ static void grid_edit(uint32_t slot, int32_t steps)
 
 /* the keys on the grid (presses): a white key toggles the selected lane at its step of the page (its accent
  * while ACC is held) and puts the cursor there; a lane key selects the lane (seq.c plays it); the page keys */
+static int dr0go_drum_row_random(track_t *t, int dense);
 static void grid_keys(uint32_t pressed)
 {
     uint32_t k, len = (uint32_t)TSEL->p[P_SLEN];
+    static uint32_t gcmd_held = 0u;
+    if (!(pressed & ((1u << 22) | (1u << 25)))) gcmd_held = 0u;
     for (k = 0; k < 27u; k++) {
         uint32_t p = key_place(k);
         if (!((pressed >> k) & 1u))
             continue;
+        if (drum_track(TSEL) && !chain_busy() && (k == 22u || k == 25u)) {
+            if (!((gcmd_held >> k) & 1u)) {
+                gcmd_held |= (1u << k);
+                dr0go_drum_row_random(TSEL, k == 25u);
+            }
+            continue;
+        }
         if (!key_black(k)) {
             uint32_t i = ui.bank * 16u + p;
             if (chain_busy()) { ui_message("STOP TO EDIT"); continue; }
@@ -1381,6 +1398,64 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
 }
 
 static uint8_t dr0go_markov_style[NTRK] = {0, 0, 0, 0};
+
+static int dr0go_drum_row_random(track_t *t, int dense)
+{
+    static const char *const L_NAMES[8] = {
+        "KICK RANDOM", "SNARE RANDOM", "CLAP RANDOM", "HATCL RANDOM",
+        "HATOP RANDOM", "TOM RANDOM", "RIM RANDOM", "BELL RANDOM"
+    };
+    if (!drum_track(t)) return 0;
+    int lane = (int)(ui.lane & 7u);
+    uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (plen > NSTEP) plen = NSTEP;
+    step_undo_take(t, 0);
+    uint8_t bit = (uint8_t)(1u << lane);
+    uint32_t pat_style = rng() & 3u;
+    for (uint32_t i = 0; i < plen; i++) {
+        int on = 0;
+        if (!dense) {
+            /* D#5: Groove Regolare & Solido */
+            if (lane == 0) {
+                on = (i % 4u == 0u) || (pat_style == 1u && i % 16u == 14u);
+            } else if (lane == 1 || lane == 2) {
+                on = (i % 8u == 4u);
+            } else if (lane == 3) {
+                on = (pat_style & 1u) ? (i % 2u == 0u) : (i % 4u == 2u);
+            } else {
+                on = (i % 8u == (pat_style * 2u + 1u));
+            }
+        } else {
+            /* F#5: FOLLIA IDM / Breakcore / Aphex (rullate, ghost, ratchet, syncopation!) */
+            uint32_t r = rng();
+            if (lane == 0) {
+                on = (i % 4u == 0u && (r & 3u) != 0u) || ((r % 5u) == 0u) || (i % 16u >= 13u && (r & 1u));
+            } else if (lane == 1 || lane == 2) {
+                on = (i % 8u == 4u) || ((r % 3u) == 0u) || (i % 8u >= 6u);
+            } else if (lane == 3 || lane == 4) {
+                on = ((r % 3u) != 0u); /* 66% densita' hi-hat furiosi */
+            } else {
+                on = ((r & 1u) == 0u); /* 50% percussioni/rim/bell folli */
+            }
+        }
+        grid_hit(t, i, (uint32_t)lane, on ? 1u : 0u);
+        if (on) {
+            step_t *st = &t->step[i % NSTEP];
+            st->flags &= (uint8_t)~SF_RATCH;
+            if (!dense) {
+                if (i % 4u == 2u && lane == 3) st->acc |= bit;
+            } else {
+                uint32_t r2 = rng();
+                if ((r2 & 1u) == 0u) st->acc |= bit;
+                if ((r2 % 3u) == 0u) st->flags |= SF_RATCH;
+            }
+        }
+    }
+    ui.graph_sig = 0;
+    ui_message(L_NAMES[lane]);
+    ui.force = 1;
+    return 1;
+}
 
 static void dr0go_markov_response(track_t *t, int same_style)
 {
@@ -2705,8 +2780,8 @@ static void ui_input(void)
             else if (play_cmd_edge & (1u << 15)) dr0go_turing_len_or_mutate(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
             else if (play_cmd_edge & (1u << 17)) dr0go_turing_scale_or_root(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
             else if (play_cmd_edge & (1u << 20)) dr0go_turing_capture(TSEL);
-            else if (play_cmd_edge & (1u << 22)) dr0go_markov_response(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0);
-            else if (play_cmd_edge & (1u << 25)) dr0go_genie_sparkle(TSEL);
+            else if (play_cmd_edge & (1u << 22)) { if (!dr0go_drum_row_random(TSEL, 0)) dr0go_markov_response(TSEL, (fm1_in.buttons & (1u << panel.btn[B_GLO])) != 0); }
+            else if (play_cmd_edge & (1u << 25)) { if (!dr0go_drum_row_random(TSEL, 1)) dr0go_genie_sparkle(TSEL); }
         }
         notes &= ~active_mask;
         if (seq_counting() || live_rec_sel() || !((song.rec >> song.sel) & 1u)) /* LIVE REC uses the playhead;
