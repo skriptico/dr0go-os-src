@@ -7,13 +7,18 @@
 - **Build & Flash:** `AC79_SDK=~/fw-AC79_AIoT_SDK JIELI_TOOLCHAIN=~/.jieli/toolchain python3 tools/build.py --release X.Y.Z` | Flash USB: `python3 tools/fm1_install.py build/dr0go-os-X.Y.Z.fwsc --yes`.
 - **Fast Web Test (2s):** `./web/emu/build.sh && cp web/emu/index.html web/emu/manual.html build/emu/` -> `http://localhost:8080`.
 
-## Prossimi Passi (Dopo Flash `v3.5.0` -> Release 1 Gennaio 2027)
-1. **Pulizia Repository GitHub & Paginette Credits/About:** ispezionare `~/Dr0go-OS` e `~/dr0go-os-web` per rimuovere vecchi file/manuali residui fatti in corso d'opera, allineando `README.md`, `CREDITS.md` e pagine GitHub con tutte le attribuzioni (`GPL-3.0-only`, `MIT`, `MPL-2.0`, `CC0`).
-2. **Sfoltimento Preset Duplicati/Superflui:** applicare la lista di timbri duplicati annotata dall'utente dopo l'ascolto notturno per ripulire i banchi.
-3. **Audit Ottimizzazione Finale & Release Pack Ufficiale (1 Gennaio 2027):** verifica finale CPU/RAM/Flash e pacchetto pronto per distribuzione pubblica.
+## Prossimi Passi (Check Notturno -> Release Ufficiale 1 Gennaio 2027)
+1. **Audit Pagine Web & Sfoltimento Preset Duplicati:**
+   - Applicare eventuali fix emersi dal controllo manuale delle 5 pagine pubblicate (`skriptico.github.io/dr0go-os/`, `webapp/installer/`, `manual.html`, `dr0go-os-src`, `dr0go-os`).
+   - Rimuovere i preset duplicati/superflui dalla lista raccolta dall'utente dopo l'ascolto notturno e riflashare i binari definitivi.
+2. **Creazione GitHub Release Ufficiale (`v3.5.0`):**
+   - Creare tag + GitHub Release (`gh release create v3.5.0` o interfaccia web) su `dr0go-os-src` e `dr0go-os` allegando `dr0go-os-3.5.0.fwsc` e `dr0go-os-3.5.0.rfm1` + Release Notes complete (`GPL-3.0-only`).
+3. **Schede di Lancio Community & Portali Firmware:**
+   - Preparare testo di presentazione pronto per Patchstorage, Reddit, Discord FM-1/Felucca e (opzionale) listing su `hugelton/felucca-bsp`.
 
 ## Vincoli Critici (Non Rompere)
-- **Insert FX `INS_DESC[][3]` & Tail `IT_FRZRV` (`params.c` / `fx.c` / `dr0go_ins.c`):**
+- **Headroom `.pool` & `INS_DESC[][3]` (`dr0go_ins.c` / `params.c` / `fx.c`):**
+  - `build.py` richiede almeno `8192 B` di headroom in `.pool`: `frz_fdn` deve restare `[4][2304]` (`18.4 KB`, headroom attuale `9636 B` — NON aumentare a `3072` o `4096`).
   - `INS_DESC[][3]` ha dimensione implicita `[]` per coprire tutte le 19 voci `N_ITYPE` (`OFF .. FRZRV`).
   - In `fx.c` (`mix_part`), mantenere `else if (t->p[P_ITYPE] == IT_FRZRV) { t->tail = 64; memset(b, 0, n * sizeof(int32_t)); }` prima dello spegnimento `t->tail`.
   - Aritmetica DSP 32-bit overflow-free: evitare divisioni 64-bit e moltiplicazioni `int32_t` che superino `2^31 - 1` (es. `vg` pre-shiftato in `IT_GRAIN`).
@@ -21,16 +26,14 @@
 - **Canvas GFX & Colori ST7789 (`gfx.c` / `ui_draw.c`):** `cv_px` ha max `2880` pixel (`CV_MAX`). Colori custom in `cv_text()` richiedono `swap16(acc_col)` (mentre `0xFFFFu` e `T_THEME` sono già pre-swappati). Niente viola (`0xF81Fu`) nelle modali.
 - **Tastiera Fisica FM-1 (`F3 .. G5`, 27 tasti):**
   - 5 tasti neri bassi: `1(F#3)=Reverse` (o seleziona riga su griglia `DRUM`), `3(G#3)=Invert`, `5(A#3)=Shift`, `8(C#4)=CycleLen`, `10(D#4)=ScaleSpread`.
-  - 6 tasti neri alti: `13(F#4)=Turing Prob`, `15(G#4)=Turing Len/Mutate`, `17(A#4)=Live Scale/Root`, `20(C#5)=Turing Capture`, `22(D#5)=Markov Call & Response` (su griglia `DRUM`: **Row Random Regolare**), `25(F#5)=Genie Sparkle` (su griglia `DRUM`: **Row Random Follia IDM/Breakcore**).
+  - 6 tasti neri alti: `13(F#4)=Turing Prob`, `15(G#4)=Turing Len/Mutate`, `17(A#4)=Live Scale/Root`, `20(C#5)=Turing Capture`, `22(D#5)=Markov Call & Response` (su griglia `DRUM`: **Row Random Regolare** con `ui_message`), `25(F#5)=Genie Sparkle` (su griglia `DRUM`: **Row Random Follia IDM/Breakcore** con `ui_message`).
   - `NENG_SHOWN` deve restare `<= 14` (`ly_init_fits` in `ui_layer.c`).
 - **Navigazione Tasti FM-1:** `LAYER_SEQ` e `LAYER_EDIT` hanno double-tap lock disattivato (`ui_layer.c`); in `GR_ROLL`, `[EDIT]` cancella lo step (`[HOME]` -> `[EDIT]` 3/4 click apre `LANES`/`LANES 2`; `[SAVE]` tenuto 0.5s = Undo).
 
 ## Moduli Chiusi (`v3.5.0`)
-- Insert FX #18 `FRZRV`: Boutique Breathing Hadamard 4x4 Cathedral & Auto-Retrigger Lossless Infinite Freeze Reverb (`SIZE`, `DAMP`, `FRZE > 90`, `MIX`) + 2-pole silky smoothing + +2 dB freeze presence (`v3.5.0`)
-- Drum Single-Row Randomizer sulla griglia `DRUM` (`ui.lane` + `D#5` Regolare / `F#5` Follia IDM/Breakcore con `grid_hit()` + LED guida sui tasti) (`v3.5.0`)
+- Insert FX #18 `FRZRV`: Boutique Breathing Hadamard 4x4 Cathedral & Auto-Retrigger Lossless Infinite Freeze Reverb (`SIZE`, `DAMP`, `FRZE > 90`, `MIX`) + 2-pole silky smoothing + +2 dB freeze presence (`24KB`->`18.4KB` `.pool` fit) (`v3.5.0`)
+- Drum Single-Row Randomizer sulla griglia `DRUM` (`ui.lane` + `D#5` Regolare / `F#5` Follia IDM/Breakcore con `grid_hit()`, LED guida e `ui_message()` zero-lag) (`v3.5.0`)
 - Fix overflow 32-bit su `IT_GRAIN` & dimensione implicita `INS_DESC[][3]` (`v3.5.0`)
 - Modali Boutique con border unico pulito, font grande `&AF_L` (28px ROM), barra countdown animata e cinghialino CC0 (`dr0go_boar.h`) (`v3.5.0`)
-- `ABOUT / CREDITS` completo con tutti i coder originali (`MENU_CREDITS`), licenze (`GPL-3.0-only`/`MIT`/`MPL-2.0`/`CC0`) e link GitHub non troncati (`v3.5.0`)
-- Per-Lane Drum Channel Strip Model:Cycles style (`K2L[27]` pad-hold + `KNOB 1..4` = `VOL`, `TUNE`, `DECY`, `TONE`) + `LANES`/`LANES 2` + rampa anti-click (`v3.4.0`–`v3.4.1`)
-- Markov Call & Response 4 stili (`BACH`, `SATIE`, `APHEX`, `DUB ECHO`) su `D#5` + Genie Sparkle su `F#5` (`v3.3.0`)
-- Turing Shift Register 64-bit (`5..64` step + `SUPER FREEDOM`) & `A#4` 16 scale distinte + `C#5` Capture (`v3.2.2`)
+- `ABOUT / CREDITS` completo con impaginazione corretta (`y + 206`), tutti i coder originali (`MENU_CREDITS`), licenze (`GPL-3.0-only`/`MIT`/`MPL-2.0`/`CC0`) e link GitHub completi (`v3.5.0`)
+- Pulizia repository GitHub (`dr0go-os-src` & `dr0go-os`) + Web Flasher USB 1-Click (`webapp/installer/`) + `README.md` / `CREDITS.md` / `manual.html` allineati (`v3.5.0`)
