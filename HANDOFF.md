@@ -26,7 +26,7 @@
 - **Canvas GFX & Colori ST7789 (`gfx.c` / `ui_draw.c`):** `cv_px` ha max `2880` pixel (`CV_MAX`). Colori custom in `cv_text()` richiedono `swap16(acc_col)` (mentre `0xFFFFu` e `T_THEME` sono già pre-swappati). Niente viola (`0xF81Fu`) nelle modali.
 - **Tastiera Fisica FM-1 (`F3 .. G5`, 27 tasti):**
   - 5 tasti neri bassi: `1(F#3)=Reverse` (o seleziona riga su griglia `DRUM`), `3(G#3)=Invert`, `5(A#3)=Shift`, `8(C#4)=CycleLen`, `10(D#4)=ScaleSpread`.
-  - 6 tasti neri alti: `13(F#4)=Turing Prob`, `15(G#4)=Turing Len/Mutate`, `17(A#4)=Live Scale/Root`, `20(C#5)=Turing Capture`, `22(D#5)=Markov Call & Response` (su griglia `DRUM`: **Row Random Regolare** con `ui_message`), `25(F#5)=Genie Sparkle` (su griglia `DRUM`: **Row Random Follia IDM/Breakcore** con `ui_message`).
+  - 6 tasti neri alti: `13(F#4)=Turing Prob`, `15(G#4)=Turing Len/Mutate`, `17(A#4)=Live Scale/Root`, `20(C#5)=Turing Capture`, `20(C#5)=Turing Capture` (su griglia `DRUM`: tap = **Clear Row**, hold+bianco = Accent), `22(D#5)=Markov Call & Response` (su griglia `DRUM`: tap = **Row Random Classico 5 stili**, hold 0.35s = **Random All Classico**), `25(F#5)=Genie Sparkle` (su griglia `DRUM`: tap = **Row Random Follia**, hold 0.35s = **Random All Follia**).
   - `NENG_SHOWN` deve restare `<= 14` (`ly_init_fits` in `ui_layer.c`).
 - **Navigazione Tasti FM-1:** `LAYER_SEQ` e `LAYER_EDIT` hanno double-tap lock disattivato (`ui_layer.c`); in `GR_ROLL`, `[EDIT]` cancella lo step (`[HOME]` -> `[EDIT]` 3/4 click apre `LANES`/`LANES 2`; `[SAVE]` tenuto 0.5s = Undo).
 

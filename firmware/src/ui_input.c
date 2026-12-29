@@ -461,7 +461,7 @@ static void ui_leds(void)
     if (song.playing && !ui.home && !ui.menu && !ui.confirm && !ui.layer &&
         cur_page()->graph == GR_ROLL && drum_track(TSEL)) {
         uint32_t held_dr = fm1_in.notes & ~dr0go_step_cmd_mask;
-        br |= (1u << 22) | (1u << 25);
+        br |= (1u << 20) | (1u << 22) | (1u << 25);
         if (held_dr)
             c |= held_dr | (1u << 22) | (1u << 25);
     }
@@ -743,10 +743,11 @@ static void grid_keys(uint32_t pressed)
 {
     uint32_t k, len = (uint32_t)TSEL->p[P_SLEN];
     static uint32_t gcmd_held = 0u, gcmd_t0 = 0u, gcmd_long_done = 0u, c5_used_acc = 0u;
+    uint32_t live_notes = fm1_in.notes & ~kb_layer;
     uint32_t cmd_mask = (1u << 20) | (1u << 22) | (1u << 25);
-    uint32_t cmd_now = pressed & cmd_mask;
+    uint32_t cmd_now = live_notes & cmd_mask;
     /* Se mentre tieni C#5 premi un tasto bianco, lo sta usando come Accent nativo (non cancellare la riga al rilascio!) */
-    if ((pressed & (1u << 20)) && (pressed & ~0x0254A54Au))
+    if ((live_notes & (1u << 20)) && (live_notes & ~0x0254A54Au))
         c5_used_acc = 1u;
     if (!cmd_now) {
         if (gcmd_held && !gcmd_long_done && drum_track(TSEL) && !chain_busy()) {
