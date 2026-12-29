@@ -41,7 +41,7 @@ static void dr0go_scramble(void) {
         if (dv >= 10)  msg[j++] = (char)('0' + (dv / 10) % 10);
         msg[j++] = (char)('0' + dv % 10);
         msg[j] = 0;
-        dr0go_modal_say("SCRAMBLE", msg);
+        ui_message("SCRAMBLED");
     } else if (eng == ENGI_BIAS) {
         dt->p[P_E0] = (int16_t)((r >> 24) & 127);
         dt->p[P_E1] = (int16_t)((r >> 16) & 127);
@@ -53,7 +53,7 @@ static void dr0go_scramble(void) {
         r = dr0go_rng(&seed);
         dt->p[P_E6] = (int16_t)(r & 1);
         dt->p[P_DIST] = (int16_t)((r >> 16) % 65);
-        dr0go_modal_say("CINGHIALE", "SCRAMBLE BIAS");
+        ui_message("SCRAMBLED");
     } else if (eng == ENGI_KICK) {
         dt->p[P_E0] = (int16_t)(75 + ((r >> 24) % 53));
         dt->p[P_E1] = (int16_t)(85 + ((r >> 16) % 43));
@@ -65,7 +65,7 @@ static void dr0go_scramble(void) {
         r = dr0go_rng(&seed);
         dt->p[P_E6] = (int16_t)((r >> 24) & 127);
         dt->p[P_DIST] = (int16_t)(15 + ((r >> 16) % 65));
-        dr0go_modal_say("CINGHIALE", "SCRAMBLE KICK");
+        ui_message("SCRAMBLED");
     } else if (eng == ENGI_SNARE) {
         dt->p[P_E0] = (int16_t)(30 + ((r >> 24) % 98));
         dt->p[P_E1] = (int16_t)(35 + ((r >> 16) % 93));
@@ -77,7 +77,7 @@ static void dr0go_scramble(void) {
         r = dr0go_rng(&seed);
         dt->p[P_E6] = (int16_t)(40 + ((r >> 24) % 88));
         dt->p[P_DIST] = (int16_t)(20 + ((r >> 16) % 65));
-        dr0go_modal_say("CINGHIALE", "SCRAMBLE SNARE");
+        ui_message("SCRAMBLED");
     } else if (eng == ENGI_CLAP || eng == ENGI_HIHAT || eng == ENGI_CHORD) {
         dt->p[P_E0] = (int16_t)((r >> 24) & 127);
         dt->p[P_E1] = (int16_t)(20 + ((r >> 16) % 90));
@@ -87,7 +87,7 @@ static void dr0go_scramble(void) {
         dt->p[P_E4] = (int16_t)(25 + ((r >> 16) % 95));
         dt->p[P_E5] = (int16_t)(55 + ((r >> 8) % 73));
         dt->p[P_DIST] = (int16_t)(15 + ((r >> 16) % 60));
-        dr0go_modal_say("CINGHIALE", ENGINES[eng]->name);
+        ui_message("SCRAMBLED");
     } else if (eng == ENGI_FERAL) {
         dt->p[P_E0] = (int16_t)(12 + ((r >> 24) % 68));   /* WILD controllato */
         dt->p[P_E1] = (int16_t)(10 + ((r >> 16) % 72));   /* FOLD musicale */
@@ -99,7 +99,7 @@ static void dr0go_scramble(void) {
         r = dr0go_rng(&seed);
         dt->p[P_E6] = (int16_t)(12 + ((r >> 24) % 58));   /* GRIT bilanciato */
         dt->p[P_DIST] = (int16_t)((r >> 16) % 42);
-        dr0go_modal_say("CINGHIALE", "SCRAMBLE FERAL");
+        ui_message("SCRAMBLED");
     } else {
         dt->p[P_E0] = (int16_t)(16 + ((r >> 24) % 112));
         dt->p[P_E1] = (int16_t)((r >> 16) & 127);
@@ -114,7 +114,7 @@ static void dr0go_scramble(void) {
         else
             dt->p[P_E6] = (int16_t)(20 + ((r >> 24) % 108));
         dt->p[P_DIST] = (int16_t)((r >> 16) % 60);
-        dr0go_modal_say("CINGHIALE", ENGINES[eng]->name);
+        ui_message("SCRAMBLED");
     }
 }
 
@@ -201,7 +201,7 @@ static void dr0go_evolve(void) {
                 dt->step[i].hit = h; dt->step[i].acc = ac;
                 dt->step[i].n = 0; dt->step[i].time = ST_NOTE;
             }
-            dr0go_modal_say("CINGHIALE", len >= 64u ? "NEW 64-STEP DRUM" : "NEW DRUM SEQ");
+            ui_message("EVOLVED");
         } else {
             uint32_t muts = len > 16u ? 8u : 4u;
             for (i = 0; i < muts; i++) {
@@ -211,7 +211,7 @@ static void dr0go_evolve(void) {
                 dt->step[idx].hit ^= bit;
                 dt->step[idx].acc ^= (r & 1u) ? bit : 0u;
             }
-            dr0go_modal_say("CINGHIALE", len >= 64u ? "EVOLVE 64 DRUM" : "EVOLVE DRUM");
+            ui_message("EVOLVED");
         }
     } else {
         static const uint8_t sc[7] = {0, 2, 3, 5, 7, 8, 10};
@@ -245,7 +245,7 @@ static void dr0go_evolve(void) {
                     dt->step[i].flags = 0u;
                 }
             }
-            dr0go_modal_say("CINGHIALE", is_xox ? "NEW XOX 64-STEP" : "NEW 64-STEP");
+            ui_message("EVOLVED");
         } else {
             uint32_t muts = len > 16u ? 6u : 3u;
             for (i = 0; i < muts; i++) {
@@ -271,7 +271,7 @@ static void dr0go_evolve(void) {
                 dt->step[i].flags = 0u;
                 if (is_xox && dt->step[i].n) dt->step[i].note[0] = root;
             }
-            dr0go_modal_say("CINGHIALE", is_xox ? "EVOLVE XOX" : "EVOLVE 64-STEP");
+            ui_message("EVOLVED");
         }
     }
 }

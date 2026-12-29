@@ -736,20 +736,49 @@ static void grid_edit(uint32_t slot, int32_t steps)
 
 /* the keys on the grid (presses): a white key toggles the selected lane at its step of the page (its accent
  * while ACC is held) and puts the cursor there; a lane key selects the lane (seq.c plays it); the page keys */
+static void dr0go_drum_row_gen(track_t *t, int dense, uint32_t pat_style, int with_undo);
 static int dr0go_drum_row_random(track_t *t, int dense);
+static void dr0go_drum_row_clear(track_t *t);
 static void grid_keys(uint32_t pressed)
 {
     uint32_t k, len = (uint32_t)TSEL->p[P_SLEN];
-    static uint32_t gcmd_held = 0u;
-    if (!(pressed & ((1u << 22) | (1u << 25)))) gcmd_held = 0u;
+    static uint32_t gcmd_held = 0u, gcmd_t0 = 0u, gcmd_long_done = 0u, c5_used_acc = 0u;
+    uint32_t cmd_mask = (1u << 20) | (1u << 22) | (1u << 25);
+    uint32_t cmd_now = pressed & cmd_mask;
+    /* Se mentre tieni C#5 premi un tasto bianco, lo sta usando come Accent nativo (non cancellare la riga al rilascio!) */
+    if ((pressed & (1u << 20)) && (pressed & ~0x0254A54Au))
+        c5_used_acc = 1u;
+    if (!cmd_now) {
+        if (gcmd_held && !gcmd_long_done && drum_track(TSEL) && !chain_busy()) {
+            if ((gcmd_held & (1u << 20)) && !c5_used_acc)
+                dr0go_drum_row_clear(TSEL);
+            else if (gcmd_held & ((1u << 22) | (1u << 25)))
+                dr0go_drum_row_random(TSEL, (gcmd_held & (1u << 25)) != 0u);
+        }
+        gcmd_held = 0u;
+        gcmd_long_done = 0u;
+        c5_used_acc = 0u;
+    } else if (!gcmd_long_done && (gcmd_held & ((1u << 22) | (1u << 25))) && (fm1_ms - gcmd_t0) > 350u && drum_track(TSEL) && !chain_busy()) {
+        gcmd_long_done = 1u;
+        int is_wild = (cmd_now & (1u << 25)) != 0u;
+        uint8_t saved_lane = ui.lane;
+        step_undo_take(TSEL, 0);
+        uint32_t style = rng() % 5u;
+        for (uint8_t ln = 0u; ln < NLANE; ln++) {
+            ui.lane = ln;
+            dr0go_drum_row_gen(TSEL, is_wild, style, 0);
+        }
+        ui.lane = saved_lane;
+        ui_message(is_wild ? "ALL ROWS: WILD!" : "ALL ROWS: CLASSIC");
+    }
     for (k = 0; k < 27u; k++) {
         uint32_t p = key_place(k);
         if (!((pressed >> k) & 1u))
             continue;
-        if (drum_track(TSEL) && !chain_busy() && (k == 22u || k == 25u)) {
-            if (!((gcmd_held >> k) & 1u)) {
-                gcmd_held |= (1u << k);
-                dr0go_drum_row_random(TSEL, k == 25u);
+        if (drum_track(TSEL) && !chain_busy() && (k == 20u || k == 22u || k == 25u)) {
+            if (!gcmd_held) {
+                gcmd_held = (1u << k);
+                gcmd_t0 = fm1_ms;
             }
             continue;
         }
@@ -1399,51 +1428,72 @@ static void dr0go_on_slen_change(track_t *t, uint32_t old_len, uint32_t new_len)
 
 static uint8_t dr0go_markov_style[NTRK] = {0, 0, 0, 0};
 
-static int dr0go_drum_row_random(track_t *t, int dense)
+static void dr0go_drum_row_clear(track_t *t)
 {
-    static const char *const L_NAMES[8] = {
-        "KICK RANDOM", "SNARE RANDOM", "CLAP RANDOM", "HATCL RANDOM",
-        "HATOP RANDOM", "TOM RANDOM", "RIM RANDOM", "BELL RANDOM"
+    static const char *const C_NAMES[8] = {
+        "CLEAR: KICK", "CLEAR: SNARE", "CLEAR: CLAP", "CLEAR: HATCL",
+        "CLEAR: HATOP", "CLEAR: TOM", "CLEAR: RIM", "CLEAR: BELL"
     };
-    if (!drum_track(t)) return 0;
+    if (!drum_track(t)) return;
     int lane = (int)(ui.lane & 7u);
     uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
     if (plen > NSTEP) plen = NSTEP;
     step_undo_take(t, 0);
+    for (uint32_t i = 0; i < plen; i++)
+        grid_hit(t, i, (uint32_t)lane, 0u);
+    ui.graph_sig = 0;
+    ui.force = 1;
+    ui_message(C_NAMES[lane]);
+}
+
+static void dr0go_drum_row_gen(track_t *t, int dense, uint32_t pat_style, int with_undo)
+{
+    if (!drum_track(t)) return;
+    int lane = (int)(ui.lane & 7u);
+    uint32_t plen = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 16u;
+    if (plen > NSTEP) plen = NSTEP;
+    if (with_undo) step_undo_take(t, 0);
     uint8_t bit = (uint8_t)(1u << lane);
-    uint32_t pat_style = rng() & 3u;
+    uint32_t wild_mode = rng() % 4u;
+    uint32_t wild_thresh = 25u + (rng() % 60u);
     for (uint32_t i = 0; i < plen; i++) {
+        uint32_t m16 = i & 15u;
         int on = 0;
         if (!dense) {
-            /* D#5: Groove Regolare & Solido */
             if (lane == 0) {
-                on = (i % 4u == 0u) || (pat_style == 1u && i % 16u == 14u);
+                if (pat_style == 0u) on = (m16 % 4u == 0u);
+                else if (pat_style == 1u) on = (m16 == 0u || m16 == 2u || m16 == 10u || (m16 == 14u && (rng() & 1u)));
+                else if (pat_style == 2u) on = (m16 == 0u || m16 == 6u || m16 == 11u || m16 == 14u);
+                else if (pat_style == 3u) on = (m16 == 0u || m16 == 7u || m16 == 10u);
+                else on = (m16 == 0u || m16 == 10u);
             } else if (lane == 1 || lane == 2) {
-                on = (i % 8u == 4u);
+                if (pat_style == 3u) on = (m16 == 4u || m16 == 12u || (m16 == 15u && (rng() & 3u) == 0u));
+                else if (pat_style == 4u) on = (m16 == 4u || m16 == 12u || m16 == 14u);
+                else on = (m16 == 4u || m16 == 12u);
             } else if (lane == 3) {
-                on = (pat_style & 1u) ? (i % 2u == 0u) : (i % 4u == 2u);
+                if (pat_style == 0u) on = (m16 % 4u == 2u);
+                else if (pat_style == 1u) on = (m16 % 2u == 0u);
+                else if (pat_style == 2u) on = (m16 % 2u == 0u || m16 == 15u);
+                else if (pat_style == 3u) on = (m16 % 2u == 0u && m16 != 10u);
+                else on = (m16 == 2u || m16 == 6u || m16 == 9u || m16 == 14u);
+            } else if (lane == 4) {
+                on = (pat_style == 0u && m16 == 14u) || (pat_style == 2u && m16 == 10u);
             } else {
-                on = (i % 8u == (pat_style * 2u + 1u));
+                on = (m16 == ((pat_style * 3u + (uint32_t)lane * 5u) & 15u)) || (pat_style == 2u && m16 == 13u);
             }
         } else {
-            /* F#5: FOLLIA IDM / Breakcore / Aphex (rullate, ghost, ratchet, syncopation!) */
             uint32_t r = rng();
-            if (lane == 0) {
-                on = (i % 4u == 0u && (r & 3u) != 0u) || ((r % 5u) == 0u) || (i % 16u >= 13u && (r & 1u));
-            } else if (lane == 1 || lane == 2) {
-                on = (i % 8u == 4u) || ((r % 3u) == 0u) || (i % 8u >= 6u);
-            } else if (lane == 3 || lane == 4) {
-                on = ((r % 3u) != 0u); /* 66% densita' hi-hat furiosi */
-            } else {
-                on = ((r & 1u) == 0u); /* 50% percussioni/rim/bell folli */
-            }
+            if (wild_mode == 0u) on = ((r % 100u) < wild_thresh);
+            else if (wild_mode == 1u) on = (m16 >= 11u) ? ((r & 1u) == 0u) : ((r % 5u) == 0u);
+            else if (wild_mode == 2u) on = ((i % 3u == 0u) && (r & 1u)) || ((r % 7u) == 0u);
+            else on = ((r % 100u) < (wild_thresh >> 1)) || (m16 == 15u);
         }
         grid_hit(t, i, (uint32_t)lane, on ? 1u : 0u);
         if (on) {
             step_t *st = &t->step[i % NSTEP];
             st->flags &= (uint8_t)~SF_RATCH;
             if (!dense) {
-                if (i % 4u == 2u && lane == 3) st->acc |= bit;
+                if ((m16 % 4u == 2u && lane == 3) || (m16 == 12u && (lane == 1 || lane == 2))) st->acc |= bit;
             } else {
                 uint32_t r2 = rng();
                 if ((r2 & 1u) == 0u) st->acc |= bit;
@@ -1452,8 +1502,19 @@ static int dr0go_drum_row_random(track_t *t, int dense)
         }
     }
     ui.graph_sig = 0;
-    ui_message(L_NAMES[lane]);
     ui.force = 1;
+}
+
+static int dr0go_drum_row_random(track_t *t, int dense)
+{
+    static const char *const L_NAMES[8] = {
+        "ROW: KICK", "ROW: SNARE", "ROW: CLAP", "ROW: HATCL",
+        "ROW: HATOP", "ROW: TOM", "ROW: RIM", "ROW: BELL"
+    };
+    if (!drum_track(t)) return 0;
+    uint32_t style = rng() % 5u;
+    dr0go_drum_row_gen(t, dense, style, 1);
+    ui_message(L_NAMES[ui.lane & 7u]);
     return 1;
 }
 
