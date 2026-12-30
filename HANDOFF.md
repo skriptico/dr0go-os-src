@@ -7,8 +7,9 @@
 - **Build & Flash:** `AC79_SDK=~/fw-AC79_AIoT_SDK JIELI_TOOLCHAIN=~/.jieli/toolchain python3 tools/build.py --release X.Y.Z` | Flash USB: `python3 tools/fm1_install.py build/dr0go-os-X.Y.Z.fwsc --yes`.
 - **Fast Web Test (2s):** `./web/emu/build.sh && cp web/emu/index.html web/emu/manual.html build/emu/` -> `http://localhost:8080`.
 
-## Prossimi Passi (Check Notturno -> Release Ufficiale 1 Gennaio 2027)
-1. **Audit Pagine Web & Sfoltimento Preset Duplicati:**
+## Prossimi Passi (Check Notturno -> Release Ufficiale 3 Gennaio 2027)
+1. **Audit Pagine Web, Restyling Manuale & Sfoltimento Preset Duplicati:**
+   - **Restyling `manual.html`:** rifare il look del manuale online in una versione chiara, classica e ultra-leggibile (tipografia pulita, contrasto alto, eventuale toggle Chiaro/Scuro) prima del push finale.
    - Applicare eventuali fix emersi dal controllo manuale delle 5 pagine pubblicate (`skriptico.github.io/dr0go-os/`, `webapp/installer/`, `manual.html`, `dr0go-os-src`, `dr0go-os`).
    - Rimuovere i preset duplicati/superflui dalla lista raccolta dall'utente dopo l'ascolto notturno e riflashare i binari definitivi.
 2. **Creazione GitHub Release Ufficiale (`v3.5.0`):**

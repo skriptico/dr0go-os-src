@@ -60,8 +60,8 @@ static void rungler_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
 
     /* SVF filter damping Q15 (high reso = low q) */
     int32_t q_damp = 30000 - (reso * 220);
-    if (q_damp < 1800)
-        q_damp = 1800;
+    if (q_damp < 3400)
+        q_damp = 3400;
 
     int32_t a = mulq15(m->amp0, VOICE_FS);
     int32_t da = (mulq15(m->amp1, VOICE_FS) - a) >> 5;
@@ -136,7 +136,7 @@ static void rungler_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
         if (bp > 32000) bp = 32000; else if (bp < -32000) bp = -32000;
         if (lp > 32000) lp = 32000; else if (lp < -32000) lp = -32000;
 
-        int32_t out_s = soft_knee(((lp + (bp >> 2)) * 5) >> 1, 31500);
+        int32_t out_s = soft_knee(((lp + (bp >> 3)) * 5) >> 2, 29000);
         a += da;
         out[i] += (out_s * a) >> 15;
     }
@@ -162,11 +162,7 @@ static const preset_t RUNGLER_PRESETS[] = {
     {"RNG ACID",   { 64, 118,  45,  64,  62, 115,  80, -12}, {0, 75,  95, 35}, 0, 1, FX(35, 15, 25, 20), PAT(1)},
     {"RNG GLITCH", {112,  15, 120, 105,  42,  95, 127,  12}, {0, 85, 100, 30}, 0, 1, FX(30, 30, 45, 35), PAT(12)},
     {"RNG BASS",   { 32, 126,  38,  52,  78,  88,  65, -24}, {0, 95, 127, 45}, 0, 1, FX(28, 0, 10, 15), PAT(2)},
-    {"RNG BELL",   { 94,  85,  82,  98,  86,  65,  50,  19}, {0, 95, 127, 65}, 0, 1, FX(10, 35, 45, 50), PAT(7)},
-    {"RNG NOISE",  {127,   0, 127, 118,  64, 105, 127,  24}, {0, 90, 127, 50}, 0, 1, FX(40, 20, 40, 45), PAT(12)},
-    {"RNG DRONE",  { 54,  40,  74,  68, 127,  92,  85, -12}, {35, 110, 127, 85}, 0, 1, FX(20, 45, 45, 65), PAT(5)},
     {"RNG KICK",   { 24, 110,  55,  46,  44, 112,  70, -24}, {0, 90, 127, 40}, 0, 1, FX(32, 0, 0, 10), PAT(12)},
-    {"RNG ALIEN",  {104,  50, 108,  92,  58, 118, 115,  14}, {0, 80, 100, 35}, 0, 1, FX(15, 35, 45, 40), PAT(13)},
     {"BIT STORM", { 92, 127, 112,  76,  94, 124,  98,   7}, {0, 70, 120, 24}, 0, 1, FX(55, 10, 0, 20), PAT(0)},
     {"RNG CIGN ", { 38,  12, 127,  55, 106, 127, 114, -17}, {20, 105, 127, 75}, 0, 1, FX(45, 30, 40, 50), PAT(8)},
 };

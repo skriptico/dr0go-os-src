@@ -138,7 +138,7 @@ static void dr0go_transpose(int32_t semi) {
                 }
             }
         }
-        dr0go_modal_say("CINGHIALE", moved ? (semi > 0 ? "DRUM SHIFT +1" : "DRUM SHIFT -1") : "SEQ EMPTY");
+        ui_message(moved ? (semi > 0 ? "DRUM SHIFT +1" : "DRUM SHIFT -1") : "SEQ EMPTY");
     } else {
         for (i = 0; i < NSTEP; i++) {
             if (dt->step[i].n) {
@@ -151,15 +151,15 @@ static void dr0go_transpose(int32_t semi) {
             }
         }
         if (!moved) {
-            dr0go_modal_say("CINGHIALE", "SEQ EMPTY");
+            ui_message("SEQ EMPTY");
         } else if (semi == 12) {
-            dr0go_modal_say("CINGHIALE", "TRANSPOSE +12");
+            ui_message("TRANSPOSE +12");
         } else if (semi == -12) {
-            dr0go_modal_say("CINGHIALE", "TRANSPOSE -12");
+            ui_message("TRANSPOSE -12");
         } else if (semi > 0) {
-            dr0go_modal_say("CINGHIALE", "TRANSPOSE +1");
+            ui_message("TRANSPOSE +1");
         } else {
-            dr0go_modal_say("CINGHIALE", "TRANSPOSE -1");
+            ui_message("TRANSPOSE -1");
         }
     }
     ui.force = 1;

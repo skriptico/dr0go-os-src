@@ -22,7 +22,7 @@ static void snare_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t driv  = 2400 + t->p[P_E5] * 48;
     int32_t sweep = t->p[P_E6] * 300;
     int32_t tune  = t->p[P_E7] * 8;
-    int32_t base_p = clamp(((m->pitch16 + tune) << 4), 24 << 8, 96 << 8);
+    int32_t base_p = clamp(m->pitch16 + tune, 24 << 4, 108 << 4);
     uint32_t binc = pitch_inc(base_p);
     if (!s->rng) s->rng = 0x5A17C1A9u;
     for (i = 0; i < n; i++) {

@@ -38,7 +38,7 @@ typedef struct { const char *text; uint8_t kind; } menu_credit_t;
 static const menu_credit_t MENU_CREDITS[] = {
     {"DR0GO-OS (v3.5.0)", MC_TITLE},
     {"Giacomo (skriptico@gmail.com) & Gemini", MC_TEXT},
-    {"KETCH, EMI, GRAIN & FRZRV FX, Turing SR, Markov, Drum Row Rnd & Cinghialino UI / GPL-3.0", MC_TEXT},
+    {"15 Engines, Chromatic Percs, FRZRV & GRAIN FX, Turing SR, Markov, Drum Rnd & Cinghialino UI / GPL-3.0", MC_TEXT},
     {"https://github.comskriptico/dr0go-os-src", MC_URL},
     {"skriptico.github.io/dr0go-os", MC_URL},
     {"", MC_TEXT},

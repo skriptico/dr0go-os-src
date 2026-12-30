@@ -39,8 +39,6 @@ static const preset_t PUNCH_PRESETS[] = {
     {"GABBER",    {127, 120, 127, 127,  68, 110, 0,   4}, {0, 80, 127, 25}, 0, 1, FX(65, 0, 10, 15), PAT(12)},
     {"SUB PUNCH", {127,  30,  75,  45,  64,  20, 0, -12}, {0, 95, 127, 35}, 0, 1, FX(18, 0, 0, 10), PAT(2)},
     {"IND TOM",   { 65,  70,  92,  78,  52,  65, 0,   7}, {0, 85, 127, 35}, 0, 1, FX(25, 10, 20, 30), PAT(12)},
-    {"HARD BASS", { 85,  60,  40,  96,  62,  35, 1, -12}, {0, 88, 120, 40}, 0, 1, FX(35, 0, 0, 15), PAT(2)},
-    {"ACID BASS", { 60,  85,  32,  82,  55,  40, 1,   0}, {0, 75,  95, 30}, 0, 1, FX(28, 15, 25, 20), PAT(1)},
     {"HOOVER",    {110,  75,  64, 105,  95,  30, 1,   0}, {0, 95, 127, 65}, 0, 1, FX(35, 45, 30, 40), PAT(5)},
     {"CYBER SUB", {120,  55,  60,  74,  74,  45, 1, -12}, {0, 90, 127, 40}, 0, 1, FX(25, 10, 15, 20), PAT(8)},
     {"THUMP",     {115,  68,  98,  68,  46,  55, 0,  -5}, {0, 92, 127, 30}, 0, 1, FX(22, 0, 0, 12), PAT(12)},
@@ -76,7 +74,7 @@ static void feral_note_on(track_t *t, voice_t *v) {
 static void feral_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m) {
     feral_part_t *s = (feral_part_t *)ENG_MEM((uint32_t)(t - trk) % NPART);
     uint32_t vi = (uint32_t)(v - t->v) % NVOICE, i;
-    int32_t wild = t->p[P_E0] * 258, fold = 4096 + t->p[P_E1] * 160, ratio = 128 + t->p[P_E2] * 6; (void)ratio;
+    int32_t wild = t->p[P_E0] * 210, fold = 2600 + t->p[P_E1] * 84, ratio = 128 + t->p[P_E2] * 6; (void)ratio;
     int32_t flt = 1800 + t->p[P_E3] * 380, dec_sh = 6 + ((127 - t->p[P_E4]) >> 4);
     int32_t reso = 32000 - t->p[P_E5] * 210, grit = t->p[P_E6] * 180, tune = t->p[P_E7] * 8;
     uint32_t inc1 = pitch_inc(clamp(m->pitch16 + tune, 0, 127 << 4));
@@ -93,12 +91,13 @@ static void feral_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         int32_t o1 = osc_sine(s->ph1[vi] + (uint32_t)(o2 * (wild >> 2)) + (uint32_t)(nz << 12));
         s->fb[vi] = (s->fb[vi] + o1) >> 1;
         int32_t d = (o1 * fold) >> 12;
-        if (d > 24000) d = 48000 - d;
-        if (d < -24000) d = -48000 - d;
+        if (d > 18000) d = 36000 - d;
+        if (d < -18000) d = -36000 - d;
+        d >>= 1;
         int32_t f = clamp(flt + ((e * 12000) >> 15), 800, 46000);
         int32_t hp = d - s->lp[vi] - ((s->bp[vi] * reso) >> 15);
         s->bp[vi] += (hp * f) >> 16; s->lp[vi] += (s->bp[vi] * f) >> 16;
-        out[i] = softclip(mulq15(s->lp[vi] + (s->bp[vi] >> 2), e));
+        out[i] = softclip(mulq15((s->lp[vi] + (s->bp[vi] >> 3)) >> 1, e));
         s->ph1[vi] += inc1; s->ph2[vi] += inc2;
     }
 }
@@ -175,7 +174,6 @@ static void elder_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
 }
 static const preset_t ELDER_PRESETS[] = {
     {"ELDER PAD", { 75,  68,  85,  55, 112,  75, 1,   0}, {15, 105, 127, 85}, 0, 1, FX(10, 50, 35, 75), PAT(5)},
-    {"DARK ORG",  { 95,  45, 110,  48,  85,  15, 1,   0}, {0, 95, 127, 60}, 0, 1, FX(15, 35, 25, 55), PAT(4)},
     {"VOID",      { 60,  95, 127,  80, 122,  95, 1, -12}, {25, 115, 127, 95}, 0, 1, FX(20, 60, 45, 85), PAT(5)},
     {"BELL TOMB", {118,  85,  40,  35,  88,   5, 0,  12}, {0, 95, 127, 65}, 0, 1, FX(12, 30, 40, 65), PAT(7)},
     {"DRONE 01",  { 88, 115, 120,  65, 127, 105, 1, -12}, {35, 115, 127, 95}, 0, 1, FX(25, 55, 45, 80), PAT(5)},
@@ -190,7 +188,6 @@ static const preset_t ELDER_PRESETS[] = {
     {"MIST",      { 72, 110,  80,  62, 116,  92, 1,   0}, {25, 112, 127, 85}, 0, 1, FX(10, 65, 45, 80), PAT(5)},
     {"MONOLITH",  { 92,  72, 124,  74, 124,  70, 1, -12}, {25, 115, 127, 90}, 0, 1, FX(35, 45, 35, 75), PAT(2)},
     {"SOLARIS",   {100,  84,  95,  46, 110,  78, 1,   0}, {18, 108, 127, 80}, 0, 1, FX(12, 55, 40, 78), PAT(4)},
-    {"VOID DRNE", { 72,  64, 110,  48, 124,  88,   0, -12}, {35, 115, 127, 95}, 0, 1, FX(20, 40, 0, 55), PAT(0)},
     {"SPACE DUB", { 96,  82, 104,  62, 116,  82,   0,   0}, {25, 110, 127, 90}, 0, 1, FX(10, 50, 0, 65), PAT(0)},
     {"SUB CLOUD", { 54,  48,  96,  38, 127,  74,   0, -12}, {30, 118, 127, 92}, 0, 1, FX(25, 30, 0, 45), PAT(0)},
     {"COLD WIND", {108,  88, 122,  74, 122, 104,   0,  12}, {45, 122, 127, 100}, 0, 1, FX(18, 55, 0, 70), PAT(0)},
