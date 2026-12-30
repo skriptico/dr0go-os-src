@@ -1,5 +1,7 @@
 # DR0GO-OS v3.5.0 — Custom Boutique Firmware for M-VAVE FM-1
 
+> **Created by Giacomo Brunetti (@skriptico) & Gemini** · Forked from Felucca by Leo Kuroshita / Hügelton Instruments (`GPL-3.0-only`).
+
 **DR0GO-OS** is an open-source custom synthesizer and groovebox firmware for the **M-VAVE FM-1** (JieLi AC791N / `pi32v2`), forked from [Felucca](https://github.com) by **Leo Kuroshita (@kurogedelic), Hügelton Instruments** (`GPL-3.0-only`).
 
 ## Links & Web Tools
