@@ -1,8 +1,132 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>DR0GO-OS v3.5.0 // Manuale Completo</title><style>body{background:#0b0c10;color:#e6edf3;font-family:system-ui,sans-serif;line-height:1.6;max-width:960px;margin:0 auto;padding:24px 18px 80px}h1,h2{color:#00e5ff}h1{border-bottom:2px solid #00e5ff;padding-bottom:10px}.badge{background:#ff9100;color:#000;font-weight:800;padding:2px 8px;border-radius:4px;font-size:.85em}.card{background:#14171f;border:1px solid #262b38;border-left:4px solid #00e5ff;border-radius:8px;padding:16px 20px;margin:18px 0}.card.orange{border-left-color:#ff9100}.card.green{border-left-color:#00e676}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95em}th,td{border:1px solid #262b38;padding:8px 10px;text-align:left}th{background:#1b202b;color:#00e5ff}code{background:#1e2430;color:#ffcf56;padding:2px 6px;border-radius:4px;font-family:monospace}a{color:#00e5ff;font-weight:700;text-decoration:none}</style></head><body><p><a href="index.html">&larr; Torna all'Emulatore Web DR0GO-OS v3.5.0</a></p><h1>DR0GO-OS <span class="badge">v3.5.0</span> &mdash; Manuale Operativo</h1><p>Firmware custom per <strong>M-VAVE FM-1</strong> dedicato a live tekno, dub, Detroit, ambient e sound design.</p><div class="card"><h2>1. I Tasti, Encoder e Controlli Contestuali</h2><table><tr><th>Controllo</th><th>Funzione</th></tr><tr><td><code>TRACK 1..4</code></td><td>Seleziona la traccia attiva (T1..T4) con motore, sequencer, insert FX e canale MIDI dedicati.</td></tr><tr><td><code>ALGORITHM</code> / <code>PRESETS</code></td><td>Encoder SX cambia motore DSP (14 motori); encoder DX scorre i preset. Accelerazione attiva di default.</td></tr><tr><td><code>OCT-</code> / <code>OCT+</code> <span class="badge">v3.1.8</span></td><td><strong>Da FERMO:</strong> cambio ottava tastiera (<code>-3..+3</code>); entrambi insieme = reset <code>0</code>. <strong>In PLAY:</strong> Vinyl Pitch (tap &le;180ms = <code>&plusmn;1 BPM</code>) e Vinyl Nudge (hold &gt;180ms = <code>&plusmn;4 BPM</code> temporaneo); <code>GLO + OCT&plusmn;</code> cambia ottava in play.</td></tr><tr><td><code>EDIT</code> / <code>ENV</code> / <code>LFO</code></td><td><code>EDIT</code> (1/2 click): parametri motore (1..8). <code>ENV</code>: inviluppo (<code>ATK</code>, <code>DEC</code>, <code>SUS</code>, <code>REL</code>; tenuto = <em>Evolve</em>). <code>LFO</code>: modulazione su pitch, filtro, shape e volume.</td></tr>
-<tr><td><code>SEQ</code> (1 / 2 click) &amp; <code>DIV</code></td><td><strong>1 click:</strong> apre Piano Roll. <strong>2 click:</strong> impostazioni traccia &rarr; <strong>Manopola 1 <code>LEN</code></strong>, <strong>Manopola 2 <code>DIV</code></strong> (velocit&agrave; clock indipendente per traccia: <code>1/32</code>, <code>1/16</code>, <code>1/8</code>, <code>1/4</code> quarti, <code>1/2</code> mezzi, <code>1/1</code> interi!), <strong>Manopola 4 <code>GATE</code></strong>.</td></tr>
-<tr><td><code>ARP</code> / <code>FX</code></td><td><code>ARP</code> (1/2 click): arpeggiatore (tenuto = <em>Scramble</em>) e step-gate. <code>FX</code> (1/2/3 click): Send, Slicer e 17 Insert FX.</td></tr><tr><td><code>HOME</code> / <code>GLO</code></td><td><code>HOME</code>: schermata principale (tenuto 0.5s = MENU). <code>GLO</code> (tenuto): tasto SHIFT per le combo pro.</td></tr></table></div><div class="card orange"><h2>2. Combo Rapide (Tieni <code>GLO</code> + ...)</h2><table><tr><th>Combo</th><th>Azione</th></tr><tr><td><code>GLO + TRACK 1..4</code></td><td>Mute / Unmute istantaneo della traccia (audio e MIDI OUT).</td></tr><tr><td><code>GLO + FX</code></td><td>Accordi MIDI OUT automatici (OFF, MIN7, MIN9, SUS4, 5TH+OCT).</td></tr><tr><td><code>GLO + SEQ</code> / <code>EDIT</code></td><td><code>SEQ</code>: blocca loop sulla pagina da 16 step. <code>EDIT</code>: Undo / Redo.</td></tr><tr><td><code>GLO + ARP</code> / <code>REC</code> / <code>PLAY</code></td><td><code>ARP</code>: genera pattern nella scala attiva. <code>REC</code>: pulisce pattern. <code>PLAY</code>: Tap Tempo.</td></tr></table></div><div class="card green"><h2>3. Piano Roll &amp; Turing Shift Register (O&amp;C Hemisphere)</h2><table><tr><th>Tasto Nero (Tastiera F3..G5)</th><th>Azione sul Piano Roll (in PLAY / non-REC)</th></tr><tr><td><code>F#3</code> / <code>G#3</code> / <code>A#3</code> (1&deg;-3&deg; nero)</td><td><code>F#3</code>: Reverse pattern | <code>G#3</code>: Invert melodia | <code>A#3</code>: Shift / Rotate step.</td></tr><tr><td><code>C#4</code> (4&deg; nero)</td><td>Cicla lunghezza pattern (16 &rarr; 32 &rarr; 48 &rarr; 64 step).</td></tr><tr><td><code>D#4</code> (5&deg; nero)</td><td>Scale Spread non-distruttivo (15 scale + <code>CHR</code> per ripristinare). Attivo anche in Step REC.</td></tr><tr><td><code>F#4</code> (6&deg; nero) <span class="badge">NUOVO</span></td><td><strong>Turing Shift Register ON/PROB:</strong> cicla <code>LOCKED 0%</code> &rarr; <code>PROB 25%</code> &rarr; <code>50%</code> &rarr; <code>CHAOS 100%</code> &rarr; <code>SUPER FREEDOM</code> &rarr; <code>OFF</code>.</td></tr><tr><td><code>G#4</code> (7&deg; nero) <span class="badge">NUOVO</span></td><td><strong>Turing Loop Length:</strong> cicla <code>16 &rarr; 32 &rarr; 64 &rarr; 8 &rarr; 12 &rarr; 5 &rarr; 7</code> step (<code>GLO + G#4</code> muta subito il seme).</td></tr><tr><td><code>A#4</code> (8&deg; nero) <span class="badge">NUOVO</span></td><td><strong>Shift Register Scale / Root:</strong> cicla la scala attiva in tempo reale (<code>GLO + A#4</code> sposta la tonica <code>ROOT</code> di +1 semitono).</td></tr>
-<tr><td><code>C#5</code> (9&deg; nero) <span class="badge">NUOVO</span></td><td><strong>Turing Capture:</strong> cattura la sequenza generata direttamente negli step del Piano Roll.</td></tr>
-<tr><td><code>D#5</code> (10° nero) <span class="badge">v3.5.0</span></td><td><strong>Markov Call &amp; Response:</strong> analizza la tua frase iniziale e genera la risposta fino a <code>LEN</code> (16..64) ciclando tra <code>BACH</code>, <code>SATIE</code>, <code>APHEX</code> e <code>DUB ECHO</code> (<code>GLO + D#5</code> ricalcola nello stesso stile).</td></tr>
-<tr><td><code>F#5</code> (11° nero) <span class="badge">v3.5.0</span></td><td><strong>Genie Sparkle:</strong> spruzza ratchet (<code>x2/x3</code>), accenti dinamici e probabilit&agrave; (<code>55..80%</code>) sulle note esistenti.</td></tr>
-</table></div><div class="card"><h2>4. I 14 Motori DSP &amp; 17 Insert FX</h2><table><tr><th>Motore / FX</th><th>Carattere</th></tr><tr><td><code>KETCH</code> <span class="badge">NUOVO</span></td><td>Poly-Synth Ambient &amp; Psichedelico (<code>DREAM</code>, <code>SWIRL</code>, <code>GLASS</code>, <code>AETHER</code>) con <code>FLOW</code>, <code>HALO</code>, <code>DRIFT</code> e <code>SWELL</code> lento.</td></tr><tr><td><code>EMI</code></td><td>Macro-Synth Polifonico 6 modelli (<code>AGNUS</code>, <code>VADUAL</code>, <code>WVSHP</code>, <code>FM2OP</code>, <code>SUPERS</code>, <code>STRING</code>).</td></tr><tr><td><code>RUNGLER / PUNCH / FERAL / ELDER / TINY</code></td><td>Chaos Benjolin, bassi percussivi, wavefolder tekno/industrial, FM organica e chiptune 8-bit.</td></tr><tr><td><code>KICK / SNARE / CLAP / HIHAT / CHORD / RADIO / DRUM</code></td><td>Batteria sintetica 808/909, accordi, texture industrial e kit 16 tasti.</td></tr>
-<tr><td><code>DRUM MIXER &amp; PAD-HOLD</code> <span class="badge">v3.5.0</span></td><td><strong>Volumi &amp; Sound Design per singolo pezzo:</strong> premi <code>EDIT</code> 3/4 click (<code>LANES</code> / <code>LANES 2</code>) per i volumi salvabili dei 8 pezzi; oppure in live <strong>tieni premuto un colpo</strong> (<code>C4..C5</code>: Kick, Snare, Clap, HatCl, HatOp, Tom, Rim, Bell) e gira <strong>Manopola 1 <code>VOL</code></strong>, <strong>Manopola 2 <code>TUNE</code></strong> (&plusmn;24 st), <strong>Manopola 3 <code>DECY</code></strong>, <strong>Manopola 4 <code>TONE</code></strong>.</td></tr><tr><td><code>INSERT FX</code> (<code>[FX]</code> 3 click)</td><td>17 effetti tra cui <code>ACID</code> (ladder 303), <code>COMB</code>, <code>SUBH</code> e <code>GRAIN</code> <span class="badge">v3.1.9</span> (<strong>4-Grain Pitch-Cloud &amp; Silky Shimmer</strong>).</td></tr></table></div></body></html>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DR0GO-OS v3.5.0 — Manuale Ufficiale M-VAVE FM-1</title>
+<style>
+  :root { --bg:#faf8f5; --surf:#ffffff; --alt:#f3efe9; --fg:#18181b; --muted:#52525b; --bd:#dcd6cc; --acc:#b45309; --soft:#fef3c7; --kbd:#f4f4f5; --kbdbd:#a1a1aa; }
+  body.dark { --bg:#111216; --surf:#181a20; --alt:#1f222a; --fg:#f4f4f5; --muted:#a1a1aa; --bd:#2e323d; --acc:#f59e0b; --soft:#2c2110; --kbd:#27272a; --kbdbd:#52525b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .topbar { position:sticky; top:0; z-index:20; background:var(--surf); border-bottom:1px solid var(--bd); padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  .topbar a { color:var(--acc); text-decoration:none; font-weight:600; font-size:14px; margin-right:14px; }
+  .theme-btn { background:var(--alt); color:var(--fg); border:1px solid var(--bd); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+  .wrap { max-width:880px; margin:0 auto; padding:32px 20px 60px; }
+  header.hero, section { background:var(--surf); border:1px solid var(--bd); border-radius:14px; padding:24px 28px; margin-bottom:22px; }
+  .badge { display:inline-block; background:var(--soft); color:var(--acc); font-weight:700; font-size:12px; padding:4px 10px; border-radius:999px; text-transform:uppercase; margin-bottom:8px; }
+  h1 { margin:0 0 8px; font-size:30px; }
+  h2 { margin:0 0 14px; font-size:21px; border-bottom:2px solid var(--alt); padding-bottom:8px; }
+  .authors { font-size:14px; color:var(--muted); border-top:1px solid var(--bd); padding-top:10px; margin-top:10px; }
+  nav.toc { background:var(--alt); border:1px solid var(--bd); border-radius:12px; padding:14px 20px; margin-bottom:24px; }
+  nav.toc a { color:var(--fg); text-decoration:none; font-weight:600; font-size:14px; margin-right:16px; }
+  kbd { font:700 12px ui-monospace,Menlo,monospace; background:var(--kbd); border:1px solid var(--kbdbd); border-bottom-width:2px; border-radius:5px; padding:1px 6px; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--bd); }
+  th { background:var(--alt); font-size:12px; text-transform:uppercase; }
+  .note { background:var(--soft); border-left:4px solid var(--acc); padding:10px 14px; border-radius:6px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><a href="index.html">← Emulatore Web</a><a href="webapp/installer/">⚡ Web Flasher USB</a><a href="webapp/editor/">Web Editor</a><a href="dr0go-os-3.5.0.fwsc" download>.FWSC</a><a href="dr0go-os-3.5.0.rfm1" download>.RFM1</a></div>
+  <button class="theme-btn" id="themeBtn" type="button">🌙 Tema Scuro</button>
+</div>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">M-VAVE FM-1 Custom OS · v3.5.0</span>
+    <h1>DR0GO-OS — Manuale Ufficiale</h1>
+    <p>Sintetizzatore politimbrico a 4 tracce, drum machine a 8 canali, effetti boutique ed engine generativi per M-VAVE FM-1.</p>
+    <div class="authors">Creato da <strong>Giacomo Brunetti</strong> (<code>@skriptico</code>) &amp; <strong>Gemini</strong> · Basato su <strong>Felucca</strong> di Leo Kuroshita / Hügelton Instruments (<code>GPL-3.0-only</code>).</div>
+  </header>
+  <nav class="toc">
+    <a href="#installazione">1. Installazione</a>
+    <a href="#motori">2. I 15 Motori</a>
+    <a href="#effetti">3. Insert FX</a>
+    <a href="#batteria">4. Batteria &amp; Randomizer</a>
+    <a href="#generativo">5. Turing SR &amp; Markov</a>
+    <a href="#scorciatoie">6. Scorciatoie</a>
+  </nav>
+  <section id="installazione">
+    <h2>1. Installazione sul M-VAVE FM-1</h2>
+    <ul>
+      <li><strong>Via Browser:</strong> apri il <a href="webapp/installer/">Web Flasher USB</a> su Chrome/Edge, collega l'FM-1 via USB-C e clicca <em>Install DR0GO-OS 3.5.0</em> (include backup e ripristino firmware ufficiale V15/V16).</li>
+      <li><strong>Via App M-VAVE:</strong> scarica <code>dr0go-os-3.5.0.rfm1</code> e caricalo dall'app M-VAVE.</li>
+    </ul>
+    <div class="note"><strong>Consiglio:</strong> fai sempre un backup dei progetti tramite il Web Editor o il Web Installer prima di aggiornare.</div>
+  </section>
+  <section id="motori">
+    <h2>2. I 15 Motori di Sintesi</h2>
+    <table>
+      <thead><tr><th>Motore</th><th>Tipologia</th><th>Caratteristiche Principali</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BIAS</strong></td><td>Polifonico Dual-Osc</td><td>Sintesi sottrattiva classica con wave-shaping continuo, sub e filtro risonante.</td></tr>
+        <tr><td><strong>KETCH</strong></td><td>Ambient / Pad</td><td>4 modalità atmosferiche con drift organico, sub armonico e inviluppo Swell.</td></tr>
+        <tr><td><strong>EMI</strong></td><td>Macro-Synth</td><td>6 algoritmi (Agnus, VA Dual, Wavefolder, FM 2-Op, Supersaw, String) con release morbida.</td></tr>
+        <tr><td><strong>RUNGLER</strong></td><td>Caos / Benjolin</td><td>Doppio oscillatore con cross-mod e shift register a 8 bit retroazionato nel filtro.</td></tr>
+        <tr><td><strong>PUNCH</strong></td><td>Synth Percussivo</td><td>Casse rave, sub bassi, hoover e tom sintetici con pitch envelope veloce.</td></tr>
+        <tr><td><strong>FERAL</strong></td><td>West Coast / Fold</td><td>Wavefolder complesso con cross-feedback e filtro multimodo calibrato.</td></tr>
+        <tr><td><strong>ELDER</strong></td><td>Additivo / Modale</td><td>Sintesi spettrale e risonatori armonici stile Mutable Instruments.</td></tr>
+        <tr><td><strong>TINY</strong></td><td>8-Bit / Chiptune</td><td>Generatore pulse/stepped-wave stile SID &amp; Game Boy con arpeggiatore integrato.</td></tr>
+        <tr><td><strong>KICK</strong></td><td>Drum Synth</td><td>Cassa 808/909/Rave con tracking cromatico su tutta la tastiera, attacco morbido e decay fino a 3.5s.</td></tr>
+        <tr><td><strong>SNARE</strong></td><td>Drum Synth</td><td>Rullante analogico/FM intonabile su tutta la tastiera con shell, snap e clap burst.</td></tr>
+        <tr><td><strong>CLAP</strong></td><td>Drum Synth</td><td>Handclap multi-impulso con dispersione, filtro passa-banda e tracking melodico.</td></tr>
+        <tr><td><strong>HIHAT</strong></td><td>Drum Synth</td><td>6 oscillatori metallici + rumore filtrato intonabili su tutta la tastiera.</td></tr>
+        <tr><td><strong>CHORD</strong></td><td>Polifonico 4 Voci</td><td>12 accordi (Min7, Min6, Min9, Maj9, Add9, ecc.) con morph Sine-to-Saw.</td></tr>
+        <tr><td><strong>RADIO</strong></td><td>Sample / Wavetable</td><td>Motore basato sui banchi campionati CC0 integrati.</td></tr>
+        <tr><td><strong>DRUM</strong></td><td>Drum Machine 8 Ch</td><td>Kit completo a 8 tracce simultanee (Kick, Snare, Clap, HatCl, HatOp, Tom, Rim, Bell).</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="effetti">
+    <h2>3. Insert FX per Traccia (inclusi GRAIN &amp; FRZRV)</h2>
+    <ul>
+      <li><strong>FRZRV (Hadamard Freeze Reverb — FX #18):</strong> riverbero cattedrale a matrice Hadamard 4&times;4. Manopole: <kbd>SIZE</kbd> (dimensione stanza), <kbd>DAMP</kbd> (smorzamento alte frequenze), <kbd>FRZE</kbd> (oltre <code>90</code> attiva il Freeze infinito auto-retrigger con respiro stereo), <kbd>MIX</kbd>.</li>
+      <li><strong>GRAIN (4-Grain Pitch Cloud):</strong> granulatore stereo in tempo reale con pitch-shift, shimmer e nuvole granulari.</li>
+      <li><strong>ACID / SUBH / COMP / DEST / EQ3:</strong> filtro ladder risonante 24dB/oct, sub-armonico, compressore, bitcrusher e EQ.</li>
+    </ul>
+  </section>
+  <section id="batteria">
+    <h2>4. Griglia Batteria &amp; Drum Randomizer (v3.5.0)</h2>
+    <table>
+      <thead><tr><th>Tasto / Comando</th><th>Azione</th></tr></thead>
+      <tbody>
+        <tr><td>Primi 8 tasti neri (<kbd>F#3</kbd> .. <kbd>A#4</kbd>)</td><td>Seleziona la singola riga (<code>KICK</code>, <code>SNARE</code>, <code>CLAP</code>, <code>HATCL</code>, <code>HATOP</code>, <code>TOM</code>, <code>RIM</code>, <code>BELL</code>).</td></tr>
+        <tr><td>Tap veloce su <kbd>C#5</kbd> (terzultimo nero)</td><td><strong>Clear Row:</strong> cancella istantaneamente tutti gli step della sola riga selezionata.</td></tr>
+        <tr><td>Tieni <kbd>C#5</kbd> + Tasto Bianco</td><td>Inserisce o rimuove l'<strong>Accent</strong> sul singolo step.</td></tr>
+        <tr><td>Tap veloce su <kbd>D#5</kbd> (penultimo nero)</td><td><strong>Row Random Classico:</strong> genera un pattern classico sulla riga attiva scegliendo tra 5 stili (<em>4-on-4</em>, <em>Breakbeat Tun-Tun-Cia</em>, <em>Electro 808</em>, <em>Hip-Hop Boom-Bap</em>, <em>2-Step Garage</em>).</td></tr>
+        <tr><td>Tap veloce su <kbd>F#5</kbd> (ultimo nero)</td><td><strong>Row Random Follia:</strong> genera ritmi IDM / Breakcore sincopati con ratchet e accenti sulla riga attiva.</td></tr>
+        <tr><td>Press lungo (&gt; 0.35s) su <kbd>D#5</kbd> o <kbd>F#5</kbd></td><td><strong>Random All:</strong> genera in un colpo solo un intero beat su <strong>tutte e 8 le righe</strong> della batteria (Classico o Follia).</td></tr>
+        <tr><td>Tieni pad batteria + Gira <kbd>KNOB 1..4</kbd></td><td><strong>Channel Strip per riga:</strong> regola <code>VOL</code>, <code>TUNE</code>, <code>DECY</code> e <code>TONE</code> del singolo strumento.</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="generativo">
+    <h2>5. Sequencer Generativo: Turing SR &amp; Markov</h2>
+    <ul>
+      <li><kbd>F#4</kbd> <strong>Turing Probability:</strong> cicla tra <code>OFF</code>, <code>15%</code>, <code>35%</code>, <code>60%</code>, <code>85%</code> e <code>SUPER FREEDOM</code>.</li>
+      <li><kbd>G#4</kbd> <strong>Turing Length / Mutate:</strong> cambia la lunghezza del registro (<code>5, 7, 8, 12, 16, 32, 64</code> step) o muta il seed.</li>
+      <li><kbd>A#4</kbd> <strong>Live Scale / Root:</strong> cambia scala musicale o tonalit&agrave; in tempo reale.</li>
+      <li><kbd>C#5</kbd> <strong>Turing Capture:</strong> congela la melodia generata dentro gli step del sequencer.</li>
+      <li><kbd>D#5</kbd> <strong>Markov Call &amp; Response:</strong> genera una risposta melodica intelligente in 4 stili (<code>BACH</code>, <code>SATIE</code>, <code>APHEX</code>, <code>DUB ECHO</code>).</li>
+      <li><kbd>F#5</kbd> <strong>Genie Sparkle:</strong> aggiunge variazioni, ratchet e probabilit&agrave; agli step esistenti.</li>
+    </ul>
+  </section>
+  <section id="scorciatoie">
+    <h2>6. Scorciatoie Rapide &amp; Controlli Live</h2>
+    <ul>
+      <li><strong>Evolve Pattern:</strong> tieni premuto <kbd>ENV</kbd> (&gt; 0.3s) per far evolvere progressivamente il pattern attivo.</li>
+      <li><strong>Undo:</strong> tieni premuto <kbd>SAVE</kbd> (&gt; 0.5s) per annullare l'ultima modifica al pattern.</li>
+      <li><strong>Cancella Step:</strong> nel Piano Roll, premi <kbd>EDIT</kbd> per cancellare lo step al cursore.</li>
+      <li><strong>Vinyl Pitch &amp; Nudge (in Play):</strong> premi <kbd>OCT-</kbd> / <kbd>OCT+</kbd> per rallentare o accelerare momentaneamente il nastro; tienili entrambi per resettare.</li>
+    </ul>
+  </section>
+  <footer style="text-align:center;color:var(--muted);font-size:13px;margin-top:28px;">DR0GO-OS v3.5.0 &middot; Open Source Free Software (GPL-3.0-only) &middot; Giacomo Brunetti &amp; Gemini &middot; Upstream: Felucca (H&uuml;gelton Instruments).</footer>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+if (localStorage.getItem('dr0go_manual_theme') === 'dark') { document.body.classList.add('dark'); btn.textContent = '☀️ Tema Chiaro'; }
+btn.onclick = () => { const d = document.body.classList.toggle('dark'); btn.textContent = d ? '☀️ Tema Chiaro' : '🌙 Tema Scuro'; localStorage.setItem('dr0go_manual_theme', d ? 'dark' : 'light'); };
+</script>
+</body>
+</html>

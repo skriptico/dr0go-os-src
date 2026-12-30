@@ -111,24 +111,29 @@ kbd { font: 600 11px ui-monospace, Menlo, monospace; border: 1px solid var(--rul
 <button class="info" id="info" type="button" aria-label="About this page" aria-haspopup="dialog">i</button>
 <dialog id="about" aria-labelledby="about-h">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <h2 id="about-h">Felucca <small>v1.8.5-DR0GO (preview)</small></h2>
-  <p>A demo of the Felucca firmware for the FM-1, running in your browser. No FM-1 needed.</p>
+  <h2 id="about-h">DR0GO-OS <small>v3.5.0 · M-VAVE FM-1 Custom OS</small></h2>
+  <p>Custom boutique synthesizer &amp; groovebox firmware for the M-VAVE FM-1, running live in your browser (the exact C DSP code running on hardware).</p>
   <h3>Keys</h3>
   <p class="kb">
-<span><kbd>Z</kbd>–<kbd>'</kbd> <kbd>Q</kbd>–<kbd>O</kbd> keys</span>
+  <span><kbd>Z</kbd>–<kbd>'</kbd> <kbd>Q</kbd>–<kbd>O</kbd> keys</span>
   <span><kbd>1</kbd>–<kbd>=</kbd> FX … REC</span>
   <span><kbd>[</kbd> <kbd>]</kbd> OCT</span>
   <span><kbd>↑</kbd> <kbd>↓</kbd> SELECT</span>
   <span><kbd>←</kbd> <kbd>→</kbd> ALGORITHM</span>
   <span><kbd>Shift</kbd>-click holds a button</span>
   </p>
-  <h3>Credits</h3>
-  <p>Felucca by Leo Kuroshita, Hügelton Instruments · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a><br>
+  <h3>Credits &amp; Authors</h3>
+  <p><strong>DR0GO-OS v3.5.0</strong> created by <strong>Giacomo Brunetti</strong> (<a href="https://github.com">@skriptico</a>) &amp; <strong>Gemini</strong> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-only</a><br>
+  Upstream <strong>Felucca</strong> by Leo Kuroshita, <a href="https://hugelton.com">Hügelton Instruments</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-only</a><br>
   Browser build after charlesvestal's <a href="https://github.com/charlesvestal/fm1-x0x">X0X</a> · DotGothic16 font, <a href="fonts/OFL.txt">SIL OFL 1.1</a></p>
-  <nav><a href="../installer/">Install</a><a href="../editor/">Editor</a><a href="https://github.com/hugelton/Felucca">Source</a></nav>
-  <p><small>M-VAVE and FM-1 are trademarks of their respective owners. Felucca is not affiliated with or endorsed by them.</small></p>
+  <nav><a href="webapp/installer/">⚡ Web Flasher USB</a><a href="webapp/editor/">Web Editor</a><a href="manual.html">Manual</a><a href="https://github.com">DR0GO-OS Source</a><a href="https://github.com/hugelton/Felucca">Upstream Felucca</a></nav>
+  <p><small>M-VAVE and FM-1 are trademarks of their respective owners. DR0GO-OS and Felucca are open-source community projects not affiliated with or endorsed by M-VAVE.</small></p>
 </dialog>
 </main>
+<footer style="max-width:1040px;margin:0 auto;padding:12px 16px 28px;border-top:1px solid #6e6e73;color:#1c1c1e;font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+  <div><strong>DR0GO-OS v3.5.0</strong> — Crafted by <strong>Giacomo Brunetti</strong> (<a href="https://github.com">@skriptico</a>) &amp; <strong>Gemini</strong> · Based on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita / Hügelton Instruments (<code>GPL-3.0-only</code>)</div>
+  <div><a href="webapp/installer/">⚡ Web Flasher USB</a> · <a href="webapp/editor/">Web Editor</a> · <a href="manual.html">Manuale</a> · <a href="https://github.com">Source Code</a></div>
+</footer>
 
 <script>
   { const d = document.getElementById("about");
