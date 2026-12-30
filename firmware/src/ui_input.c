@@ -1498,7 +1498,6 @@ static void dr0go_drum_row_gen(track_t *t, int dense, uint32_t pat_style, int wi
             } else {
                 uint32_t r2 = rng();
                 if ((r2 & 1u) == 0u) st->acc |= bit;
-                if ((r2 % 3u) == 0u) st->flags |= SF_RATCH;
             }
         }
     }
@@ -1713,6 +1712,7 @@ static void dr0go_genie_sparkle(track_t *t)
     ui.force = 1;
 }
 
+static void dr0go_apply_scale(track_t *t, int cycle);
 static void dr0go_turing_scale_or_root(track_t *t, int root_mode)
 {
     static const char *const S_NAMES[16] = {
@@ -1731,6 +1731,7 @@ static void dr0go_turing_scale_or_root(track_t *t, int root_mode)
         t->p[P_SCALE] = (int16_t)((t->p[P_SCALE] + 1) % 16);
         dr0go_modal_say("SHIFT SCALE", S_NAMES[t->p[P_SCALE] % 16]);
     }
+    dr0go_apply_scale(t, -1);
     ui.force = 1;
 }
 
@@ -1909,7 +1910,7 @@ static void dr0go_apply_scale(track_t *t, int cycle)
     motion_undo_done(t);
     ui.graph_sig = 0;
     ui.force = 1;
-    dr0go_modal_say("SCALE SPREAD", N_SCALE[sc]);
+    if (cycle >= 0) dr0go_modal_say("SCALE SPREAD", N_SCALE[sc]);
 }
 
 static void dr0go_cycle_len(track_t *t)
@@ -2826,13 +2827,14 @@ static void ui_input(void)
     } else if (song.grid) {
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
-        static uint32_t play_cmd_prev = 0u;
+        static uint32_t play_cmd_prev = 0u, play_cmd_cd = 0u;
         const uint32_t PLAY_CMD_MASK = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 8) | (1u << 10) | (1u << 13) | (1u << 15) | (1u << 17) | (1u << 20) | (1u << 22) | (1u << 25);
         uint32_t active_mask = !((song.rec >> song.sel) & 1u) ? PLAY_CMD_MASK : (1u << 10);
         uint32_t play_cmd_now = (dr0go_step_cmd_mask & active_mask) ? (notes & active_mask) : 0u;
-        uint32_t play_cmd_edge = play_cmd_now & ~play_cmd_prev;
+        uint32_t play_cmd_edge = (fm1_ms >= play_cmd_cd) ? (play_cmd_now & ~play_cmd_prev) : 0u;
         play_cmd_prev = (notes & PLAY_CMD_MASK);
         if (play_cmd_edge && !chain_busy()) {
+            play_cmd_cd = fm1_ms + 250u;
             if (play_cmd_edge & (1u << 1)) dr0go_pat_reverse(TSEL);
             else if (play_cmd_edge & (1u << 3)) dr0go_pat_invert(TSEL);
             else if (play_cmd_edge & (1u << 5)) dr0go_pat_rotate(TSEL);

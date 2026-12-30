@@ -1701,6 +1701,8 @@ static void dr0go_draw_modal(void)
     else if (dr0go_modal_a[0] == 'L' || dr0go_modal_a[0] == '3') acc_col = 0x07E0u; /* Verde Acid */
     else if (dr0go_modal_a[0] == 'P' || dr0go_modal_a[0] == 'M' || dr0go_modal_a[0] == 'D') acc_col = 0x07F5u; /* Turchese */
 
+    if (dr0go_modal_dirty) {
+        dr0go_modal_dirty = 0u;
     /* Border pulito boutique */
     lcd_fill(8, 114, 224, 82, acc_col);
     lcd_fill(11, 117, 218, 76, 0x0000u);
@@ -1754,6 +1756,16 @@ static void dr0go_draw_modal(void)
         cv_text(bx, bf == &AF_S ? 3 : 1, bf, dr0go_modal_b, swap16(0xFFE0u));
         cv_blit(74, 157);
         lcd_sync();
+    }
+    } else {
+        /* Aggiorna solo la barra countdown senza ridisegnare cinghiale e testi 60 volte/sec */
+        uint32_t rem = dr0go_modal_until - fm1_ms;
+        uint32_t bw_bar = rem >= 850u ? 144u : (rem * 144u) / 850u;
+        lcd_fill(74, 151, 144, 1, 0x4208u);
+        if (bw_bar < 144u)
+            lcd_fill(74 + bw_bar, 150, 144u - bw_bar, 2, 0x0000u);
+        if (bw_bar > 0u)
+            lcd_fill(74, 150, bw_bar, 2, acc_col);
     }
 }
 
