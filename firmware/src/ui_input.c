@@ -2574,8 +2574,19 @@ static void ui_input(void)
     }
     if (lytap)                                          /* a layer's button acts on release (held: the layer; SEQ's */
         layer_tap(lytap);                               /* on every page since 1.2, its tap the SEQ pages) */
-    if (home == BT_TAP)                                 /* HOME acts on release: a hold opens the menu */
+    if (home == BT_TAP) {                               /* HOME acts on release: 3 quick taps toggle screensaver */
+        static uint32_t ss_tap_t0 = 0u;
+        static uint8_t ss_tap_n = 0u;
+        if (fm1_ms - ss_tap_t0 <= 1200u) ss_tap_n++;
+        else ss_tap_n = 1u;
+        ss_tap_t0 = fm1_ms;
+        if (ss_tap_n >= 3u) {
+            ss_tap_n = 0u;
+            dr0go_ss_disabled ^= 1u;
+            ui_message(dr0go_ss_disabled ? "SCREENSAVER: OFF" : "SCREENSAVER: ON");
+        }
         home_tap();
+    }
     cursor_fix();                                       /* LEN may have changed (knob, editor, load) */
     for (id = 0; id < 14u; id++) {
         if (!((pressed >> id) & 1u))

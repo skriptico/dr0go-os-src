@@ -10,21 +10,23 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   .topbar { position:sticky; top:0; z-index:20; background:var(--surf); border-bottom:1px solid var(--bd); padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-  .topbar a { color:var(--acc); text-decoration:none; font-weight:600; font-size:14px; margin-right:14px; }
+  a, a:visited { color:var(--acc); }
+  .topbar a, .topbar a:visited { color:var(--acc); text-decoration:none; font-weight:600; font-size:14px; margin-right:14px; }
   .theme-btn { background:var(--alt); color:var(--fg); border:1px solid var(--bd); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; }
-  .wrap { max-width:880px; margin:0 auto; padding:32px 20px 60px; }
+  .wrap { max-width:920px; margin:0 auto; padding:32px 20px 60px; }
   header.hero, section { background:var(--surf); border:1px solid var(--bd); border-radius:14px; padding:24px 28px; margin-bottom:22px; }
   .badge { display:inline-block; background:var(--soft); color:var(--acc); font-weight:700; font-size:12px; padding:4px 10px; border-radius:999px; text-transform:uppercase; margin-bottom:8px; }
   h1 { margin:0 0 8px; font-size:30px; }
   h2 { margin:0 0 14px; font-size:21px; border-bottom:2px solid var(--alt); padding-bottom:8px; }
+  h3 { margin:18px 0 8px; font-size:17px; color:var(--acc); }
   .authors { font-size:14px; color:var(--muted); border-top:1px solid var(--bd); padding-top:10px; margin-top:10px; }
-  nav.toc { background:var(--alt); border:1px solid var(--bd); border-radius:12px; padding:14px 20px; margin-bottom:24px; }
-  nav.toc a { color:var(--fg); text-decoration:none; font-weight:600; font-size:14px; margin-right:16px; }
+  nav.toc { background:var(--alt); border:1px solid var(--bd); border-radius:12px; padding:14px 20px; margin-bottom:24px; line-height:1.9; }
+  nav.toc a { color:var(--fg); text-decoration:none; font-weight:600; font-size:14px; margin-right:16px; white-space:nowrap; }
   kbd { font:700 12px ui-monospace,Menlo,monospace; background:var(--kbd); border:1px solid var(--kbdbd); border-bottom-width:2px; border-radius:5px; padding:1px 6px; }
   table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px; }
-  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--bd); }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--bd); vertical-align:top; }
   th { background:var(--alt); font-size:12px; text-transform:uppercase; }
-  .note { background:var(--soft); border-left:4px solid var(--acc); padding:10px 14px; border-radius:6px; font-size:14px; }
+  .note { background:var(--soft); border-left:4px solid var(--acc); padding:10px 14px; border-radius:6px; font-size:14px; margin-top:12px; }
 </style>
 </head>
 <body>
@@ -35,23 +37,26 @@
 <div class="wrap">
   <header class="hero">
     <span class="badge">M-VAVE FM-1 Custom OS · v3.5.0</span>
-    <h1>DR0GO-OS — Manuale Ufficiale</h1>
-    <p>Sintetizzatore politimbrico a 4 tracce, drum machine a 8 canali, effetti boutique ed engine generativi per M-VAVE FM-1.</p>
+    <h1>DR0GO-OS — Manuale Ufficiale Completo</h1>
+    <p>Sintetizzatore politimbrico a 4 tracce, drum machine a 8 canali con channel strip dedicato, effetti boutique, arpeggiatore programmabile ed engine generativi per M-VAVE FM-1.</p>
     <div class="authors">Creato da <strong>Giacomo Brunetti</strong> (<code>@skriptico</code>) &amp; <strong>Gemini</strong> · Basato su <strong>Felucca</strong> di Leo Kuroshita / Hügelton Instruments (<code>GPL-3.0-only</code>).</div>
   </header>
   <nav class="toc">
     <a href="#installazione">1. Installazione</a>
     <a href="#motori">2. I 15 Motori</a>
-    <a href="#effetti">3. Insert FX</a>
-    <a href="#batteria">4. Batteria &amp; Randomizer</a>
-    <a href="#generativo">5. Turing SR &amp; Markov</a>
-    <a href="#scorciatoie">6. Scorciatoie</a>
+    <a href="#effetti">3. Insert FX &amp; Perform</a>
+    <a href="#batteria">4. Drum, Volumi &amp; Randomizer</a>
+    <a href="#pianoroll">5. Piano Roll &amp; 303 Acid</a>
+    <a href="#arpeggiatore">6. Arpeggiatore microKORG</a>
+    <a href="#generativo">7. Caos: Scramble, Evolve, Turing &amp; Markov</a>
+    <a href="#bpm-vinyl">8. BPM, Ottave &amp; Vinyl Pitch</a>
+    <a href="#mixer-scorciatoie">9. Mixer &amp; Scorciatoie</a>
   </nav>
   <section id="installazione">
     <h2>1. Installazione sul M-VAVE FM-1</h2>
     <ul>
       <li><strong>Via Browser:</strong> apri il <a href="webapp/installer/">Web Flasher USB</a> su Chrome/Edge, collega l'FM-1 via USB-C e clicca <em>Install DR0GO-OS 3.5.0</em> (include backup e ripristino firmware ufficiale V15/V16).</li>
-      <li><strong>Via App M-VAVE:</strong> scarica <code>dr0go-os-3.5.0.rfm1</code> e caricalo dall'app M-VAVE.</li>
+      <li><strong>Via App RemoteFM1 (Smartphone):</strong> scarica <code>dr0go-os-3.5.0.rfm1</code> (modulo WebAssembly) e caricalo nell'app RemoteFM1.</li>
     </ul>
     <div class="note"><strong>Consiglio:</strong> fai sempre un backup dei progetti tramite il Web Editor o il Web Installer prima di aggiornare.</div>
   </section>
@@ -74,51 +79,133 @@
         <tr><td><strong>HIHAT</strong></td><td>Drum Synth</td><td>6 oscillatori metallici + rumore filtrato intonabili su tutta la tastiera.</td></tr>
         <tr><td><strong>CHORD</strong></td><td>Polifonico 4 Voci</td><td>12 accordi (Min7, Min6, Min9, Maj9, Add9, ecc.) con morph Sine-to-Saw.</td></tr>
         <tr><td><strong>RADIO</strong></td><td>Sample / Wavetable</td><td>Motore basato sui banchi campionati CC0 integrati.</td></tr>
-        <tr><td><strong>DRUM</strong></td><td>Drum Machine 8 Ch</td><td>Kit completo a 8 tracce simultanee (Kick, Snare, Clap, HatCl, HatOp, Tom, Rim, Bell).</td></tr>
+        <tr><td><strong>DRUM</strong></td><td>Drum Machine 8 Ch</td><td>Kit completo a 8 tracce simultanee (Kick, Snare, Clap, HatCl, HatOp, Tom, Rim, Bell) con channel strip dedicato.</td></tr>
       </tbody>
     </table>
   </section>
   <section id="effetti">
-    <h2>3. Insert FX per Traccia (inclusi GRAIN &amp; FRZRV)</h2>
+    <h2>3. Insert FX per Traccia &amp; Perform FX</h2>
     <ul>
       <li><strong>FRZRV (Hadamard Freeze Reverb — FX #18):</strong> riverbero cattedrale a matrice Hadamard 4&times;4. Manopole: <kbd>SIZE</kbd> (dimensione stanza), <kbd>DAMP</kbd> (smorzamento alte frequenze), <kbd>FRZE</kbd> (oltre <code>90</code> attiva il Freeze infinito auto-retrigger con respiro stereo), <kbd>MIX</kbd>.</li>
       <li><strong>GRAIN (4-Grain Pitch Cloud):</strong> granulatore stereo in tempo reale con pitch-shift, shimmer e nuvole granulari.</li>
       <li><strong>ACID / SUBH / COMP / DEST / EQ3:</strong> filtro ladder risonante 24dB/oct, sub-armonico, compressore, bitcrusher e EQ.</li>
+      <li><strong>Perform FX Live (Tieni <kbd>FX</kbd>):</strong> trasforma la tastiera in una pedaliera live con effetti master temporanei o latchati (2 tap su <kbd>FX</kbd> per bloccare): <code>REPEAT 1/8, 1/16, 1/32</code>, <code>REVERSE</code>, <code>LPF / HPF</code>, <code>TAPE STOP</code>, <code>FREEZE</code>, <code>OCT UP/DN</code>, <code>FLANGER</code>, <code>PHASER</code>, <code>REV THROW</code>, <code>ECHO THROW</code>.</li>
     </ul>
   </section>
   <section id="batteria">
-    <h2>4. Griglia Batteria &amp; Drum Randomizer (v3.5.0)</h2>
+    <h2>4. Drum Machine: Volumi Batteria &amp; Scolpire i Singoli Pezzi</h2>
+    <div class="note"><strong>Attenzione se sei dentro [SEQ]:</strong> dentro <kbd>SEQ</kbd> il tasto <kbd>EDIT</kbd> <strong>cancella lo step al cursore</strong>! Per aprire i volumi della batteria premi <strong>prima <kbd>HOME</kbd></strong> (1 click, la musica non si ferma) e poi <kbd>EDIT</kbd>. (Se cancelli uno step per sbaglio: tieni <kbd>SAVE</kbd> 0.5s per <strong>UNDO</strong>).</div>
+    <h3>A) Metodo A — Mixer Salvabile (1&ordf; schermata primi 4 pezzi, 2&ordf; schermata altri 4 pezzi)</h3>
+    <table>
+      <thead><tr><th>Passaggio</th><th>Controlli</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Esci da SEQ</strong></td><td>Premi <kbd>HOME</kbd> (1 click, la musica continua senza interruzioni).</td></tr>
+        <tr><td><strong>2. Scorri con <kbd>EDIT</kbd></strong></td><td>Premi <kbd>EDIT</kbd> pi&ugrave; volte: <code>EDIT 1</code> &rarr; <code>EDIT 2</code> &rarr; <strong><code>LANES</code> (3&deg; click)</strong> &rarr; <strong><code>LANES 2</code> (4&deg; click)</strong>.</td></tr>
+        <tr><td><strong>3. <code>LANES</code> (primi 4 pezzi)</strong></td><td><kbd>KNOB 1</kbd> = <code>KICK</code> &middot; <kbd>KNOB 2</kbd> = <code>SNARE</code> &middot; <kbd>KNOB 3</kbd> = <code>CLAP</code> &middot; <kbd>KNOB 4</kbd> = <code>HATCL</code> (<code>0..127</code>).</td></tr>
+        <tr><td><strong>4. <code>LANES 2</code> (altri 4 pezzi)</strong></td><td><kbd>KNOB 1</kbd> = <code>HATOP</code> &middot; <kbd>KNOB 2</kbd> = <code>TOM</code> &middot; <kbd>KNOB 3</kbd> = <code>RIM</code> &middot; <kbd>KNOB 4</kbd> = <code>BELL</code> (<code>0..127</code>). (Tieni <kbd>EDIT</kbd> per i Mute per singolo pezzo).</td></tr>
+      </tbody>
+    </table>
+    <h3>B) Metodo B — Pad-Hold Live stile Elektron Model:Cycles &amp; Colpo per Colpo</h3>
+    <table>
+      <thead><tr><th>Azione</th><th>Controllo / Risultato</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Pad-Hold (intero pezzo)</strong></td><td>Tieni premuto un colpo (<kbd>F3</kbd>=<code>KICK</code>, <kbd>G3</kbd>=<code>SNARE</code>, <kbd>A3</kbd>=<code>CLAP</code>, <kbd>B3</kbd>=<code>HATCL</code>, <kbd>C4</kbd>=<code>HATOP</code>, <kbd>D4</kbd>=<code>TOM</code>, <kbd>E4</kbd>=<code>RIM</code>, <kbd>F4</kbd>=<code>BELL</code>) + gira <kbd>KNOB 1..4</kbd>: <strong><code>VOL</code></strong> (<code>0..127</code>), <strong><code>TUNE</code></strong> (<code>-24..+24</code>), <strong><code>DECY</code></strong>, <strong><code>TONE</code></strong>.</td></tr>
+        <tr><td><strong>A dito alzato (<code>EDIT 1</code>)</strong></td><td>Nella pagina <code>EDIT 1</code> della traccia DRUM puoi girare <kbd>KNOB 1..4</kbd> (<code>VOL, TUNE, DECY, TONE</code>) anche dopo aver lasciato il pad dell'ultimo pezzo toccato.</td></tr>
+        <tr><td><strong>Colpo per colpo (singolo step)</strong></td><td>Sulla griglia <kbd>SEQ</kbd>, tieni premuto il <strong>tasto bianco dello step</strong> e gira <kbd>KNOB 1..4</kbd> (registra un Parameter Lock sull'ultima pagina aperta, es. <code>LANES</code> per il volume del singolo colpo; step + <kbd>EDIT</kbd> cancella i lock). Oppure in <kbd>SEQ</kbd> &rarr; <code>DETAIL</code> usa <kbd>KNOB 4</kbd> per <code>VEL</code> (<code>1..127</code>).</td></tr>
+      </tbody>
+    </table>
+    <h3>C) Griglia Batteria (SEQ) &amp; Drum Randomizer</h3>
     <table>
       <thead><tr><th>Tasto / Comando</th><th>Azione</th></tr></thead>
       <tbody>
-        <tr><td>Primi 8 tasti neri (<kbd>F#3</kbd> .. <kbd>A#4</kbd>)</td><td>Seleziona la singola riga (<code>KICK</code>, <code>SNARE</code>, <code>CLAP</code>, <code>HATCL</code>, <code>HATOP</code>, <code>TOM</code>, <code>RIM</code>, <code>BELL</code>).</td></tr>
-        <tr><td>Tap veloce su <kbd>C#5</kbd> (terzultimo nero)</td><td><strong>Clear Row:</strong> cancella istantaneamente tutti gli step della sola riga selezionata.</td></tr>
-        <tr><td>Tieni <kbd>C#5</kbd> + Tasto Bianco</td><td>Inserisce o rimuove l'<strong>Accent</strong> sul singolo step.</td></tr>
-        <tr><td>Tap veloce su <kbd>D#5</kbd> (penultimo nero)</td><td><strong>Row Random Classico:</strong> genera un pattern classico sulla riga attiva scegliendo tra 5 stili (<em>4-on-4</em>, <em>Breakbeat Tun-Tun-Cia</em>, <em>Electro 808</em>, <em>Hip-Hop Boom-Bap</em>, <em>2-Step Garage</em>).</td></tr>
-        <tr><td>Tap veloce su <kbd>F#5</kbd> (ultimo nero)</td><td><strong>Row Random Follia:</strong> genera ritmi IDM / Breakcore sincopati con ratchet e accenti sulla riga attiva.</td></tr>
-        <tr><td>Press lungo (&gt; 0.35s) su <kbd>D#5</kbd> o <kbd>F#5</kbd></td><td><strong>Random All:</strong> genera in un colpo solo un intero beat su <strong>tutte e 8 le righe</strong> della batteria (Classico o Follia).</td></tr>
-        <tr><td>Tieni pad batteria + Gira <kbd>KNOB 1..4</kbd></td><td><strong>Channel Strip per riga:</strong> regola <code>VOL</code>, <code>TUNE</code>, <code>DECY</code> e <code>TONE</code> del singolo strumento.</td></tr>
+        <tr><td>Tasti bianchi (<kbd>F3</kbd> .. <kbd>G4</kbd>)</td><td><strong>Step 1–16</strong> della pagina corrente (battiti <code>1, 5, 9, 13</code> pi&ugrave; luminosi).</td></tr>
+        <tr><td>Primi 8 tasti neri (<kbd>F#3</kbd> .. <kbd>A#4</kbd>)</td><td>Seleziona la riga attiva: <code>KICK</code>, <code>SNARE</code>, <code>CLAP</code>, <code>HATCL</code>, <code>HATOP</code>, <code>TOM</code>, <code>RIM</code>, <code>BELL</code>.</td></tr>
+        <tr><td>Tap <kbd>C#5</kbd> / Tieni <kbd>C#5</kbd> + Bianco</td><td><strong>Clear Row</strong> (cancella la riga) / Inserisce o rimuove l'<strong>Accent</strong> (vel 127).</td></tr>
+        <tr><td>Tap <kbd>D#5</kbd> / Tap <kbd>F#5</kbd> / Hold (&gt; 0.35s)</td><td><strong>Row Random Classico</strong> / <strong>Row Random Follia</strong> / Hold lungo: <strong>Random All</strong> su tutte e 8 le righe.</td></tr>
+        <tr><td><kbd>GLO</kbd> + <kbd>OCT+</kbd> / <kbd>OCT-</kbd>/<kbd>OCT+</kbd></td><td><strong>Drum Kit Scramble</strong> (9 kit) / <strong>Drum Shift &plusmn;1</strong> (ruota verticalmente i pattern tra gli 8 pezzi).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="pianoroll">
+    <h2>5. Piano Roll (SEQ su Tracce Synth) &amp; 303 Acid</h2>
+    <p>Quando apri la pagina <strong>STEP (Piano Roll)</strong> su una traccia melodica con il sequencer fermo, i primi 5 tasti neri si illuminano trasformandosi in una <strong>barra comandi dedicata</strong>:</p>
+    <table>
+      <thead><tr><th>Tasto / Combo</th><th>Funzione</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>F#3</kbd> (1&deg; nero illuminato)</td><td><strong>STEP BACK:</strong> arretra il cursore di 1 step.</td></tr>
+        <tr><td><kbd>G#3</kbd> (2&deg; nero illuminato)</td><td><strong>REST:</strong> inserisce una pausa sullo step corrente e avanza.</td></tr>
+        <tr><td><kbd>A#3</kbd> (3&deg; nero illuminato)</td><td><strong>TIE:</strong> lega la nota dello step precedente (sustain continuo) e avanza.</td></tr>
+        <tr><td><kbd>C#4</kbd> (4&deg; nero illuminato)</td><td><strong>PATTERN LEN:</strong> cicla rapidamente la lunghezza del pattern (<code>16, 32, 48, 64</code> step).</td></tr>
+        <tr><td><kbd>D#4</kbd> (5&deg; nero illuminato)</td><td><strong>SCALE SPREAD:</strong> quantizza e distribuisce le note del pattern sulla scala musicale (tieni <kbd>GLO</kbd> per applicare la scala corrente senza cambiarla).</td></tr>
+        <tr><td>Tieni <kbd>ARP</kbd> + Nota (con <kbd>REC</kbd> attivo, da fermo)</td><td><strong>303 ACID Mode:</strong> inserisce la nota con <strong>ACCENT + SLIDE</strong> automatici (<code>vel = 127</code>) stile Roland TB-303.</td></tr>
+        <tr><td><kbd>OCT-</kbd> / <kbd>OCT+</kbd> nel Piano Roll</td><td><strong>Transpose &plusmn;1 semitono</strong> di tutto il pattern. Tieni <kbd>GLO</kbd> + <kbd>OCT-</kbd>/<kbd>OCT+</kbd> per trasporre di <strong>&plusmn;1 ottava (&plusmn;12 st)</strong>.</td></tr>
+        <tr><td>Premi <kbd>EDIT</kbd> nel Piano Roll</td><td>Cancella istantaneamente la nota allo step del cursore.</td></tr>
+        <tr><td>Tieni step + gira <kbd>PRESETS</kbd></td><td><strong>Micro-Timing Nudge (<code>-8..+7</code>):</strong> sposta in anticipo o ritardo il singolo step (attivo con <code>QUANTIZE OFF</code> in <code>SEQ &gt; AUTOMATION</code>).</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="arpeggiatore">
+    <h2>6. Arpeggiatore Programmabile (Stile microKORG)</h2>
+    <p>Premi <kbd>ARP</kbd> per aprire le pagine <code>ARP</code> e <code>ARP 2</code> e attivare l'arpeggiatore politimbrico della traccia:</p>
+    <table>
+      <thead><tr><th>Controllo / Tasto Illuminato</th><th>Azione</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>KNOB 1</kbd> (su <code>ARP</code>)</td><td><strong>MODE:</strong> <code>OFF</code>, <code>UP</code>, <code>DOWN</code>, <code>UP/DOWN</code>, <code>RANDOM</code>, <code>WALK</code>, <code>CHORD</code>.</td></tr>
+        <tr><td><kbd>KNOB 2</kbd> (su <code>ARP</code>)</td><td><strong>RATE:</strong> divisione ritmica sincronizzata al BPM (<code>1/4</code> .. <code>1/32T</code>).</td></tr>
+        <tr><td><kbd>KNOB 3</kbd> / <kbd>KNOB 4</kbd> (su <code>ARP 2</code>)</td><td><strong>HOLD (Latch):</strong> blocca l'accordo suonato anche alzando le mani (<kbd>REC</kbd> in layer <code>CLEAR</code> lo svuota) &middot; <strong>OCTAVE / ORDER:</strong> estensione ottave e ordine delle note.</td></tr>
+        <tr><td>Primi 8 tasti bianchi (<kbd>F3</kbd> .. <kbd>F4</kbd> illuminati)</td><td><strong>Step Gate Mask (stile microKORG):</strong> nelle pagine <code>ARP</code> / <code>ARP 2</code>, gli 8 tasti bianchi rappresentano gli <strong>8 step dell'arpeggio</strong> (<code>ARP: XXXXXXXX</code>). Toccali per accendere o silenziare singoli step creando pattern ritmici sincopati!</td></tr>
+        <tr><td><kbd>F#3</kbd> (1&deg; nero illuminato quando ci sono step spenti)</td><td><strong>Reset Arp Steps:</strong> riattiva tutti e 8 gli step dell'arpeggiatore (<code>XXXXXXXX</code>).</td></tr>
       </tbody>
     </table>
   </section>
   <section id="generativo">
-    <h2>5. Sequencer Generativo: Turing SR &amp; Markov</h2>
+    <h2>7. Caos: Universal Scramble, Evolve, Turing SR &amp; Markov</h2>
+    <h3>A) Caos Istantaneo sui Tasti Funzione</h3>
+    <ul>
+      <li><strong>Universal Sound Scramble (Tieni <kbd>ARP</kbd> &gt; 0.3s):</strong> ricalibra in modo intelligente tutti i parametri del motore attivo (con limiti musicali calibrati per ogni engine, incluso <code>FERAL</code> e <code>DRUM</code>), cambia lo sfondo reattivo OLED e lancia un glitch visivo (<code>SCRAMBLED</code>).</li>
+      <li><strong>Smart Pattern Evolve (Tieni <kbd>ENV</kbd> &gt; 0.3s):</strong> se il pattern &egrave; vuoto (o con un doppio tap rapido entro 0.48s), espande automaticamente la lunghezza a <strong>64 step</strong> e compone un'intera linea melodica o ritmica; se il pattern esiste gi&agrave;, lo muta progressivamente (<code>EVOLVED</code>).</li>
+      <li><strong>Live Fill Ratchet 3x (<kbd>GLO</kbd> + <kbd>ARP</kbd> in Play):</strong> attiva al volo un rullo/ratchet 3x sulla traccia attiva (<code>LIVE FILL: RATCHET 3X</code>).</li>
+    </ul>
+    <h3>B) I 6 Tasti Neri Alti del Piano Roll (in PLAY)</h3>
     <ul>
       <li><kbd>F#4</kbd> <strong>Turing Probability:</strong> cicla tra <code>OFF</code>, <code>15%</code>, <code>35%</code>, <code>60%</code>, <code>85%</code> e <code>SUPER FREEDOM</code>.</li>
-      <li><kbd>G#4</kbd> <strong>Turing Length / Mutate:</strong> cambia la lunghezza del registro (<code>5, 7, 8, 12, 16, 32, 64</code> step) o muta il seed.</li>
-      <li><kbd>A#4</kbd> <strong>Live Scale / Root:</strong> cambia scala musicale o tonalit&agrave; in tempo reale.</li>
-      <li><kbd>C#5</kbd> <strong>Turing Capture:</strong> congela la melodia generata dentro gli step del sequencer.</li>
-      <li><kbd>D#5</kbd> <strong>Markov Call &amp; Response:</strong> genera una risposta melodica intelligente in 4 stili (<code>BACH</code>, <code>SATIE</code>, <code>APHEX</code>, <code>DUB ECHO</code>).</li>
+      <li><kbd>G#4</kbd> <strong>Loop Length / Mutate:</strong> cicla lunghezza (<code>5..64</code> step) &middot; <strong><kbd>GLO</kbd> + <kbd>G#4</kbd>:</strong> muta subito il seme.</li>
+      <li><kbd>A#4</kbd> <strong>Live Scale / Root:</strong> 16 scale (incl. <code>HIJAZ</code>, <code>HIRAJOSHI</code>) &middot; <strong><kbd>GLO</kbd> + <kbd>A#4</kbd>:</strong> <code>Root +1</code>.</li>
+      <li><kbd>C#5</kbd> <strong>Turing Capture:</strong> congela la melodia generata dentro gli step del sequencer (<code>CAPTURED!</code>).</li>
+      <li><kbd>D#5</kbd> <strong>Markov Call &amp; Response:</strong> genera una risposta melodica intelligente in 4 stili (<code>BACH</code>, <code>SATIE</code>, <code>APHEX</code>, <code>DUB ECHO</code>) &middot; <strong><kbd>GLO</kbd> + <kbd>D#5</kbd>:</strong> rigenera.</li>
       <li><kbd>F#5</kbd> <strong>Genie Sparkle:</strong> aggiunge variazioni, ratchet e probabilit&agrave; agli step esistenti.</li>
     </ul>
   </section>
-  <section id="scorciatoie">
-    <h2>6. Scorciatoie Rapide &amp; Controlli Live</h2>
+  <section id="bpm-vinyl">
+    <h2>8. Come cambiare BPM, Ottave &amp; Vinyl Pitch / Nudge</h2>
+    <table>
+      <thead><tr><th>Cosa vuoi fare</th><th>Combinazione / Controllo</th><th>Dettagli</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Cambiare BPM (senza toccare il Vinyl)</strong></td><td><kbd>GLO</kbd> + gira <kbd>SELECT</kbd> (ovunque!)</td><td>Regola il tempo BPM globale da qualsiasi schermata senza attivare il Vinyl Pitch. In alternativa apri <code>CLOCK</code> (<kbd>GLO</kbd>) e usa <kbd>SELECT</kbd> o <kbd>KNOB 1</kbd>.</td></tr>
+        <tr><td><strong>Tap Tempo / Velocit&agrave; singola traccia</strong></td><td>Tieni <kbd>GLO</kbd> / Tieni <kbd>SEQ</kbd></td><td>Tap Tempo globale &middot; In layer <kbd>SEQ</kbd>: <kbd>KNOB 1</kbd>=<code>LEN</code>, <kbd>KNOB 2</kbd>=<strong><code>DIV</code> (<code>1/32..1/1</code>, velocit&agrave; singola traccia)</strong>, <kbd>KNOB 3</kbd>=<code>SWING</code>, <kbd>KNOB 4</kbd>=<code>GATE</code>.</td></tr>
+        <tr><td><strong>Vinyl Pitch (&plusmn;1 BPM stabile)</strong></td><td>In <strong>PLAY</strong>: tap rapido (&le; 180ms) su <kbd>OCT-</kbd> / <kbd>OCT+</kbd></td><td>Aumenta o diminuisce stabilmente il tempo di <strong>&plusmn;1 BPM</strong> come il pitch fader di un giradischi.</td></tr>
+        <tr><td><strong>DJ Tempo Nudge (&plusmn;4 BPM temporaneo)</strong></td><td>In <strong>PLAY</strong>: tieni premuto (&gt; 180ms) <kbd>OCT-</kbd> / <kbd>OCT+</kbd></td><td>Frena o spinge il disco di <strong>&plusmn;4 BPM</strong> finch&eacute; tieni premuto; al rilascio <strong>ripristina esattamente i BPM originali</strong>.</td></tr>
+        <tr><td><strong>Cambiare Ottava (da fermo o in Play)</strong></td><td>Da fermo: <kbd>OCT-</kbd> / <kbd>OCT+</kbd><br>In Play: <kbd>GLO</kbd> + <kbd>OCT-</kbd> / <kbd>OCT+</kbd></td><td>Sposta l'ottava della tastiera (<code>-3 .. +3</code>). Usando <kbd>GLO</kbd> cambi ottava anche in Play senza attivare il Vinyl Pitch.</td></tr>
+        <tr><td><strong>Reset Ottava a 0</strong></td><td>Premi <kbd>OCT-</kbd> + <kbd>OCT+</kbd> insieme</td><td>Riporta istantaneamente l'ottava a <code>0</code> (<code>KEYBOARD: OCTAVE 0</code>).</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="mixer-scorciatoie">
+    <h2>9. Mixer Rapido, Momentary &amp; Scorciatoie Globali</h2>
     <ul>
-      <li><strong>Evolve Pattern:</strong> tieni premuto <kbd>ENV</kbd> (&gt; 0.3s) per far evolvere progressivamente il pattern attivo.</li>
-      <li><strong>Undo:</strong> tieni premuto <kbd>SAVE</kbd> (&gt; 0.5s) per annullare l'ultima modifica al pattern.</li>
-      <li><strong>Cancella Step:</strong> nel Piano Roll, premi <kbd>EDIT</kbd> per cancellare lo step al cursore.</li>
-      <li><strong>Vinyl Pitch &amp; Nudge (in Play):</strong> premi <kbd>OCT-</kbd> / <kbd>OCT+</kbd> per rallentare o accelerare momentaneamente il nastro; tienili entrambi per resettare.</li>
+      <li><strong>Tasti Illuminati nel MIXER (<kbd>HOME</kbd> &rarr; <code>MIXER</code>):</strong>
+        <ul>
+          <li>Tasti <kbd>C4</kbd>, <kbd>D4</kbd>, <kbd>E4</kbd>, <kbd>F4</kbd>: <strong>MUTE</strong> Tracce 1–4 (illuminati quando attive, spenti quando mutate).</li>
+          <li>Tasti <kbd>C#4</kbd>, <kbd>D#4</kbd>, <kbd>F#4</kbd>, <kbd>G#4</kbd>: <strong>SOLO</strong> Tracce 1–4.</li>
+        </ul>
+      </li>
+      <li><strong>LFO Momentary (Tieni <kbd>LFO</kbd> + gira <kbd>KNOB 1..4</kbd>):</strong> tutte le modifiche fatte alle manopole mentre tieni <kbd>LFO</kbd> sono temporanee e <strong>tornano al valore originale</strong> appena lasci <kbd>LFO</kbd>. Premi <kbd>OCT+</kbd> (che respira) mentre tieni <kbd>LFO</kbd> per rendere permanenti le modifiche!</li>
+      <li><strong>LFO Quick Presets:</strong> scorciatoie rapide per modulazioni istantanee (incluso <code>TAPE VIBRATO</code>).</li>
+      <li><strong>Trasposizione Rapida Ovunque:</strong> tieni <kbd>ARP</kbd> + <kbd>OCT-</kbd> / <kbd>OCT+</kbd> per trasporre il pattern della traccia attiva di &plusmn;1 semitono (o &plusmn;12 con <kbd>GLO</kbd>) da qualsiasi pagina.</li>
+      <li><strong>Undo Universale:</strong> tieni premuto <kbd>SAVE</kbd> (&gt; 0.7s) per annullare l'ultima modifica al pattern, ai parametri o al caricamento preset.</li>
+      <li><strong>Screensaver Reattivo al BPM (3 tap su <kbd>HOME</kbd>):</strong> si attiva automaticamente dopo 20 secondi dall'accensione (e successivamente ogni 5 minuti di inattivit&agrave;, mai durante <code>REC</code>) con oscilloscopio a doppio nastro 3D e VU-meter sincronizzati al BPM. Tocca qualsiasi tasto o manopola per risvegliare lo schermo, oppure premi <strong>3 volte rapidamente <kbd>HOME</kbd></strong> (entro 1.2s) per disattivarlo o riattivarlo fino al riavvio (<code>SCREENSAVER: OFF / ON</code> nell'header).</li>
+      <li><strong>Audio Digitale Stereo via USB-C:</strong> collegando l'FM-1 al computer tramite cavo USB-C viene riconosciuto come scheda audio stereo class-compliant (<code>Felucca: USB Audio</code>, 48 kHz) per registrare direttamente su DAW, Audacity o OBS senza ronzii.</li>
     </ul>
   </section>
   <footer style="text-align:center;color:var(--muted);font-size:13px;margin-top:28px;">DR0GO-OS v3.5.0 &middot; Open Source Free Software (GPL-3.0-only) &middot; Giacomo Brunetti &amp; Gemini &middot; Upstream: Felucca (H&uuml;gelton Instruments).</footer>

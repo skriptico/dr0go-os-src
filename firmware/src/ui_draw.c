@@ -1384,7 +1384,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DR0GO-OS v2.9.5", "WRONG IS RIGHT", "14 ENG + 406 PRST", "64-SEQ + RADIO"};
+static const char *const SPLASH_LINES[] = {"DR0GO-OS v3.5.0", "ULTRALOST CREW", "14 ENG + 406 PRST", "64-SEQ + RADIO"};
 static const uint32_t CIGNALE_BODY[15] = {
     0x00155400u, 0x003FFE00u, 0x00FFFF80u, 0x01FFFFC0u, 0x03FFFFF0u,
     0x07FFFFF8u, 0x0FFFFFFCu, 0x1FFFFFFCu, 0x1FFFFFF8u, 0x0FFFFFE0u,
@@ -1397,7 +1397,7 @@ static void draw_cignale_splash(void) {
     lcd_fill(SPL_X0 + 2, 94, SPL_SQ - 4, 52, 0x0000u);
     lcd_fill(SPL_X0 + 2, 94, SPL_SQ - 4, 2, 0xFFFFu);
     lcd_fill(SPL_X0 + 2, 144, SPL_SQ - 4, 2, 0xFFFFu);
-    draw_text_box(SPL_X0, 102, SPL_SQ, &AF_M, "WRONG IS RIGHT", 0xFFFFu, 1);
+    draw_text_box(SPL_X0, 102, SPL_SQ, &AF_M, "ULTRALOST CREW", 0xFFFFu, 1);
     draw_text_box(SPL_X0, 122, SPL_SQ, &AF_S, "IL GENIO E IL MAGGIORDOMO", T_THEME, 1);
 }
 /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
@@ -1769,6 +1769,98 @@ static void dr0go_draw_modal(void)
     }
 }
 
+
+static int16_t dr0go_ss_last_bpm = -1;
+
+static void dr0go_draw_screensaver(void)
+{
+    static const int8_t SIN32[32] = {
+          0,  12,  24,  36,  45,  53,  59,  63,
+         64,  63,  59,  53,  45,  36,  24,  12,
+          0, -12, -24, -36, -45, -53, -59, -63,
+        -64, -63, -59, -53, -45, -36, -24, -12
+    };
+    uint32_t bpm = song.g[G_BPM] ? (uint32_t)song.g[G_BPM] : 120u;
+    uint32_t beat_ms = 60000u / bpm;
+    if (beat_ms < 120u) beat_ms = 120u;
+    uint32_t ph_ms = fm1_ms % beat_ms;
+    uint32_t pulse = (ph_ms < (beat_ms >> 2)) ? (255u - (ph_ms * 255u) / (beat_ms >> 2)) : 0u;
+    uint32_t beat_idx = (fm1_ms / beat_ms) & 3u;
+    uint16_t col_green  = swap16(0x07E0u);
+    uint16_t col_white  = swap16(0xFFFFu);
+    uint16_t col_silver = swap16(0xBDF7u);
+    uint16_t col_grey   = swap16(0x6B4Du);
+    uint16_t col_dim    = swap16(0x2945u);
+
+    if (!dr0go_ss_drawn) {
+        lcd_fill(0, 0, 240, 240, 0x0000u);
+        cv_begin(220, 28, 0x0000u);
+        int32_t tw = text_w(&AF_L, "DR0GO-OS");
+        cv_text((220 - tw) / 2, 0, &AF_L, "DR0GO-OS", col_white);
+        cv_blit(10, 12);
+
+        cv_begin(180, 14, 0x0000u);
+        int32_t fw = text_w(&AF_S, "ANY KEY TO WAKE");
+        cv_text((180 - fw) / 2, 1, &AF_S, "ANY KEY TO WAKE", col_grey);
+        cv_blit(30, 216);
+        dr0go_ss_drawn = 1u;
+        dr0go_ss_last_bpm = -1;
+    }
+
+    if (dr0go_ss_last_bpm != (int16_t)bpm) {
+        char sub[28] = "v3.5.0  *  120 BPM";
+        sub[11] = (char)('0' + ((bpm / 100u) % 10u));
+        if (sub[11] == '0') sub[11] = ' ';
+        sub[12] = (char)('0' + ((bpm / 10u) % 10u));
+        sub[13] = (char)('0' + (bpm % 10u));
+        cv_begin(220, 16, 0x0000u);
+        int32_t sw = text_w(&AF_S, sub);
+        cv_text((220 - sw) / 2, 1, &AF_S, sub, col_green);
+        cv_blit(10, 42);
+        dr0go_ss_last_bpm = (int16_t)bpm;
+    }
+
+    uint16_t frame_col = pulse > 60u ? 0x07E0u : 0x0260u;
+    lcd_fill(4, 4, 232, 2, frame_col);
+    lcd_fill(4, 234, 232, 2, frame_col);
+    lcd_fill(4, 4, 2, 232, frame_col);
+    lcd_fill(234, 4, 2, 232, frame_col);
+
+    cv_begin(208, 92, 0x0000u);
+    int32_t cy = 46;
+    int32_t amp1 = 18 + (int32_t)((pulse * 18u) >> 8);
+    int32_t amp2 = 12 + (int32_t)((pulse * 12u) >> 8);
+    uint32_t scroll1 = (fm1_ms * bpm) / 2400u;
+    uint32_t scroll2 = (fm1_ms * bpm) / 3600u;
+    uint32_t x;
+    cv_rect(0, cy, 208, 1, col_dim);
+    for (x = 0u; x < 208u; x += 2u) {
+        uint32_t idx1 = ((x >> 2) + scroll1) & 31u;
+        uint32_t idx2 = ((x >> 1) + 16u - (scroll2 & 31u)) & 31u;
+        int32_t y1 = cy + (SIN32[idx1] * amp1) / 64;
+        int32_t y2 = cy + (SIN32[idx2] * amp2) / 64;
+        int32_t ym = (y1 + y2) >> 1;
+        cv_rect((int32_t)x, ym, 1, 1, col_grey);
+        cv_rect((int32_t)x, y2, 2, 1, col_silver);
+        cv_rect((int32_t)x, y1, 2, 2, col_white);
+    }
+    cv_blit(16, 66);
+
+    cv_begin(192, 42, 0x0000u);
+    uint32_t i;
+    for (i = 0; i < 16u; i++) {
+        uint32_t wave = ((fm1_ms / (beat_ms >> 2)) + i * 3u + beat_idx * 5u) & 15u;
+        if (wave > 8u) wave = 16u - wave;
+        uint32_t bh = 6u + wave * 3u + ((pulse * (8u - (i > 7u ? i - 8u : 7u - i))) >> 7);
+        if (bh > 38u) bh = 38u;
+        int32_t bx = (int32_t)(i * 12u);
+        uint16_t bcol = (bh > 26u) ? col_white : ((i & 1u) ? col_silver : col_grey);
+        cv_rect(bx, (int32_t)(40u - bh), 8, (int32_t)bh, bcol);
+    }
+    cv_blit(24, 166);
+    lcd_sync();
+}
+
 static void ui_draw(void)
 {
     static uint8_t counting;
@@ -1780,6 +1872,22 @@ static void ui_draw(void)
     }
     if (!scr_frame())                                   /* MENU > SCREEN OFF: dark (or waking), nothing drawn */
         return;
+    if (!dr0go_ss_disabled && !song.rec && !ui.confirm && !ui.uboot && !seq_counting() && !name_on()) {
+        uint32_t wait_ms = dr0go_ss_first ? 20000u : 300000u;
+        if (!dr0go_ss_on && (int32_t)(fm1_ms - scrn.idle) >= (int32_t)wait_ms) {
+            dr0go_ss_on = 1u;
+            dr0go_ss_first = 0u;
+        }
+    } else if (dr0go_ss_on) {
+        dr0go_ss_on = 0u;
+        dr0go_ss_drawn = 0u;
+        ui.force = 1;
+    }
+    if (dr0go_ss_on) {
+        dr0go_draw_screensaver();
+        scr_shown();
+        return;
+    }
     ui_draw_page(counting);
     scr_shown();
 }
